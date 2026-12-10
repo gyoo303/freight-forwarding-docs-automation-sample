@@ -317,7 +317,7 @@ def weight_tolerance(s: Shipment) -> list[Finding]:
 - 카드 1장 = `## <ID> <제목>` 제목 + `yaml` 코드 블록(코드가 읽는 부분) + 자유 서술(사람이 읽는 이유·배경)
 - 현업 담당자는 텍스트 편집기로 카드를 추가·수정하고, 개발자는 코드를 고치지 않는다
 - 파일명이 `_`로 시작하는 파일(`_SCHEMA.md`)은 컴파일 대상이 아니며, `_drafts/`의 카드는 draft로만 읽는다
-- 예시 카드 12장(active 8, experimental 2, draft 1 + 작성 규격 예시)이 샘플 C01~C05와 연결되어 있다. 목록은 `domain-knowledge/INDEX.md`
+- 예시 카드 12장(active 9, experimental 2, draft 1)이 샘플 C01~C05와 연결되어 있다. 목록은 `domain-knowledge/INDEX.md`
 
 #### 3-6-2. 카드 유형
 
