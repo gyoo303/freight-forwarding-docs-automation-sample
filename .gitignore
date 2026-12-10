@@ -1,0 +1,52 @@
+# ── OS ─────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*~
+
+# ── Editor / IDE ───────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+
+# ── Python ─────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ── Node (samples/generator) ───────────────────
+node_modules/
+npm-debug.log*
+
+# ── Secrets / local config ─────────────────────
+.env
+.env.*
+!.env.example
+*.key
+*_api_key.txt
+
+# ── Project outputs (DESIGN_PLAN 3-4, 3-5) ─────
+runs/
+.cache/
+*.log
+
+# ── Office lock files ──────────────────────────
+~$*

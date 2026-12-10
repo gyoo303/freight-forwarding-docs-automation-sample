@@ -1,0 +1,24 @@
+# 기본: 텍스트 파일은 저장소와 작업 폴더 모두 LF로 통일 (macOS/Linux/Windows 공통)
+* text=auto eol=lf
+
+# Windows 전용 스크립트만 CRLF
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+# 바이너리: 줄바꿈 변환·diff 금지
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.tif  binary
+*.tiff binary
+*.xlsx binary
+*.xls  binary
+*.docx binary
+*.pptx binary
+*.hwp  binary
+*.zip  binary
+*.gz   binary
+*.npy  binary
