@@ -77,7 +77,13 @@ def _extract(case_dir: str) -> int:
     from .extract.pipeline import extract_case
 
     ext = extract_case(Path(case_dir))
-    print(json.dumps(_jsonable(ext), ensure_ascii=False, indent=2))
+    data = _jsonable(ext)
+    # 사람이 확인할 값: 있어야 하는데 못 정한 값(UNKNOWN). 장소는 후보·나라를 함께 보여 준다(D-2026-12-10-33)
+    data["review"] = [
+        {"doc": d.doc_type, "field": k, "quote": x.quote, "reason": x.note, "candidates": list(x.candidates), "country": x.country}
+        for d in ext.docs.values() for k, x in sorted(d.fields.items()) if x.status == "UNKNOWN"
+    ]
+    print(json.dumps(data, ensure_ascii=False, indent=2))
     return 1 if ext.errors else 0
 
 

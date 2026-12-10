@@ -1,6 +1,7 @@
 # 수입 하우스 적하목록 자동 작성·검증 스킬: 구조설계 계획서
 
-- 문서 상태: 구현 4단계 완료, v0.7.1 (2026-12-10)
+- 문서 상태: 구현 4단계 완료, v0.8 (2026-12-10)
+- v0.8 변경(2026-12-10): 항구·공항 표기 해석(3-1-5 신설). 공항 목록을 국토교통부 세계공항 정보로 교체(ICAO 지원), UN/LOCODE 항만·공항 색인, 도시 코드, 국가명 표, 장소 지식 카드(DK-LOC), `Location.icao_code`·`LOADED_IN_COUNTRY` 추가(2-1, 2-2), 5장 UN/LOCODE 항목 갱신
 - v0.7.1 변경(2026-12-10): 두 줄로 접힌 상호 처리(3-1-4)
 - v0.7 변경(2026-12-10): 환적항 링크 `TRANSSHIPPED_AT` 추가(2-2), 구현 4단계(텍스트 PDF 양식 파서·근거 검사·정답지 비교·그래프 생성) 결과 3-1-4 신설, 6장 진행 상태
 - v0.6 변경(2026-12-10): 구현 3단계(지식 카드 파서·컴파일러·조건식 해석기·적용) 결과 반영. 3-6-4 완화 금지 문장을 `_SCHEMA.md`와 일치하도록 정정, 3-6-7 구현 메모 신설, 1-2 KPI에 "케이스별 적용 카드 일치" 추가, 6장 진행 상태
@@ -103,7 +104,7 @@
 | 서류 내용 | `LineItem` | description, hs_code, qty, unit, unit_price, packages, package_type, net_kg, gross_kg, cbm | CQ3, CQ4, CQ5 |
 | 당사자 | `Party` | name, normalized_name, address, phone, biz_reg_no, country | CQ8 |
 | 운송 | `Voyage` / `Flight` | vessel_or_flight, voyage_no, on_board_date, eta, eta_source(`PRE_ALERT`/`CARRIER_TRACKING`/`TERMINAL_SCHEDULE`/`MANUAL`), eta_checked_at | CQ1 |
-| 장소 | `Location` (Port/Airport) | un_locode 또는 iata_code, name, country | CQ1, CQ2 |
+| 장소 | `Location` (Port/Airport/City) | un_locode 또는 iata_code(공항은 icao_code도, v0.8), name, country | CQ1, CQ2 |
 | 장소 분류 | `Country`, `RegionGroup` | `RegionGroup`은 **규칙별로 별도 인스턴스**: `NEAR_SEA_INBOUND`(제8조), `NEAR_AIR_INBOUND`(제21조) | CQ2 |
 | 화물 단위 | `Container` | container_no, size_type, seal_no, check_digit_valid | CQ7 |
 | 화물 단위 | `PackageType` | code(관세청 포장종류 부호), aliases(CTNS, CASES 등) | CQ4 |
@@ -132,6 +133,7 @@
 | `PARTY_ROLE{shipper, consignee, notify, deconsolidator}` | Document → Party | N:M | 당사자 비교 |
 | `LOADED_AT` / `DISCHARGED_AT` | Shipment → Location | N:1 | 기한·근거리 판정 |
 | `IN_COUNTRY` | Location → Country | N:1 | |
+| `LOADED_IN_COUNTRY` *(v0.8)* | Shipment → Country | N:1 | 적재항 코드는 확인 불가지만 나라는 확정된 경우(예 SEOUL → ICN·GMP 미정, KR). 기한 판정은 나라만 사용(D-2026-12-10-33) |
 | `MEMBER_OF` | Country → RegionGroup | N:M | 근거리 판정(규칙별 그룹) |
 | `STUFFED_IN` | Shipment → Container | 1:N | |
 | `CLASSIFIED_AS` | LineItem → DangerousGoods | N:1 | 특수화물코드 |
@@ -215,7 +217,7 @@
 | 스캔 PDF | OCR(Tesseract 또는 VLM) → 동일 파이프라인. 신뢰도 낮은 필드는 `UNKNOWN` | 동일 |
 | 법령·고시 원문 | 국가법령정보센터(행정규칙 본문은 OPEN API, 별표·별지 첨부 PDF는 파일 다운로드) 수집 → 조항 단위로 잘라 스냅샷 + SHA-256 저장 | LegalSource |
 | 서식 기재요령 | 별지 제2호·제6호(+제1호 참조 항목) 기재요령을 표로 정리 | ManifestFieldSpec |
-| 참조 코드 | UN/LOCODE(사용 항만 subset), 국가-근거리 그룹(고시 원문에서 생성), IMDG Class 목록, 관세청 포장종류 부호(CLIP 통계부호 "포장종류코드", `reference_data/codes/package_types.csv`, UNI-PASS 통계부호 API `statsSgnTp=PCK_KCD`로 갱신) | Location, RegionGroup, PackageType, DangerousGoods |
+| 참조 코드 | UN/LOCODE 항만·공항 색인, 국토교통부 세계공항 정보(IATA·ICAO), IATA 도시 코드(수기), 국가명 표(3-1-5), 국가-근거리 그룹(고시 원문에서 생성), IMDG Class 목록, 관세청 포장종류 부호(CLIP 통계부호 "포장종류코드", `reference_data/codes/package_types.csv`, UNI-PASS 통계부호 API `statsSgnTp=PCK_KCD`로 갱신) | Location, RegionGroup, PackageType, DangerousGoods |
 | 회사 설정 | 포워더 상호·영문부호 4자리, 기본 하역장소 등 | Party(deconsolidator) |
 | 사내 도메인 지식 | 현업이 작성한 `domain-knowledge/*.md` 카드를 실행 첫 단계에서 컴파일(3-6) | DomainKnowledge, Partner |
 | 운항 일정(ETA) | 케이스 폴더의 `shipment.yaml`을 읽음(사람이 Pre-alert 메일 본문이나 선사 조회 결과를 옮겨 적음). 파일·값이 없으면 `UNKNOWN` → 경과조치 기준 기한은 "ETA 필요"로 표시. PDF에서 추출하지 않음(서류에 ETA가 없는 경우가 대부분) | Voyage/Flight(eta, eta_source, eta_checked_at) |
@@ -285,6 +287,32 @@ LLM이 NOT_PRESENT(서류에 없음)라고 답하면 재실행 없이 바로 UNK
 - 당사자명(v0.7.1): 두 줄로 접힌 상호를 규칙으로 판단해 1~3줄 결합(`extract/party.py`, D-2026-12-10-29). 신호가 엇갈리면 UNKNOWN. 35자 초과면 메모(적하목록 칸 제한, 줄여 쓰는 규칙은 7단계)
 - 한계: 다중 페이지·다중 컨테이너·접힌 상호 실물 PDF는 샘플이 없어 미검증(접힌 상호는 칸 텍스트 단위 테스트로만 검증)
 
+#### 3-1-5. 항구·공항 표기 해석 (v0.8, D-2026-12-10-31~33)
+
+서류마다 다르게 적힌 항구명·공항명을 코드로 바꾼다. **유사도 추측은 하지 않는다.** 하나로 정해질 때만 코드를 쓰고, 아니면 UNKNOWN + 후보 + (정해지면) 나라를 남겨 사람이 고른다.
+
+- 참조 목록(`reference_data/codes/`, `reference_data/scripts/build_location_refs.py`로 재생성)
+
+| 파일 | 내용 | 출처 |
+|---|---|---|
+| `locations_unlocode.csv` | UN/LOCODE 중 항만 또는 공항 기능 24,880행(코드 24,766개, 두 언어 이름 행 포함) | UNECE 2025-1(원본 git 제외) |
+| `airports.csv` | 공항 5,466곳(IATA·ICAO·영문/한글 이름·도시·국가코드, 중복 코드 표시) | 국토교통부 세계공항 정보 20251231(이용허락 제한 없음, 원본 커밋) |
+| `airports_excluded.csv` | 원본에서 뺀 32행(코드 둘 다 없음 31, 형식 오류 1: Mompox `SKMP`/`MMP`). 원본 값은 고치지 않음 | 위 원본 |
+| `iata_city_codes.csv` | IATA 도시 코드 23개(SEL, TYO, NYC, LON 등)와 소속 공항. 공항 코드와 겹치는 도시 코드(SHA·BKK 등)는 넣지 않음 | 수기(위키백과 IATA airport code 문서 대도시 목록, 2026-12-10) |
+| `country_names.csv` | 국가명 → ISO 2자리(UN/LOCODE 이름, 공항 자료 이름 39개 수동 대응, 서류 별칭) | 생성 |
+
+- 해석 순서(`extract/locations.py`)
+  1. 서류의 코드(괄호 안 또는 칸 전체): 해상 5자리는 항만 기능이 있어야 인정(없으면 사내 카드가 관행 코드로 인정한 경우만). 항공 3자리는 공항 목록 → 없으면 도시 코드(종류 CITY). 4자리 ICAO는 IATA로 바꿈(IATA 없으면 나라만). 중복 코드는 같은 나라면 나라만, 다른 나라면 확인 불가
+  2. 표기 정리: 발음부호 제거, 대문자, 기호 → 공백, PORT·PT·TERMINAL·AIRPORT·INTL 등 제거, 쉼표 뒤·끝 단어의 나라명 → 국가코드, 괄호 안 터미널명 분리, 비교할 때 공백 제거(`HoChiMinh`)
+  3. 사내 장소 카드(alias `target: location_code`, `scope.mode` SEA 또는 AIR 하나). 서류의 나라와 카드 코드의 나라가 다르면 쓰지 않음
+  4. 이름(+나라)으로 해상은 항만, 항공은 공항(공항명·도시명)을 찾아 코드가 하나일 때만
+  5. 그 밖에는 확인 불가. 칸 전체가 코드로도 이름으로도 읽히고 결과가 다르면 확인 불가
+- 항공 교차 확인: 출발 공항 = AWB 맨 위 줄(`999 FRA …`), 도착 공항 = Routing 마지막 `to` 칸. 다르면 UNKNOWN + 두 코드 후보. 가운데 `to`는 경유 공항으로 메모
+- 그래프: 공항 `IATA:FRA`(icao_code 포함), 도시 `CITY:SEL`(kind CITY), 해상 건 5자리 코드는 SEAPORT(관행 코드 포함). 코드는 확인 불가지만 나라가 정해지면 `LOADED_IN_COUNTRY`
+- 사람 확인: `manifest extract` JSON의 `review` 목록에 UNKNOWN 값의 원문·사유·후보·나라. 사람이 고른 값 확정(Action)과 같은 확정 3회 시 카드 초안 생성은 확정 기능을 만들 때 연결
+- 카드: DK-LOC-001(상하이·닝보 → CNSHA·CNNGB, 해상), DK-LOC-002(프랑크푸르트 이름 표기 → FRA, 항공 예시). HAMBURG·BUSAN·INCHEON·SINGAPORE·CAT LAI는 공식 목록에서 하나로 정해져 카드가 필요 없음(이전 `port_names.csv`는 삭제)
+- 결과(2026-12-10): 정답지 199/199 유지. 표기 변형 32개·확인 불가 10개 테스트, 테스트 199개 통과
+
 #### 3-1-3. 외부 API와 키 관리
 
 참조 데이터는 저장소에 스냅샷(파일)으로 두고, API는 **갱신·대조용**으로만 쓴다. 판단 실행(`manifest run`)은 API를 부르지 않으므로 네트워크나 키가 없어도 같은 결과가 나온다(P2 결정론). API 호출은 별도 명령(예: `RefreshLegalSource`, 참조코드 갱신)에서만 하고, 결과는 파일로 저장한 뒤 diff를 사람이 검토해 커밋한다.
@@ -299,7 +327,8 @@ LLM이 NOT_PRESENT(서류에 없음)라고 답하면 재실행 없이 바로 UNK
 | 관세청 UNI-PASS | 화물통관 진행정보(API001) | `.../cargCsclPrgsInfoQry/retrieveCargCsclPrgsInfo`, `crkyCn`, `mblNo`/`hblNo`+`blYy` 또는 `cargMtNo` | 입항 후 진행상태 모니터링(2차, 4-3) | `UNIPASS_CARGO_PROGRESS_KEY` | 키 정상 |
 | 공공데이터포털 | 관세청_화물운송주선업자부호 업체명 | `https://apis.data.go.kr/1220000/frwrBrkd/getFrwrBrkd`, `serviceKey`, `frwrSgn` | 회사 설정의 포워더 부호 4자리 등록 검증(미등록이면 `totalCount=0`) | `DATA_GO_KR_FORWARDER_CODE_KEY`(비면 `DATA_GO_KR_SERVICE_KEY`) | 정상(DMCQ → 한국머스크물류서비스) |
 | 공공데이터포털 | 해양수산부_선박운항정보 | `https://apis.data.go.kr/1192000/VsslEtrynd5/...`, `serviceKey`, `prtAgCd`, `sde`, `ede` | ETA 보조 확인(2차) | `DATA_GO_KR_VESSEL_OPERATION_KEY`(비면 `DATA_GO_KR_SERVICE_KEY`) | 정상(부산항 조회) |
-| UNECE | UN/LOCODE(파일 다운로드, 키 없음) | https://unece.org/trade/cefact/UNLOCODE-Download | `un_locode_subset.csv` 생성 | 없음 | 2025-1 반영 |
+| UNECE | UN/LOCODE(파일 다운로드, 키 없음) | https://unece.org/trade/cefact/UNLOCODE-Download | `locations_unlocode.csv` 생성(3-1-5) | 없음 | 2025-1 반영 |
+| 공공데이터포털 | 국토교통부_세계공항_정보(파일 다운로드, 키 없음) | https://www.data.go.kr/data/3051587/fileData.do | `airports.csv` 생성(3-1-5) | 없음 | 20251231 반영 |
 
 **`.env` 사용법**
 
@@ -476,9 +505,9 @@ src/manifest_builder/
   cli.py                    # manifest run <case_dir> --as-of 2026-12-10 [--eta 2026-12-11]
 reference_data/
   legal/                    # 고시 조항 스냅샷 + sha256 + 메타(고시번호, 시행일, URL)
-  codes/                    # un_locode_subset.csv, region_groups.yaml, imdg_classes.yaml, package_types.csv
-  scripts/                  # build_unlocode_subset.py 등 참조코드 생성 스크립트
-  raw/                      # 내려받은 원본(git 제외, SOURCE.md만 커밋). 예: raw/unlocode/2025-1/ → codes/un_locode_subset.csv 생성
+  codes/                    # locations_unlocode.csv, airports.csv, iata_city_codes.csv, country_names.csv, package_types.csv
+  scripts/                  # build_location_refs.py 등 참조코드 생성 스크립트
+  raw/                      # 내려받은 원본(SOURCE.md 커밋). 예: raw/unlocode/2025-1/(원본 git 제외), raw/molit_airports/20251231/(원본 커밋) → codes/ 생성
 samples/<case_dir>/
   *.pdf                     # Pre-alert 첨부 서류(HBL/HAWB, CI, PL)
   shipment.yaml             # ETA·출처·확인 시각(3-1-1). --eta 옵션이 있으면 옵션 값 우선
@@ -529,7 +558,7 @@ docs/
 | 기한 시간대 | 적재항 현지시각 기준으로 표시하고 KST 병기 | 실무자 확인 |
 | 관세청 포장종류 부호표 | **확보(2026-12-10).** 출처: 관세법령정보포털 CLIP > 편의기능 > 통계부호조회 > "포장종류코드"(34건, 2자리 영문, https://unipass.customs.go.kr/clip/hsinfosrch/openULS0201013Q.do). 근거: 별지 제2호서식 기재요령 "포장개수" = "관세청 통계부호표상의 포장종류 부호(A2)", 「무역통계 작성ㆍ교부 및 과세정보 제공 등에 관한 고시」 제5조(공개된 무역통계부호 사용 의무). 34건으로 `reference_data/codes/package_types.csv` 작성 완료. **주의:** 팔레트(PX/PL) 부호가 목록에 없음 → PALLET 표기 서류의 매핑 규칙 미정 | 팔레트 매핑(예: GT 또는 내포장 단위)은 실무자 확인. 부호표 변경 여부는 UNI-PASS 통계부호 API(`statsSgnTp=PCK_KCD`, CLIP의 통계부호구분 코드)로 재확인. 2026-12-10 조회 결과 34건이 CSV와 일치 |
 | 포워더 영문부호 4자리 | 설정값으로 받음. 근거: 「화물운송주선업자의 등록 및 관리에 관한 고시」 별지 제1호서식(등록부호 = 영문 4자리, 중복 불가), 고시 제48조(업체부호를 등록한 화물운송주선업자만 작성ㆍ제출 가능) | 지원 회사 정보. 설정값은 공공데이터포털 "관세청_화물운송주선업자부호 업체명" OpenAPI로 등록 여부 검증 가능 |
-| UN/LOCODE 항만코드 | **확보(2026-12-10).** UNECE 2025-1 원본(`reference_data/raw/unlocode/2025-1/`, git 제외, `SOURCE.md`에 sha256) → `reference_data/codes/un_locode_subset.csv`(17건, `reference_data/scripts/build_unlocode_subset.py`로 재생성). **주의:** 2025-1 기준 CNSHA는 상하이 훙차오 공항, CNNGB는 닝보 리서 공항(기능 4만)이고 항만은 CNSGH/CNSHG, CNNBO/CNNBG다. 그러나 선사·포워더 B/L은 CNSHA·CNNGB를 항만으로 관행 사용(샘플 C01·C04도 동일) | 해상 건에서 공항 전용 코드가 나오면 오류로 볼지, 관행 별칭(alias 카드)으로 항만에 매핑하고 INFO만 남길지 실무자 확인. 적하목록 적재항 칸에 실제로 어떤 코드를 적는지도 확인 |
+| UN/LOCODE 항만코드 | **확보(2026-12-10).** UNECE 2025-1 원본(`reference_data/raw/unlocode/2025-1/`, git 제외, `SOURCE.md`에 sha256) → `reference_data/codes/locations_unlocode.csv`(항만·공항 기능 24,880행, `reference_data/scripts/build_location_refs.py`로 재생성, v0.8). **주의:** 2025-1 기준 CNSHA는 상하이 훙차오 공항, CNNGB는 닝보 리서 공항(기능 4만)이고 항만은 CNSGH/CNSHG, CNNBO/CNNBG다. 그러나 선사·포워더 B/L은 CNSHA·CNNGB를 항만으로 관행 사용(샘플 C01·C04도 동일) | **v0.8 처리:** 관행 코드는 사내 장소 카드 DK-LOC-001(예시 승인)로 항만 인정, 카드가 없으면 확인 불가. 기한 판정은 나라(CN)만 써서 결과 불변(D-2026-12-10-32). 적하목록 적재항 칸에 실제로 어떤 코드를 적는지 실무자 확인 |
 | MRN/MSN/HSN | **MRN·MSN:** 선사 소관(MRN = 연도 2 + 선사부호 4 + 일련번호 4 + 입출항구분 1, MSN = 선사가 부여한 Master B/L 일련번호 4자리) → "선사 제공 필요" 칸 유지. **HSN: 수정.** 별지 제2호서식 기재요령상 "화물운송주선업자(포워더)가 부여한 House B/L 단위의 4자리 일련번호"(0001~9999)이므로 선사 제공 대상이 아님 → Master B/L별로 시스템이 자동 채번. 화물관리번호 = MRN + MSN + HSN | MRN/MSN은 선사 데이터 연동 시 채움. HSN 채번 규칙(MSN별 순번, 재사용 금지 범위)은 실무자 확인 |
 | 중계사업자 경유 제출 | 2020년 길라잡이 기준 | 현행 여부 확인 |
 | LLM 사용 범위 | 텍스트 PDF는 양식 파서만으로 처리 목표, LLM은 스캔·비정형 보조 | 1차 구현 후 정확도로 판단 |
@@ -550,7 +579,7 @@ docs/
 1. 온톨로지 YAML + Pydantic 로더 + 규칙 레지스트리 뼈대 **(완료 2026-12-10, 테스트 26개 통과)**
 2. 법령·서식 스냅샷과 참조코드 작성 **(완료 2026-12-10, 테스트 53개 통과, 미해결 근거 0건)**
 3. 지식 카드 파서·컴파일러·조건식 해석기(예시 카드가 컴파일되고, 완화 카드는 거부되는지까지) **(완료 2026-12-10, 테스트 108개 통과, 케이스별 적용 카드 5/5 일치)**
-4. 텍스트 PDF 양식 파서(C01~C04) → 정답지 100% 맞추기 **(완료 2026-12-10, 199/199 일치, 테스트 126개 통과)**
+4. 텍스트 PDF 양식 파서(C01~C04) → 정답지 100% 맞추기 **(완료 2026-12-10, 199/199 일치, 테스트 126개 통과)**. 추가: 두 줄 상호(v0.7.1), 항구·공항 표기 해석(v0.8, 테스트 199개)
 5. LLM 추출 + `verify_grounding` + 1회 재실행(가짜 LLM 응답으로 먼저 테스트)
 6. 규칙 13개 + 카드 적용 → 오류 5/5 탐지, 오탐 0, 케이스별 적용 카드 일치(CQ14)
 7. Exporter(별지 2/6 엑셀) + 리포트 + ActionLog

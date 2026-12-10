@@ -29,7 +29,7 @@ _KEYS_REQUIRED = ["id", "title", "type", "status", "relation_to_law", "refines",
 _KEYS_ALLOWED = set(_KEYS_REQUIRED) | {"when", "then", "data", "approved_by", "approved_at", "effective_to", "source"}
 _THEN_KEYS = {"check": {"severity", "message"}, "policy": {"require_role", "require_checklist", "message"}}
 _SCOPE_KEYS = {"mode", "load_type", "direction", "partner_id", "pol_country"}
-_ALIAS_TARGETS = {"package_type_code", "party_legal_form"}
+_ALIAS_TARGETS = {"package_type_code", "party_legal_form", "location_code"}
 EXAMPLE_MARK = "(예시)"
 
 
@@ -118,6 +118,27 @@ class KnowledgeBase:
                     for v in [canon, *variants]:
                         out[norm_token(v)] = (canon, c.dk_id)
         return out
+
+
+def _check_location(r: RawCard, d: dict[str, Any], canon: str, variants: Any, bad: Any, warnings: list[Problem]) -> None:
+    """장소 카드: scope.mode는 SEA 또는 AIR 하나, 코드는 참조 목록에 있어야 함(D-2026-12-10-32)."""
+    from ..extract import locations as L
+
+    modes = (d.get("scope") or {}).get("mode") or []
+    if len(modes) != 1 or modes[0] not in ("SEA", "AIR"):
+        bad(r, "scope", "장소 카드(location_code)는 scope.mode에 SEA 또는 AIR 하나만")
+        return
+    if not variants:
+        bad(r, "data", f"{canon}: 표기 목록이 비어 있습니다")
+    if modes[0] == "SEA":
+        row = L.unlocode().get(canon)
+        if row is None:
+            bad(r, "data", f"UN/LOCODE 항만·공항 목록에 없는 코드: {canon}(reference_data/codes/locations_unlocode.csv)")
+        elif row["is_seaport"] != "Y":
+            warnings.append(Problem(str(d.get("id")), r.file, r.line_of("data"),
+                                    f"{canon}은 공식 목록상 항만이 아님({row['name_ascii']}). 관행 코드로 인정하는 카드입니다"))
+    elif L.airport(canon) is None and canon not in L.city_codes():
+        bad(r, "data", f"공항 목록(중복 없는 IATA)·도시 코드 목록에 없는 코드: {canon}")
 
 
 def norm_token(s: str) -> str:
@@ -270,6 +291,8 @@ def compile_knowledge(
                         bad(r, "data", f"{canon}: 표기 목록은 문자열 목록")
                     if target == "package_type_code" and canon not in pk_codes:
                         bad(r, "data", f"관세청 포장종류 부호에 없는 값: {canon}(reference_data/codes/package_types.csv)")
+                    if target == "location_code":
+                        _check_location(r, d, str(canon), variants, bad, warnings)
         if typ == "vocabulary":
             words = data.get("words")
             if not isinstance(words, list) or not words or not all(isinstance(w, str) for w in words):
@@ -288,14 +311,19 @@ def compile_knowledge(
                 elif c.status in ("active", "experimental") and v.status != "active":
                     problems.append(Problem(c.dk_id, c.raw.file, c.raw.line_of("when"), f"vocab(\"{ref}\")가 {v.status} 상태라 쓸 수 없습니다(active만)"))
     # alias 충돌: 적용 대상(active, experimental)끼리 같은 표기를 다른 값으로 매핑 금지
-    for target in sorted(_ALIAS_TARGETS):
+    # 장소 카드는 해상·항공을 따로 본다(같은 표기가 해상 항만·항공 공항으로 다를 수 있음), 표기는 장소 비교 키로
+    from ..extract.locations import name_key
+
+    for target, mode in [(t, None) for t in sorted(_ALIAS_TARGETS - {"location_code"})] + [("location_code", "SEA"), ("location_code", "AIR")]:
         seen_map: dict[str, tuple[str, str]] = {}
         for c in sorted(cards.values(), key=lambda x: x.dk_id):
             if c.type != "alias" or c.status not in ("active", "experimental") or c.data.get("target") != target:
                 continue
+            if mode and mode not in map(str, c.scope.get("mode") or []):
+                continue
             for canon, variants in (c.data.get("map") or {}).items():
-                for v in [canon, *(variants or [])]:
-                    k = norm_token(v)
+                for v in ([] if mode else [canon]) + list(variants or []):
+                    k = name_key(v) if mode else norm_token(v)
                     if k in seen_map and seen_map[k][0] != canon:
                         problems.append(Problem(c.dk_id, c.raw.file, c.raw.line_of("data"),
                                                 f"표기 '{v}'가 {seen_map[k][1]}에서는 {seen_map[k][0]}, 여기서는 {canon}(alias 충돌)"))

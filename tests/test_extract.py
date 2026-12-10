@@ -22,11 +22,6 @@ TEXT_CASES = [d for d in CASE_DIRS if d.name[:3] in ("C01", "C02", "C03", "C04")
 EXPECTED_HITS = yaml.safe_load((Path(__file__).parent / "expected" / "knowledge_hits.yaml").read_text(encoding="utf-8"))
 
 
-@pytest.fixture(scope="module")
-def extractions():
-    return {d.name[:3]: extract_case(d) for d in CASE_DIRS}
-
-
 @pytest.mark.parametrize("case_dir", TEXT_CASES, ids=lambda d: d.name[:3])
 def test_matches_answer_key(extractions, case_dir):
     checks = compare_case(case_dir, extractions[case_dir.name[:3]])
@@ -80,7 +75,9 @@ def test_graph_from_pdf_gives_same_knowledge_hits(ont, extractions, case_dir):
     kb = compile_knowledge(ontology=ont)
     g = build_graph(case_dir, extractions[case_dir.name[:3]], ont)
     rep = apply_knowledge(g, kb, EXPECTED_HITS["as_of"])
-    assert {h.dk_id: [h.effect, h.severity] for h in rep.hits} == EXPECTED_HITS["cases"][case_dir.name[:3]]
+    cid = case_dir.name[:3]
+    want = {**EXPECTED_HITS["cases"][cid], **(EXPECTED_HITS.get("pdf_only") or {}).get(cid, {})}
+    assert {h.dk_id: [h.effect, h.severity] for h in rep.hits} == want
     # 서류에서 읽은 값(EXTRACTED)은 모두 근거(Evidence)가 있다(KPI 근거 충족률)
     for fv in g.nodes("FieldValue"):
         if fv.status == "EXTRACTED":
@@ -102,9 +99,10 @@ def test_grounding_rejects_invented_or_mismatched_quote():
     assert verify_grounding("shanghai,   china", "SHANGHAI, CHINA", page) is None   # 대소문자·공백 정규화만
 
 
-def test_port_names_exact_only():
+def test_port_code_uses_location_resolver():
+    # 상세 표기 변형은 tests/test_locations.py
     assert port_code("SHANGHAI, CHINA", "SEA") == "CNSHA"
-    assert port_code("SHANGHAI CHINA", "SEA") is None        # 비슷한 이름으로 추측하지 않음
+    assert port_code("SHANGAI, CHINA", "SEA") is None         # 오타는 추측하지 않음
     assert port_code("FRANKFURT (FRA)", "AIR") == "FRA"
 
 
@@ -116,9 +114,8 @@ def test_dates():
 
 
 def test_air_codes_must_be_known_airports():
-    assert port_code("SEOUL (SEL)", "AIR") is None       # 도시 코드는 공항으로 통과시키지 않음
-    assert port_code("NEW YORK (NYC)", "AIR") is None
-    assert port_code("FRANKFURT", "AIR") is None         # 코드 없음
+    assert port_code("ZZZ", "AIR") is None                # 공항·도시 코드 목록 밖
+    assert port_code("XYZ (QQQ)", "AIR") is None
     assert port_code("ICN", "AIR") == "ICN"
 
 
@@ -128,7 +125,7 @@ def test_unknown_location_code_does_not_crash(ont, extractions):
     from dataclasses import replace
     ext = copy.deepcopy(extractions["C03"])
     t = ext.transport
-    t.fields["port_of_loading"] = replace(t.fields["port_of_loading"], value="DOH")
+    t.fields["port_of_loading"] = replace(t.fields["port_of_loading"], value="ZZZ")
     g = build_graph(CASE_DIRS[2], ext, ont)
     s = next(g.nodes("Shipment"))
     assert g.target(s, "LOADED_AT") is None and g.target(s, "DISCHARGED_AT").key == "IATA:ICN"

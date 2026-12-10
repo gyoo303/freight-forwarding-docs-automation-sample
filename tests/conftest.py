@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-import csv
 import hashlib
 import json
 from pathlib import Path
@@ -40,22 +39,19 @@ def _dec(v: Any) -> str | None:
     return None if v is None else str(v)
 
 
-def _unlocode() -> dict[str, dict[str, str]]:
-    with (ROOT / "reference_data/codes/un_locode_subset.csv").open(encoding="utf-8") as fh:
-        return {r["locode"]: r for r in csv.DictReader(fh)}
-
-
 def _location(g: OntologyGraph, code: str, mode: str):
-    """5자리면 UN/LOCODE, 3자리면 IATA 공항 코드로 본다."""
+    """5자리면 UN/LOCODE 색인, 3자리면 공항 목록(extract/locations.py와 같은 참조 목록)."""
+    from manifest_builder.extract import locations as L
+
     if len(code) == 5:
-        row = _unlocode()[code]
+        row = L.unlocode()[code]
         lid = f"UNLOC:{code}"
-        kind = "SEAPORT" if row["is_seaport"] == "Y" else "AIRPORT" if row["is_airport"] == "Y" else "CITY"
+        kind = "SEAPORT" if mode == "SEA" or row["is_seaport"] == "Y" else "AIRPORT"
         values = dict(location_id=lid, kind=kind, un_locode=code, iata_code=row["iata"] or None, name=row["name_ascii"], country=row["country"])
     else:
+        ap = L.airport(code)
         lid = f"IATA:{code}"
-        country = {"FRA": "DE", "ICN": "KR"}[code]
-        values = dict(location_id=lid, kind="AIRPORT", iata_code=code, name=code, country=country)
+        values = dict(location_id=lid, kind="AIRPORT", iata_code=code, icao_code=ap["icao"] or None, name=ap["name"], country=ap["country"])
     existing = [n for n in g.nodes("Location") if n.key == lid]
     loc = existing[0] if existing else g.new("Location", **values)
     country_code = loc.country
@@ -151,3 +147,11 @@ def build_case_graph(ont: Ontology, case_dir: Path) -> OntologyGraph:
 @pytest.fixture(scope="session")
 def case_graphs(ont: Ontology) -> dict[str, OntologyGraph]:
     return {p.name[:3]: build_case_graph(ont, p) for p in CASE_DIRS}
+
+
+@pytest.fixture(scope="session")
+def extractions():
+    """샘플 케이스 PDF 추출 결과(텍스트 PDF 양식 파서)."""
+    from manifest_builder.extract.pipeline import extract_case
+
+    return {d.name[:3]: extract_case(d) for d in CASE_DIRS}

@@ -19,6 +19,6 @@
 
 ## 가공본
 
-`python3 reference_data/scripts/build_unlocode_subset.py 2025-1` → `reference_data/codes/un_locode_subset.csv`
+`python3 reference_data/scripts/build_location_refs.py 2025-1` → `reference_data/codes/locations_unlocode.csv`(항만·공항 기능 항목, v0.8). 같은 스크립트가 국가명 표·공항 목록도 만든다
 
-원본을 새 버전으로 바꾸면 폴더를 새로 만들고(예: `raw/unlocode/2026-1/`) 이 파일을 같은 형식으로 작성한 뒤 스크립트를 다시 실행한다.
+원본을 새 버전으로 바꾸면 폴더를 새로 만들고(예: `raw/unlocode/2026-1/`) 이 파일을 같은 형식으로 작성한 뒤 스크립트를 버전을 넣어 다시 실행한다.

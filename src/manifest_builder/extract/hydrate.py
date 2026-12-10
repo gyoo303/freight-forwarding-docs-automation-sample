@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import csv
 from pathlib import Path
 from typing import Any
 
@@ -13,9 +12,8 @@ from ..model.graph import OntologyGraph
 from ..model.loader import Ontology, OntologyObject, default_ontology
 from .layout import EXTRACTOR_ID, EXTRACTOR_VERSION
 from .pipeline import CaseExtraction
-from .values import ROOT, Extracted, ExtractedDoc, load_airports
-
-UNLOCODE_CSV = ROOT / "reference_data" / "codes" / "un_locode_subset.csv"
+from . import locations as L
+from .values import Extracted, ExtractedDoc
 
 _TD_PROPS = ["house_no", "master_no", "packages", "package_unit", "gross_kg", "description", "description_head", "dg_declared"]
 _FIELD_ALIAS = {"gross_kg": "gross_weight_kg"}
@@ -32,27 +30,32 @@ def _fv(g: OntologyGraph, owner: OntologyObject, name: str, x: Extracted, doc_id
         g.link("SUPPORTED_BY", fv, ev)
 
 
-def _location(g: OntologyGraph, code: str) -> OntologyObject | None:
-    """코드 → Location. 참조 목록에 없는 코드면 None(멈추지 않고 연결을 만들지 않음 → 기한 판정은 '확인 불가')."""
+def _country(g: OntologyGraph, cc: str) -> OntologyObject:
+    found = [n for n in g.nodes("Country") if n.key == cc]
+    return found[0] if found else g.new("Country", country_code=cc)
+
+
+def _location(g: OntologyGraph, code: str, mode: str) -> OntologyObject | None:
+    """코드 → Location(참조 목록 기준). 목록에 없는 코드면 None(멈추지 않고 연결을 만들지 않음 → 기한 판정은 '확인 불가').
+    해상 건의 5자리 코드는 추출 단계에서 항만으로 인정된 것만 들어오므로 SEAPORT(관행 코드 CNSHA 포함)."""
     if len(code) == 5:
-        with UNLOCODE_CSV.open(encoding="utf-8") as fh:
-            row = {r["locode"]: r for r in csv.DictReader(fh)}.get(code)
+        row = L.unlocode().get(code)
         if row is None:
             return None
-        lid = f"UNLOC:{code}"
-        kind = "SEAPORT" if row["is_seaport"] == "Y" else "AIRPORT" if row["is_airport"] == "Y" else "CITY"
-        values = dict(location_id=lid, kind=kind, un_locode=code, iata_code=row["iata"] or None, name=row["name_ascii"], country=row["country"])
+        kind = "SEAPORT" if mode == "SEA" or row["is_seaport"] == "Y" else "AIRPORT" if row["is_airport"] == "Y" else "CITY"
+        values = dict(location_id=f"UNLOC:{code}", kind=kind, un_locode=code, iata_code=row["iata"] or None,
+                      name=row["name_ascii"], country=row["country"])
+    elif (ap := L.airport(code)) is not None:
+        values = dict(location_id=f"IATA:{code}", kind="AIRPORT", iata_code=code, icao_code=ap["icao"] or None,
+                      name=ap["name"], country=ap["country"])
+    elif (city := L.city_codes().get(code)) is not None:
+        values = dict(location_id=f"CITY:{code}", kind="CITY", iata_code=code, name=city["name"], country=city["country"])
     else:
-        ap = load_airports().get(code)
-        if ap is None:
-            return None
-        lid = f"IATA:{code}"
-        values = dict(location_id=lid, kind="AIRPORT", iata_code=code, name=ap["name"], country=ap["country"])
-    found = [n for n in g.nodes("Location") if n.key == lid]
+        return None
+    found = [n for n in g.nodes("Location") if n.key == values["location_id"]]
     loc = found[0] if found else g.new("Location", **values)
     if not g.target(loc, "IN_COUNTRY"):
-        cc = [n for n in g.nodes("Country") if n.key == loc.country]  # type: ignore[attr-defined]
-        g.link("IN_COUNTRY", loc, cc[0] if cc else g.new("Country", country_code=loc.country))  # type: ignore[attr-defined]
+        g.link("IN_COUNTRY", loc, _country(g, loc.country))  # type: ignore[attr-defined]
     return loc
 
 
@@ -106,11 +109,14 @@ def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None =
             g.link("STUFFED_IN", s, g.new("Container", container_no=no, seal_no=c["seal"].value, size_type=c["type"].value))
 
     for key, link in (("port_of_loading", "LOADED_AT"), ("port_of_discharge", "DISCHARGED_AT")):
-        loc = _location(g, td.value(key)) if td.value(key) else None
+        loc = _location(g, td.value(key), mode) if td.value(key) else None
         if loc is not None:
             g.link(link, s, loc)
+    pol = td.fields.get("port_of_loading")
+    if g.target(s, "LOADED_AT") is None and pol is not None and pol.country:
+        g.link("LOADED_IN_COUNTRY", s, _country(g, pol.country))   # 코드는 확인 불가, 나라만 확정(D-2026-12-10-33)
     for i, code in enumerate(td.value("transshipment") or [], start=1):
-        loc = _location(g, code)
+        loc = _location(g, code, mode)
         if loc is not None:
             g.link("TRANSSHIPPED_AT", s, loc, seq=i)
 

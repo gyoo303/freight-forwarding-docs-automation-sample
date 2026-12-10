@@ -1,4 +1,4 @@
-"""1단계: 이미 있는 데이터(샘플 정답지 5건, 지식 카드 12장, 참조코드)가 온톨로지에 그대로 들어가는지.
+"""1단계: 이미 있는 데이터(샘플 정답지 5건, 지식 카드 14장, 참조코드)가 온톨로지에 그대로 들어가는지.
 
 여기서 실패하면 온톨로지가 현실 데이터를 못 담는다는 뜻이므로 2단계로 넘어가기 전에 고친다.
 """
@@ -77,15 +77,22 @@ def test_knowledge_cards_fit_domainknowledge_and_refine_real_rules(ont):
             assert rid in rules, f"{d['id']}가 없는 규칙 {rid}를 보강함"
             g.link("REFINES", dk, rules[rid])
         count += 1
-    assert count == 12
+    assert count == 14
 
 
 def test_reference_codes_fit(ont):
     with (ROOT / "reference_data/codes/package_types.csv").open(encoding="utf-8") as fh:
         pts = [ont.new("PackageType", code=r["code"], name_ko=r["name_ko"]) for r in csv.DictReader(fh)]
     assert len(pts) == 34
-    with (ROOT / "reference_data/codes/un_locode_subset.csv").open(encoding="utf-8") as fh:
-        for r in csv.DictReader(fh):
-            kind = "SEAPORT" if r["is_seaport"] == "Y" else "AIRPORT" if r["is_airport"] == "Y" else "CITY"
-            ont.new("Location", location_id=f"UNLOC:{r['locode']}", kind=kind, un_locode=r["locode"],
-                    iata_code=r["iata"] or None, name=r["name_ascii"], country=r["country"])
+    from manifest_builder.extract import locations as L
+
+    for code, r in L.unlocode().items():
+        kind = "SEAPORT" if r["is_seaport"] == "Y" else "AIRPORT"
+        ont.new("Location", location_id=f"UNLOC:{code}", kind=kind, un_locode=code,
+                iata_code=r["iata"] or None, name=r["name_ascii"], country=r["country"])
+    for a in L.airports():
+        if a["iata"]:
+            ont.new("Location", location_id=f"IATA:{a['iata']}", kind="AIRPORT", iata_code=a["iata"],
+                    icao_code=a["icao"] or None, name=a["name"], country=a["country"])
+    for c in L.city_codes().values():
+        ont.new("Location", location_id=f"CITY:{c['city_code']}", kind="CITY", iata_code=c["city_code"], name=c["name"], country=c["country"])

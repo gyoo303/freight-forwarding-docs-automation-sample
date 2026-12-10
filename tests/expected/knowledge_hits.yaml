@@ -25,3 +25,10 @@ cases:
     DK-PKG-001: [ALIAS_APPLIED, null]
     DK-PTY-001: [ALIAS_APPLIED, null]
     DK-RGN-001: [NOTE, null]
+# 서류 원문(근거 인용)이 있어야 판정되는 카드. 정답지로 만든 그래프에는 원문이 없어 PDF 추출 그래프에서만 기대한다.
+# C02(HAMBURG·SINGAPORE·BUSAN)는 공식 목록에서 하나로 정해져 카드가 필요 없고, C03은 서류에 공항 코드가 있음.
+pdf_only:
+  C01:
+    DK-LOC-001: [ALIAS_APPLIED, null]     # SHANGHAI, CHINA → CNSHA(B/L 관행 코드)
+  C04:
+    DK-LOC-001: [ALIAS_APPLIED, null]     # NINGBO, CHINA → CNNGB

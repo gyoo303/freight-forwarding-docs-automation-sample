@@ -47,6 +47,8 @@ npm-debug.log*
 reference_data/raw/**
 !reference_data/raw/**/
 !reference_data/raw/**/SOURCE.md
+# 국토교통부 세계공항 정보: 이용허락범위 제한 없음 → 원본도 커밋(D-2026-12-10-31)
+!reference_data/raw/molit_airports/**/*.csv
 
 # ── Project outputs (DESIGN_PLAN 3-4, 3-5) ─────
 runs/

@@ -170,10 +170,11 @@ Location:
   key: location_id
   cq: [CQ1, CQ2]
   properties:
-    location_id: str!                 # UNLOC:CNSHA 또는 IATA:FRA
+    location_id: str!                 # UNLOC:CNSHA, IATA:FRA(공항), CITY:SEL(IATA 도시 코드)
     kind: enum:LocationKind!
     un_locode: str
     iata_code: str
+    icao_code: str                    # 공항만. 국토교통부 세계공항 정보 기준(v0.8)
     name: str!
     country: str!                     # ISO 3166-1 alpha-2
 

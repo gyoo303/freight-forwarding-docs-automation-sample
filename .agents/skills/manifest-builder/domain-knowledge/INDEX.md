@@ -31,6 +31,8 @@
 | DK-PRT-001 | MINGHAI 양식 A 읽는 위치 | parser_hint | experimental | - | partners.md | C01, C04 |
 | DK-PRT-002 | ELBE LCL 포장수량 불일치 시 분할선적 먼저 확인 | note | active | R-PKG-01 | partners.md | C02 |
 | DK-RGN-001 | 베트남 등 동남아 해상 입항은 일반 지역으로 처리 | note | active | R-DL-SEA-01 | region.md | C05 |
+| DK-LOC-001 | 상하이·닝보 해상 건은 B/L 관행 코드 사용 | alias | active | - | locations.md | C01, C04 |
+| DK-LOC-002 | 프랑크푸르트 이름 표기 → FRA (항공) | alias | active | - | locations.md | - (C03은 서류에 코드가 있어 미적용) |
 
 파일명이 `_`로 시작하는 파일(`_SCHEMA.md` 등)은 컴파일 대상이 아니다. `_drafts/`의 카드는 draft로만 읽는다.
 

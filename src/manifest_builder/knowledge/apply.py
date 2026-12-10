@@ -114,7 +114,10 @@ class CaseContext:
 
     def pol_country(self) -> str | None:
         loc = self.g.target(self.shipment, "LOADED_AT")
-        return loc.country if loc else None  # type: ignore[attr-defined]
+        if loc:
+            return loc.country  # type: ignore[attr-defined]
+        c = self.g.target(self.shipment, "LOADED_IN_COUNTRY")   # 적재항 코드는 확인 불가, 나라만 확정
+        return c.country_code if c else None  # type: ignore[attr-defined]
 
     # ── EvalContext ──
     def lines(self) -> list[Any]:
@@ -262,6 +265,20 @@ def _alias_detail(c: Card, ctx: CaseContext, g: OntologyGraph) -> list[tuple[str
             unit = getattr(doc, "package_unit", None) if doc else None
             if unit and norm_token(unit) in variants:
                 out.add((unit, variants[norm_token(unit)]))
+    elif target == "location_code":
+        # 운송서류 장소 칸의 원문(근거 인용)을 이 카드만으로 다시 해석해 카드가 코드를 정했는지 본다
+        from ..extract.locations import aliases_from_cards, resolve
+
+        mode = _plain(ctx.shipment.mode)  # type: ignore[attr-defined]
+        al = aliases_from_cards([c]).get(mode, {})
+        for fv in g.targets(ctx.tdoc, "HAS_FIELD") if ctx.tdoc else []:
+            if fv.field not in ("port_of_loading", "port_of_discharge", "transshipment"):  # type: ignore[attr-defined]
+                continue
+            ev = g.target(fv, "SUPPORTED_BY")
+            for text in (ev.text_span.splitlines() if ev else []):  # type: ignore[attr-defined]
+                r = resolve(text, mode, aliases=al)
+                if r.dk_id == c.dk_id:
+                    out.add((text, r.code or ""))
     elif target == "party_legal_form":
         for p in g.nodes("Party"):
             name = norm_token(p.name)  # type: ignore[attr-defined]

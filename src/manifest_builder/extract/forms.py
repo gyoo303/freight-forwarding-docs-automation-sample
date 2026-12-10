@@ -10,13 +10,15 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from decimal import Decimal
 from typing import Callable
 
 from .layout import Cell, Page, PdfDoc, below_cell, find_cell, row_cells
+from .locations import awb_header_airport, resolve
 from .party import is_legal_end, is_legal_only, looks_like_address, party_name
 from .values import (
-    Extracted, ExtractedDoc, airport_code_in, flight_date, norm_space, parse_doc_date, port_code, to_decimal, to_int,
+    Extracted, ExtractedDoc, flight_date, norm_space, parse_doc_date, to_decimal, to_int,
 )
 
 CONTAINER_RX = re.compile(r"\b([A-Z]{4}\d{7})\b")
@@ -212,13 +214,14 @@ def parse_hbl_b(doc: PdfDoc) -> ExtractedDoc:
     f["port_of_discharge"] = _port(pod, c16, "SEA")
     ct = find_cell(doc, r"\(11\) Transshipment")
     names = ct.lines[1:] if ct else []
-    codes = [port_code(n, "SEA") for n in names]
     if not names:
         f["transshipment"] = Extracted.of([], ct, "", status="EXTRACTED") if ct else Extracted.unknown("환적 칸 없음")
     else:
-        f["transshipment"] = Extracted.of(codes if all(codes) else None, ct, " ".join(names),
-                                          "항구명 → 코드(port_names.csv)" if all(codes) else f"환적항 '{names}' 중 port_names.csv에 없는 이름",
-                                          status="DERIVED")
+        rs = [resolve(n, "SEA") for n in names]
+        ok = all(r.code for r in rs)
+        notes = "; ".join(f"{n}: {r.how}" for n, r in zip(names, rs))
+        x = Extracted.of([r.code for r in rs] if ok else None, ct, "\n".join(names), notes, status="DERIVED")
+        f["transshipment"] = x if ok else replace(x, candidates=tuple(c for r in rs if not r.code for c in r.candidates))
     desc_cell = _goods(doc, r"\(20\)")
     obd = None
     if desc_cell:
@@ -233,17 +236,41 @@ def parse_hbl_b(doc: PdfDoc) -> ExtractedDoc:
 
 
 def _port(name: str | None, c: Cell | None, mode: str) -> Extracted:
-    """서류의 항구명(근거) → 코드(DERIVED). 표에 없는 이름이면 UNKNOWN(비슷한 이름으로 추측하지 않음)."""
+    """서류의 항구·공항 표기(근거) → 코드(DERIVED). 하나로 정해지지 않으면 UNKNOWN + 후보·나라(extract/locations.py)."""
     if not name:
         return Extracted.of(None, c, "", "항구명 없음")
-    code = port_code(name, mode)
-    if mode == "AIR":
-        raw = airport_code_in(name)
-        how = "괄호 안 IATA 코드(airports.csv 확인)"
-        miss = f"공항 코드 '{raw}'가 airports.csv에 없음(도시 코드이거나 목록 밖)" if raw else f"공항 칸 '{name}'에서 3자리 코드를 찾지 못함"
-    else:
-        how, miss = "항구명 → 코드(port_names.csv)", f"항구명 '{name}'이 port_names.csv에 없음"
-    return Extracted.of(code, c, name, how if code else miss, status="DERIVED")
+    r = resolve(name, mode)
+    x = Extracted.of(r.code, c, name, r.how, status="DERIVED")
+    return replace(x, candidates=r.candidates, country=r.country)
+
+
+def _air_cross_check(f: dict, doc: PdfDoc) -> None:
+    """항공 교차 확인(D-2026-12-10-33): 출발 공항 = AWB 맨 위 줄 코드, 도착 공항 = Routing 마지막 'to' 코드. 다르면 확인 불가."""
+    page = doc.pages[0]
+    hdr = awb_header_airport(page.text)
+    pol = f["port_of_loading"]
+    if hdr:
+        if pol.value and pol.value != hdr:
+            f["port_of_loading"] = replace(pol, value=None, status="UNKNOWN", candidates=tuple(sorted({pol.value, hdr})),
+                                           note=f"공항 칸 {pol.value}와 AWB 번호 줄 출발 공항 {hdr}가 다름(사람 확인)")
+        elif pol.value:
+            f["port_of_loading"] = replace(pol, note=f"{pol.note}; AWB 번호 줄 출발 공항 {hdr}와 일치")
+        else:
+            f["port_of_loading"] = replace(pol, note=f"{pol.note}; AWB 번호 줄 출발 공항 코드는 {hdr}",
+                                           candidates=tuple(dict.fromkeys([*pol.candidates, hdr])))
+    dep = find_cell(doc, r"Airport of Departure")
+    if dep is None:
+        return
+    legs = sorted((x for x in page.cells() if x.lines and x.lines[0].lower() == "to" and x.bbox[1] == dep.bbox[3] and len(x.lines) > 1),
+                  key=lambda x: x.bbox[0])
+    route = [x.lines[1].split()[0] for x in legs if re.fullmatch(r"[A-Z]{3}", x.lines[1].split()[0])]
+    pod = f["port_of_discharge"]
+    if route and pod.value and route[-1] != pod.value:
+        f["port_of_discharge"] = replace(pod, value=None, status="UNKNOWN", candidates=tuple(sorted({pod.value, route[-1]})),
+                                         note=f"공항 칸 {pod.value}와 Routing 마지막 도착 {route[-1]}가 다름(사람 확인)")
+    elif route and pod.value:
+        via = f", 경유 {'·'.join(route[:-1])}" if len(route) > 1 else ""
+        f["port_of_discharge"] = replace(pod, note=f"{pod.note}; Routing 마지막 도착 {route[-1]}와 일치{via}")
 
 
 def _ports(f: dict, doc: PdfDoc, cl: Cell | None, cd: Cell | None, mode: str) -> None:
@@ -276,6 +303,7 @@ def parse_hawb(doc: PdfDoc) -> ExtractedDoc:
         f[key] = party_name(find_cell(doc, label))
     f["issuer"] = party_name(find_cell(doc, r"Issuing Carrier's Agent"))
     _ports(f, doc, find_cell(doc, r"Airport of Departure"), find_cell(doc, r"Airport of Destination"), "AIR")
+    _air_cross_check(f, doc)
     f["transshipment"] = Extracted.absent("항공 하우스는 환적 칸 대신 Routing 칸. 샘플은 직항")
     c = find_cell(doc, r"Requested Flight/Date")
     fl, fq = _after_label(c)

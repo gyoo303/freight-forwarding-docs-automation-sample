@@ -44,6 +44,13 @@ DISCHARGED_AT:
   cardinality: "N:1"
   purpose: 양하항
 
+LOADED_IN_COUNTRY:
+  from: Shipment
+  to: Country
+  cardinality: "N:1"
+  purpose: 적재항 코드는 확인 불가지만 나라는 하나로 정해진 경우(예 SEOUL → ICN·GMP 중 미정, KR 확정). 기한 판정은 나라만 쓴다(D-2026-12-10-33)
+  added_in: v0.8
+
 TRANSSHIPPED_AT:
   from: Shipment
   to: Location

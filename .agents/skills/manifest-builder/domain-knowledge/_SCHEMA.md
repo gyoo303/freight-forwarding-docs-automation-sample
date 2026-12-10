@@ -34,7 +34,7 @@ source: 이 지식이 나온 근거(사례 번호, 메일, 회의록 등)
 ~~~
 
 - 제목 줄의 ID와 `id` 값은 같아야 한다.
-- ID 형식: `DK-<주제>-<3자리 번호>` (주제 예: WT 중량, PKG 포장, DESC 품명, DG 위험물, PTY 당사자, PRT 파트너, RGN 지역)
+- ID 형식: `DK-<주제>-<3자리 번호>` (주제 예: WT 중량, PKG 포장, DESC 품명, DG 위험물, PTY 당사자, PRT 파트너, RGN 지역, LOC 장소)
 - 한 번 쓴 ID는 재사용하지 않는다. 폐기할 때는 삭제하지 말고 `status: retired`로 바꾼다.
 
 ## 2. 유형(type)
@@ -105,6 +105,7 @@ source: 이 지식이 나온 근거(사례 번호, 메일, 회의록 등)
 - Finding을 지우거나 숨기는 효과. 그런 `type`은 없다. 건별 예외는 리포트에서 사람이 `OverrideFinding`(사유 필수)으로 처리한다.
 - `active`인데 `approved_by`·`approved_at`이 비어 있음(승인자가 `(예시)`로 시작하면 통과하되 `manifest check`에서 경고)
 - `alias`가 참조코드에 없는 값으로 매핑(예: 포장단위는 `reference_data/codes/package_types.csv`의 34개 부호만)
+- 장소 alias(`data.target: location_code`)의 `scope.mode`가 `SEA`·`AIR` 하나가 아니거나, 코드가 공식 목록(해상 `locations_unlocode.csv`, 항공 `airports.csv`의 중복 없는 IATA 또는 `iata_city_codes.csv`)에 없음
 - 같은 표기를 서로 다른 값으로 매핑하는 alias 두 장
 
 ## 6. 상태(status)
