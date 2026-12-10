@@ -1,6 +1,7 @@
 # 수입 하우스 적하목록 자동 작성·검증 스킬: 구조설계 계획서
 
-- 문서 상태: 구현 전 설계안 v0.2 (2026-12-10)
+- 문서 상태: 구현 전 설계안 v0.3 (2026-12-10)
+- v0.3 변경(2026-12-10): 외부 API와 키 관리(3-1-3), UN/LOCODE subset 확보
 - v0.2 변경: (1) LLM 추출 근거 불일치 시 값 단위 1회 재실행(3-1-2), (2) 사내 도메인 지식 카드 체계(3-6). 관련 변경은 0~6장에 반영
 - 방법론: 유스케이스 중심 반복 설계(Use-case Driven Iterative Design), 실무 도입 및 설계 4단계 절차
 - 온톨로지 패턴: 팔란티어식 운영 온톨로지를 경량화한 "미니 팔란티어" (시맨틱: Object/Link, 키네틱: Function/Action)
@@ -195,14 +196,14 @@
 |---|---|---|
 | 텍스트 PDF(HBL/HAWB/CI/PL) | `pdfplumber`로 텍스트·좌표 추출 → 양식별 앵커(라벨) 기반 파서 우선, 실패 필드만 LLM 구조화 추출 | Document, LineItem, Party, Container, FieldValue, Evidence |
 | 스캔 PDF | OCR(Tesseract 또는 VLM) → 동일 파이프라인. 신뢰도 낮은 필드는 `UNKNOWN` | 동일 |
-| 법령·고시 원문 | 국가법령정보센터(행정규칙 본문, 별표·별지 첨부 PDF) 수집 → 조항 단위로 잘라 스냅샷 + SHA-256 저장 | LegalSource |
+| 법령·고시 원문 | 국가법령정보센터(행정규칙 본문은 OPEN API, 별표·별지 첨부 PDF는 파일 다운로드) 수집 → 조항 단위로 잘라 스냅샷 + SHA-256 저장 | LegalSource |
 | 서식 기재요령 | 별지 제2호·제6호(+제1호 참조 항목) 기재요령을 표로 정리 | ManifestFieldSpec |
-| 참조 코드 | UN/LOCODE(사용 항만 subset), 국가-근거리 그룹(고시 원문에서 생성), IMDG Class 목록, 관세청 포장종류 부호(CLIP 통계부호 "포장종류코드", `reference_data/codes/package_types.csv`) | Location, RegionGroup, PackageType, DangerousGoods |
+| 참조 코드 | UN/LOCODE(사용 항만 subset), 국가-근거리 그룹(고시 원문에서 생성), IMDG Class 목록, 관세청 포장종류 부호(CLIP 통계부호 "포장종류코드", `reference_data/codes/package_types.csv`, UNI-PASS 통계부호 API `statsSgnTp=PCK_KCD`로 갱신) | Location, RegionGroup, PackageType, DangerousGoods |
 | 회사 설정 | 포워더 상호·영문부호 4자리, 기본 하역장소 등 | Party(deconsolidator) |
 | 사내 도메인 지식 | 현업이 작성한 `domain-knowledge/*.md` 카드를 실행 첫 단계에서 컴파일(3-6) | DomainKnowledge, Partner |
 | 운항 일정(ETA) | 케이스 폴더의 `shipment.yaml`을 읽음(사람이 Pre-alert 메일 본문이나 선사 조회 결과를 옮겨 적음). 파일·값이 없으면 `UNKNOWN` → 경과조치 기준 기한은 "ETA 필요"로 표시. PDF에서 추출하지 않음(서류에 ETA가 없는 경우가 대부분) | Voyage/Flight(eta, eta_source, eta_checked_at) |
 | (선택, 2차) 선사 스케줄 API | DCSA Commercial Schedules(Vessel schedule)·Track & Trace 규격 API로 ETA 자동 갱신. 선사별 계약·인증 필요 | Voyage(eta 갱신) |
-| (선택) UNI-PASS Open API | 화물통관진행정보: B/L 번호로 입항 후 진행상태 대조. API 키 필요 | Shipment 보강 |
+| (선택) UNI-PASS·공공데이터포털 Open API | 참조코드 갱신·포워더 부호 검증, 2차로 화물통관진행정보·선박운항정보. 키와 호출 방법은 3-1-3 | PackageType, Party, Shipment 보강 |
 
 #### 3-1-1. ETA 입력 방식
 
@@ -254,6 +255,33 @@ LLM이 NOT_PRESENT(서류에 없음)라고 답하면 재실행 없이 바로 UNK
 - **2차 요청 내용**: 실패한 필드만, 실패 사유와 1차 근거를 함께 전달("제시한 근거 'xxx'는 원문에 없다. 원문에서 그대로 복사한 문장만 근거로 내라. 없으면 NOT_PRESENT"). 문서 전체 재추출은 하지 않는다.
 - **한도**: 한 번의 추출 실행에서 값당 LLM 호출 최대 2회. 문서 단위 스키마 실패도 같은 1회 한도를 쓴다.
 - **재현성**: 1·2차 응답과 판정을 모두 추출 스냅샷에 저장한다. 스냅샷 키 = 문서 SHA-256 + 추출기 버전 + 프롬프트 버전 + 재실행 정책 버전 + 추출 관련 지식 카드(parser_hint) 해시. 키가 같으면 LLM을 다시 부르지 않는다.
+
+#### 3-1-3. 외부 API와 키 관리
+
+참조 데이터는 저장소에 스냅샷(파일)으로 두고, API는 **갱신·대조용**으로만 쓴다. 판단 실행(`manifest run`)은 API를 부르지 않으므로 네트워크나 키가 없어도 같은 결과가 나온다(P2 결정론). API 호출은 별도 명령(예: `RefreshLegalSource`, 참조코드 갱신)에서만 하고, 결과는 파일로 저장한 뒤 diff를 사람이 검토해 커밋한다.
+
+| 제공처 | API(기능) | 호출 주소·주요 변수 | 쓰는 곳 | `.env` 변수 | 동작 확인(2026-12-10) |
+|---|---|---|---|---|---|
+| 법제처 국가법령정보 공동활용 | 행정규칙 목록·본문, 행정규칙 별표·서식 목록 | `https://www.law.go.kr/DRF/lawSearch.do`(목록), `lawService.do`(본문), `target=admrul`/`admbyl`, `OC` | `LegalSource` 스냅샷 갱신, 고시 개정 감지 | `LAW_OPEN_API_OC` | 정상("보세화물" 검색 3건) |
+| 관세청 UNI-PASS | 통계부호(API019) | `https://unipass.customs.go.kr:38010/ext/rest/statsSgnQry/retrieveStatsSgnBrkd`, `crkyCn`, `statsSgnTp=PCK_KCD` | `package_types.csv` 갱신·대조 | `UNIPASS_STATS_CODE_KEY` | 정상(34건, 저장소 CSV와 일치) |
+| 관세청 UNI-PASS | 화물운송주선업자 목록(API006) | `.../frwrLstQry/retrieveFrwrLst`, `crkyCn`, `frwrNm` 등 | 포워더 부호·상호 조회 | `UNIPASS_FORWARDER_LIST_KEY` | 키 정상 |
+| 관세청 UNI-PASS | 화물운송주선업자 내역(API007) | `.../frwrBrkdQry/retrieveFrwrBrkd`, `crkyCn`, `frwrSgn` | 포워더 주소·연락처 | `UNIPASS_FORWARDER_DETAIL_KEY` | 키 정상 |
+| 관세청 UNI-PASS | 항공사 목록(API008) | `.../flcoLstQry/retrieveFlcoLst`, `crkyCn` | MAWB 앞 3자리·항공사 부호 대조 | `UNIPASS_AIRLINE_LIST_KEY` | 정상 |
+| 관세청 UNI-PASS | 화물통관 진행정보(API001) | `.../cargCsclPrgsInfoQry/retrieveCargCsclPrgsInfo`, `crkyCn`, `mblNo`/`hblNo`+`blYy` 또는 `cargMtNo` | 입항 후 진행상태 모니터링(2차, 4-3) | `UNIPASS_CARGO_PROGRESS_KEY` | 키 정상 |
+| 공공데이터포털 | 관세청_화물운송주선업자부호 업체명 | `https://apis.data.go.kr/1220000/frwrBrkd/getFrwrBrkd`, `serviceKey`, `frwrSgn` | 회사 설정의 포워더 부호 4자리 등록 검증(미등록이면 `totalCount=0`) | `DATA_GO_KR_FORWARDER_CODE_KEY`(비면 `DATA_GO_KR_SERVICE_KEY`) | 정상(DMCQ → 한국머스크물류서비스) |
+| 공공데이터포털 | 해양수산부_선박운항정보 | `https://apis.data.go.kr/1192000/VsslEtrynd5/...`, `serviceKey`, `prtAgCd`, `sde`, `ede` | ETA 보조 확인(2차) | `DATA_GO_KR_VESSEL_OPERATION_KEY`(비면 `DATA_GO_KR_SERVICE_KEY`) | 정상(부산항 조회) |
+| UNECE | UN/LOCODE(파일 다운로드, 키 없음) | https://unece.org/trade/cefact/UNLOCODE-Download | `un_locode_subset.csv` 생성 | 없음 | 2025-1 반영 |
+
+**`.env` 사용법**
+
+1. 루트의 `.env_example`을 복사한다: `cp .env_example .env`
+2. 각 키를 발급처에서 확인해 `.env`에 넣는다.
+   - UNI-PASS: My 메뉴 > 서비스관리 > OpenAPI 사용관리 > 서비스명 클릭 > 상세내역의 인증키. **API마다 키가 다르다.**
+   - 법제처: 공동활용 신청 시 직접 정한 OC 값. 신청 때 등록한 IP·도메인에서 호출해야 한다.
+   - 공공데이터포털: 마이페이지의 개인 API 인증키(계정당 1개). **Decoding 키**를 넣는다(URL 인코딩은 코드가 처리). 데이터별 활용신청은 따로 해야 한다.
+3. `.env`는 `.gitignore` 대상이다. 키를 코드·문서·로그·리포트에 남기지 않는다(요청 URL을 기록할 때 키 파라미터는 가린다).
+4. 코드는 실행 시 환경변수로 읽는다. 데이터포털 API별 변수가 비어 있으면 `DATA_GO_KR_SERVICE_KEY`를 쓴다. 필요한 키가 없으면 해당 갱신 명령만 실패하고, `manifest run`은 영향받지 않는다.
+5. 키를 재발급하면 이전 키는 폐기되므로 `.env`도 같이 바꾼다.
 
 ### 3-2. 규칙 구현 방식 (경량 온톨로지 위의 코드)
 
@@ -397,6 +425,7 @@ src/manifest_builder/
 reference_data/
   legal/                    # 고시 조항 스냅샷 + sha256 + 메타(고시번호, 시행일, URL)
   codes/                    # un_locode_subset.csv, region_groups.yaml, imdg_classes.yaml, package_types.csv
+  scripts/                  # build_unlocode_subset.py 등 참조코드 생성 스크립트
   raw/                      # 내려받은 원본(git 제외, SOURCE.md만 커밋). 예: raw/unlocode/2025-1/ → codes/un_locode_subset.csv 생성
 samples/<case_dir>/
   *.pdf                     # Pre-alert 첨부 서류(HBL/HAWB, CI, PL)
@@ -408,6 +437,7 @@ tests/
   test_domain_knowledge.py  # 예시 카드 컴파일, 완화 카드 거부, 깨진 카드로 실행 중단, 케이스별 적용 카드
 docs/
   DESIGN_PLAN.md            # 본 문서
+.env_example                # API 키 변수 목록(값 없음). 복사해서 .env로 사용(3-1-3)
   MAINTENANCE.md            # 유지보수 매뉴얼
 ```
 
@@ -445,7 +475,7 @@ docs/
 | 해상 근거리 범위의 "등" | 제8조제1항 단서는 "중국ㆍ일본ㆍ대만ㆍ홍콩ㆍ러시아 극동지역 등"으로 열린 목록 → 명시 국가만 근거리로 판정하고, 그 외 아시아 국가(예: 베트남 해상)는 일반 기한 적용 + "해석 확인 필요" INFO Finding. **근거(2026-12-10 확인):** "등"의 범위를 해석한 관세청 질의회신은 찾지 못함. 다만 관세청 자료는 입항 근거리를 5개 지역으로만 열거함(관세청 「기초부터 알고 보는 적하목록 정정 Q&A」 2015, 부산본부세관 「해상화물 적하목록 가이드」 2020). 출항 근거리는 제43조제3항제1호가 베트남 등 7개국을 별도로 추가하고, 2020 가이드도 출항 근거리를 "입항보다 범위가 넓음"으로 설명함 → 현재 가정(베트남 해상 입항 = 일반 지역) 유지 | 관세청 질의 또는 실무자 확인 |
 | 적재 시각 | 서류에는 on-board 날짜만 있어 "적재 24시간 전"은 정확히 계산 불가 → 날짜 기준 추정치 + `is_estimate=true`. **확인 결과(2026-12-10):** 현행 고시(제2026-53호)에도 부칙 <제2011-7호> 제2조제1항이 남아 있음: 해상 입항 적재화물목록 제출시기(제8조제1항)는 "관세청장이 별도로 지정하는 날"부터 적용하고, 그 전에는 **선박 입항 24시간 전(근거리는 선박 입항 시까지)** 제출. 부산본부세관 가이드(2020)도 "선적 24시간전 제출제도는 유예 중", "원거리 입항 24시간 전 / 근거리 입항 전"으로 안내함. 2020년 이후 적용일 지정 공고는 찾지 못함 → 기한을 두 기준으로 산출: ① 고시 본문 기준(on-board 날짜 추정, `is_estimate=true`) ② 경과조치 기준(ETA 기준, 실무 기한 후보). ETA는 선사 스케줄 또는 Pre-alert에서 받는 입력값으로 추가(케이스별 `shipment.yaml`, 3-1-1 참조) | 관세청(125)에 유예 지속 여부 확인. 확인 전까지는 두 기한을 모두 표시하고 이른 쪽을 경고 기준으로 사용 |
 | 기한 시간대 | 적재항 현지시각 기준으로 표시하고 KST 병기 | 실무자 확인 |
-| 관세청 포장종류 부호표 | **확보(2026-12-10).** 출처: 관세법령정보포털 CLIP > 편의기능 > 통계부호조회 > "포장종류코드"(34건, 2자리 영문, https://unipass.customs.go.kr/clip/hsinfosrch/openULS0201013Q.do). 근거: 별지 제2호서식 기재요령 "포장개수" = "관세청 통계부호표상의 포장종류 부호(A2)", 「무역통계 작성ㆍ교부 및 과세정보 제공 등에 관한 고시」 제5조(공개된 무역통계부호 사용 의무). 34건으로 `reference_data/codes/package_types.csv` 작성 완료. **주의:** 팔레트(PX/PL) 부호가 목록에 없음 → PALLET 표기 서류의 매핑 규칙 미정 | 팔레트 매핑(예: GT 또는 내포장 단위)은 실무자 확인. 부호표 변경 여부는 정기적으로 CLIP에서 재확인 |
+| 관세청 포장종류 부호표 | **확보(2026-12-10).** 출처: 관세법령정보포털 CLIP > 편의기능 > 통계부호조회 > "포장종류코드"(34건, 2자리 영문, https://unipass.customs.go.kr/clip/hsinfosrch/openULS0201013Q.do). 근거: 별지 제2호서식 기재요령 "포장개수" = "관세청 통계부호표상의 포장종류 부호(A2)", 「무역통계 작성ㆍ교부 및 과세정보 제공 등에 관한 고시」 제5조(공개된 무역통계부호 사용 의무). 34건으로 `reference_data/codes/package_types.csv` 작성 완료. **주의:** 팔레트(PX/PL) 부호가 목록에 없음 → PALLET 표기 서류의 매핑 규칙 미정 | 팔레트 매핑(예: GT 또는 내포장 단위)은 실무자 확인. 부호표 변경 여부는 UNI-PASS 통계부호 API(`statsSgnTp=PCK_KCD`, CLIP의 통계부호구분 코드)로 재확인. 2026-12-10 조회 결과 34건이 CSV와 일치 |
 | 포워더 영문부호 4자리 | 설정값으로 받음. 근거: 「화물운송주선업자의 등록 및 관리에 관한 고시」 별지 제1호서식(등록부호 = 영문 4자리, 중복 불가), 고시 제48조(업체부호를 등록한 화물운송주선업자만 작성ㆍ제출 가능) | 지원 회사 정보. 설정값은 공공데이터포털 "관세청_화물운송주선업자부호 업체명" OpenAPI로 등록 여부 검증 가능 |
 | UN/LOCODE 항만코드 | **확보(2026-12-10).** UNECE 2025-1 원본(`reference_data/raw/unlocode/2025-1/`, git 제외, `SOURCE.md`에 sha256) → `reference_data/codes/un_locode_subset.csv`(17건, `reference_data/scripts/build_unlocode_subset.py`로 재생성). **주의:** 2025-1 기준 CNSHA는 상하이 훙차오 공항, CNNGB는 닝보 리서 공항(기능 4만)이고 항만은 CNSGH/CNSHG, CNNBO/CNNBG다. 그러나 선사·포워더 B/L은 CNSHA·CNNGB를 항만으로 관행 사용(샘플 C01·C04도 동일) | 해상 건에서 공항 전용 코드가 나오면 오류로 볼지, 관행 별칭(alias 카드)으로 항만에 매핑하고 INFO만 남길지 실무자 확인. 적하목록 적재항 칸에 실제로 어떤 코드를 적는지도 확인 |
 | MRN/MSN/HSN | **MRN·MSN:** 선사 소관(MRN = 연도 2 + 선사부호 4 + 일련번호 4 + 입출항구분 1, MSN = 선사가 부여한 Master B/L 일련번호 4자리) → "선사 제공 필요" 칸 유지. **HSN: 수정.** 별지 제2호서식 기재요령상 "화물운송주선업자(포워더)가 부여한 House B/L 단위의 4자리 일련번호"(0001~9999)이므로 선사 제공 대상이 아님 → Master B/L별로 시스템이 자동 채번. 화물관리번호 = MRN + MSN + HSN | MRN/MSN은 선사 데이터 연동 시 채움. HSN 채번 규칙(MSN별 순번, 재사용 금지 범위)은 실무자 확인 |
