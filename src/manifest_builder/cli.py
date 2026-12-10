@@ -1,4 +1,9 @@
-"""명령행 진입점. 현재는 `manifest check`(온톨로지·규칙 카탈로그·법령 스냅샷·지식 카드 점검)만 제공한다."""
+"""명령행 진입점.
+
+- `manifest check`  온톨로지·규칙 카탈로그·법령 스냅샷·지식 카드 점검
+- `manifest extract <케이스 폴더>`  텍스트 PDF 양식 파서로 값 추출(근거 포함)
+- `manifest eval-extract [samples]`  추출 결과를 정답지와 비교
+"""
 
 from __future__ import annotations
 
@@ -49,13 +54,71 @@ def _check() -> int:
     return 0
 
 
+def _jsonable(x):
+    from dataclasses import asdict, is_dataclass
+    from datetime import date
+    from decimal import Decimal
+
+    if is_dataclass(x):
+        return _jsonable(asdict(x))
+    if isinstance(x, dict):
+        return {k: _jsonable(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [_jsonable(v) for v in x]
+    if isinstance(x, (Decimal, date)):
+        return str(x)
+    return x
+
+
+def _extract(case_dir: str) -> int:
+    import json
+    from pathlib import Path
+
+    from .extract.pipeline import extract_case
+
+    ext = extract_case(Path(case_dir))
+    print(json.dumps(_jsonable(ext), ensure_ascii=False, indent=2))
+    return 1 if ext.errors else 0
+
+
+def _eval_extract(root: str) -> int:
+    from pathlib import Path
+
+    from .extract.evaluate import compare_case, summarize
+    from .extract.pipeline import extract_case
+
+    bad = 0
+    for d in sorted(p for p in Path(root).iterdir() if (p / "_answer_key.json").exists()):
+        ext = extract_case(d)
+        if ext.needs_ocr and not ext.docs:
+            print(f"{d.name}: 스캔본 {len(ext.needs_ocr)}개, OCR 필요(8단계)")
+            continue
+        checks = compare_case(d, ext)
+        s = summarize(checks)
+        total = s["MATCH"] + s["MISMATCH"] + s["MISSING"]
+        print(f"{d.name}: 일치 {s['MATCH']}/{total}, 서류에 없음 {s['NOT_ON_DOC']}")
+        for c in checks:
+            if c.status in ("MISMATCH", "MISSING"):
+                bad += 1
+                print(f"  - {c.status} {c.path}: 정답 {c.expected!r} / 추출 {c.got!r} {c.note}")
+    return 1 if bad else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="manifest")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check", help="온톨로지 YAML과 규칙 카탈로그를 점검")
+    pe = sub.add_parser("extract", help="케이스 폴더의 텍스트 PDF에서 값을 추출(JSON)")
+    pe.add_argument("case_dir")
+    pv = sub.add_parser("eval-extract", help="추출 결과를 정답지와 비교")
+    pv.add_argument("root", nargs="?", default="samples")
     args = parser.parse_args(argv)
     if args.cmd == "check":
         return _check()
+    if args.cmd == "extract":
+        return _extract(args.case_dir)
+    if args.cmd == "eval-extract":
+        return _eval_extract(args.root)
     return 2
 
 

@@ -20,6 +20,7 @@ WANTED = {
     "KRINC": ("SAMPLE", "인천항. 샘플 정답지의 양하항 표기"),
     "DEFRA": ("SAMPLE", "샘플 C03 출발지 도시(항공 서류는 IATA FRA 사용)"),
     "KRICN": ("SAMPLE", "샘플 C03 도착 공항(인천국제공항, 항공 서류는 IATA ICN 사용)"),
+    "SGSIN": ("SAMPLE", "샘플 C02 환적항(싱가포르)"),
     "CNSGH": ("PORT_ALT", "상하이(도시, 항만 기능 포함)"),
     "CNSHG": ("PORT_ALT", "상하이항(Shanghai Pt)"),
     "CNNBO": ("PORT_ALT", "닝보(도시, 항만 기능 포함)"),

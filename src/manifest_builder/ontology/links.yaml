@@ -44,6 +44,16 @@ DISCHARGED_AT:
   cardinality: "N:1"
   purpose: 양하항
 
+TRANSSHIPPED_AT:
+  from: Shipment
+  to: Location
+  cardinality: "N:M"            # 환적 없음(0개)~여러 번. 적재항(LOADED_AT)과 별개 항목
+  properties:
+    seq: int!                   # 환적 순서(1부터)
+  unique_per: [seq]
+  purpose: 환적항. 기한 판정의 기준 항구 확인 표시에 사용(D-2026-12-10-20)
+  added_in: v0.7
+
 IN_COUNTRY:
   from: Location
   to: Country
