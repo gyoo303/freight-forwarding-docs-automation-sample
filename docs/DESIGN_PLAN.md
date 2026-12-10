@@ -1,6 +1,7 @@
 # 수입 하우스 적하목록 자동 작성·검증 스킬: 구조설계 계획서
 
-- 문서 상태: 구현 전 설계안 v0.1 (2026-12-10)
+- 문서 상태: 구현 전 설계안 v0.2 (2026-12-10)
+- v0.2 변경: (1) LLM 추출 근거 불일치 시 값 단위 1회 재실행(3-1-2), (2) 사내 도메인 지식 카드 체계(3-6). 관련 변경은 0~6장에 반영
 - 방법론: 유스케이스 중심 반복 설계(Use-case Driven Iterative Design), 실무 도입 및 설계 4단계 절차
 - 온톨로지 패턴: 팔란티어식 운영 온톨로지를 경량화한 "미니 팔란티어" (시맨틱: Object/Link, 키네틱: Function/Action)
 - 구현 형태: Aside 프로젝트 스킬(`.agents/skills/manifest-builder/`) + Python 패키지
@@ -12,11 +13,13 @@
 | # | 원칙 | 구현 방식 |
 |---|---|---|
 | P1 | **LLM은 읽기만, 판단은 코드가 한다** | LLM/OCR은 서류에서 값을 뽑는 `extract` 단계에만 사용. 공제·기한·일치·형식 판단은 전부 결정론적 Python 함수 |
-| P2 | **근거 없는 값·판단 금지** | 모든 필드 값은 `Evidence`(문서·페이지·원문 텍스트)를, 모든 판단(`Finding`)은 `Rule` → `LegalSource`(조항 원문 스냅샷)를 반드시 가진다. 없으면 값은 `UNKNOWN`, 판단은 생성 불가 |
+| P2 | **근거 없는 값·판단 금지** | 모든 필드 값은 `Evidence`(문서·페이지·원문 텍스트)를, 모든 판단(`Finding`)은 근거 출처 3종 중 하나를 반드시 가진다: `LegalSource`(법령·고시·국제표준 조항 원문 스냅샷), `DomainKnowledge`(승인된 사내 지식 카드), `SystemPolicy`(예: 추출 근거 미확인). 없으면 값은 `UNKNOWN`, 판단은 생성 불가 |
 | P3 | **100번 실행해도 같은 결과** | (1) 추출 결과는 `문서 SHA-256 + 추출기 버전` 키로 스냅샷 저장 후 재사용, (2) 판단 계층은 순수 함수, (3) 현재 시각 대신 `as_of` 기준일을 입력으로 받음, (4) 금액·중량은 `Decimal`, 출력은 정렬·정규화 후 해시 |
 | P4 | **규칙은 버전이 있는 데이터다** | 규칙마다 근거 조항, 고시 번호, 시행일, 상태(Experimental/Active/Deprecated)를 가진다. 법령 원문이 바뀌면 해당 규칙은 자동 확정 불가로 전환 |
 | P5 | **상태 변경은 Action으로만** | 에이전트·사람 모두 정의된 Action으로만 데이터를 바꾸고, 모든 Action은 ActionLog에 append-only로 남는다 |
 | P6 | **CQ에 필요 없는 것은 만들지 않는다** | 스키마의 범위는 1단계 역량 질문(CQ)이 결정한다 |
+| P7 | **LLM 오류는 한 번 더 기회를 주되, 두 번은 안 믿는다** | 근거 문자열이 원문에 없거나 값과 근거가 어긋나면 해당 값만 1회 재요청. 두 번째도 실패하면 `UNKNOWN`. 시도 이력은 스냅샷에 포함되어 재현성을 해치지 않는다(3-1-2) |
+| P8 | **법령 > 사내 지식, 사내 지식은 기준 강화만** | 현업 도메인 지식은 사람이 쓰는 마크다운 카드로 관리하고, 스킬 실행 첫 단계에서 반드시 컴파일·적용한다(실패 시 실행 중단). 카드는 검사 추가·심각도 상향·사람 확인 요구만 가능하며 법정 판단을 완화·삭제할 수 없다(3-6) |
 
 ---
 
@@ -51,6 +54,9 @@
 | 오탐(False Positive) | 0건 | C03 수하인 마침표 차이, C05 정상건 |
 | 재현성 | 100회 실행 결과 해시 100% 동일 | `make repro N=100` |
 | 근거 충족률 | 100% | 근거(Evidence/Rule) 없는 값·판단 0건 |
+| LLM 재실행 비율 | 모니터링 지표(목표치 없음) | LLM 추출 값 중 2차 시도까지 간 비율. 높은 파트너·필드는 양식 파서 보강 대상 |
+| 최종 근거 미확인 비율 | 텍스트 PDF 0%, 스캔 PDF는 측정 후 기준선 | 2차 시도 후에도 `UNKNOWN`이 된 값의 비율 |
+| 사내 지식 적용 표시율 | 100% | 적용된 카드가 리포트·`trace.json`에 빠짐없이 표시됨 |
 
 ### 1-3. 역량 질문(CQ) 목록 = 설계 범위이자 완료 기준
 
@@ -69,6 +75,8 @@
 | CQ11 | 정정이 필요하면 언제까지 신청해야 하는가? | 제12조제3항(해상)·제25조제3항(항공): 그 밖의 사유는 입항일부터 60일 이내 등 | C01, C02 |
 | CQ12 | 이 판단에 쓴 규칙의 근거 조항은 현행인가? | 고시 번호·시행일 스냅샷 비교 (현재 관세청고시 제2026-53호, 2026.8.28. 시행) | 전 케이스 |
 | CQ13 | 이 건은 자동 확정 가능한가, 사람 확인이 필요한가? 확인할 점은 무엇인가? | Finding 심각도 + 근거 충족 여부 | 전 케이스 |
+| CQ14 | 이 건에 어떤 사내 지식(카드)이 적용됐고, 각 카드는 누가 쓰고 승인했나? | `DomainKnowledge`(작성자·승인자·상태) | C01(DK-WT-001), C02(DK-PKG-003, DK-PRT-002), C03(DK-PTY-001), C04(DK-DESC-002, DK-DG-001, DK-DG-002, DK-PRT-001), C05(DK-RGN-001) |
+| CQ15 | 각 값은 몇 번째 시도에서 근거가 확인됐나? 확인 못 한 값은 무엇인가? | `ExtractionAttempt` | 스캔본 C05 중심 |
 
 1단계 산출물: 유스케이스 정의서(본 절), CQ 리스트, KPI, 케이스-CQ 매핑표
 
@@ -102,6 +110,10 @@
 | 결과물 | `Finding` | finding_id, rule_id, severity(ERROR/WARN/INFO), message, evidence[], suggested_action | CQ3~CQ13 |
 | 결과물 | `Deadline` | kind(SUBMIT/CORRECT), due_at, basis_rule, is_estimate | CQ1, CQ11 |
 | 운영 | `ActionLog` | action_id, action_type, actor(agent/human), params, before_hash, after_hash, at | 감사 |
+| 근거 | `ExtractionAttempt` | attempt_no(1·2), method(FORM_PARSER/LLM), model_id, prompt_version, quote, page, grounded(bool), failure_reason(QUOTE_NOT_FOUND/VALUE_QUOTE_MISMATCH/SCHEMA_INVALID/NOT_PRESENT), response_sha256 | CQ15 |
+| 규범 | `DomainKnowledge` | dk_id, title, type(check/policy/alias/vocabulary/parser_hint/note), status(draft/experimental/active/retired), scope, when, then, data, relation_to_law(STRICTER/SUPPLEMENT/NOTE), author, approved_by, approved_at, effective_from/to, source_file, line_no, card_sha256 | CQ14 |
+| 규범 | `SystemPolicy` | policy_id(예: SP-EXT-UNGROUNDED), description | P2 |
+| 당사자 | `Partner` | partner_id, name, aliases, country, form_type(양식 A/B/AWB) | CQ14(파트너별 지식) |
 
 ### 2-2. 시맨틱 요소: Link Types
 
@@ -120,12 +132,21 @@
 | `VIOLATES` / `SATISFIES` | Finding → Rule | N:1 | 판단 근거 |
 | `DRAFT_OF` | HouseManifestEntry → Shipment | 1:1 | 출력 |
 | `SPEC_FOR` | ManifestFieldSpec → HouseManifestEntry 필드 | 1:1 | 형식 검증 |
+| `HAS_ATTEMPT` | FieldValue → ExtractionAttempt | 1:N(최대 2) | 재실행 이력 |
+| `ISSUED_BY` | Document → Partner | N:1 | 파트너별 지식·파서 선택 |
+| `CITES_KNOWLEDGE` | Finding → DomainKnowledge | N:M | 사내 지식 근거 |
+| `CITES_POLICY` | Finding → SystemPolicy | N:1 | 시스템 정책 근거 |
+| `APPLIES_TO` | DomainKnowledge → Partner / Country / PackageType / Commodity(HS 접두) | N:M | 카드 적용 범위 |
+| `REFINES` | DomainKnowledge → Rule | N:M | 어느 법정 규칙을 보강하는지(완화 금지 검사에 사용) |
 
 ### 2-3. 키네틱 요소(동사) ①: Functions (조회·계산·판단)
 
 | Function | 결정론 | 입력 → 출력 | 근거 Rule |
 |---|---|---|---|
-| `extract_document(doc)` | **아니오(유일한 비결정 구간)** | PDF → FieldValue[] + Evidence[]. 스냅샷 캐시로 재실행 시 결정론 확보 | - |
+| `extract_document(doc)` | **아니오(유일한 비결정 구간)** | PDF → FieldValue[] + Evidence[] + ExtractionAttempt[]. 양식 파서 → LLM → (근거 불일치 시) LLM 1회 재실행 → UNKNOWN. 스냅샷 캐시로 재실행 시 결정론 확보(3-1-2) | SP-EXT-UNGROUNDED |
+| `verify_grounding(value, quote, page_text)` | 예 | 정규화 후 ① quote가 해당 페이지 원문의 부분 문자열인가 ② value가 quote 안에 있는가 → grounded / failure_reason | SP-EXT-UNGROUNDED |
+| `compile_domain_knowledge(dir)` | 예 | 카드 파싱 → 스키마·참조·충돌·완화 금지 검사 → `KnowledgeBase` + knowledge_hash. 실패 시 예외(실행 중단) | P8 |
+| `apply_knowledge(shipment, kb)` | 예 | active 카드의 `when` 평가 → Finding 추가/심각도 상향/Action 조건 추가. experimental은 INFO로만 | 각 DK |
 | `normalize_party(name)` | 예 | 대문자화, 구두점·공백 정규화, 법인격 표기 통일(CO., LTD 등) | R-PARTY-01 |
 | `resolve_region(location, rule_scope)` | 예 | 적재항 → 해당 규칙의 RegionGroup 소속 여부 | R-DL-SEA-01, R-DL-AIR-01 |
 | `compute_submit_deadline(shipment)` | 예 | 기한 2종 + 근거: ① 고시 본문 기준(on-board date 기준 추정, `is_estimate`) ② 경과조치 기준(`Voyage.eta` 기준, 선사 스케줄 또는 Pre-alert에서 입력. ETA 없으면 "ETA 필요" 표시). 이른 쪽을 경고 기준으로 사용(5장 "적재 시각" 참조) | R-DL-SEA-01, R-DL-AIR-01 |
@@ -148,18 +169,21 @@
 | Action | 주체 | Pre-condition(제출 기준) | Effect / Side effect |
 |---|---|---|---|
 | `IngestDocuments` | 에이전트 | 서류 3종 식별 완료, 파일 해시 신규 | Shipment `RECEIVED` |
-| `ProposeExtraction` | 에이전트 | 모든 값에 Evidence 1개 이상, 스키마 통과 | `EXTRACTED`, 추출 스냅샷 저장 |
+| `ProposeExtraction` | 에이전트 | 모든 값이 grounded 또는 `UNKNOWN`(시도 이력 포함), LLM 시도는 값당 최대 2회, 스키마 통과 | `EXTRACTED`, 추출 스냅샷(시도 이력 포함) 저장. `UNKNOWN`이 있으면 SP-EXT-UNGROUNDED INFO Finding |
 | `ConfirmField` | 사람 | 대상 필드가 `UNKNOWN` 또는 OCR 저신뢰 | 값 `CONFIRMED`, 수정 전후 기록 |
-| `RunValidation` | 에이전트 | 규칙셋 신선도 확인 완료 | Finding 생성, ERROR 있으면 `NEEDS_REVIEW` / 없으면 `VALIDATED` |
+| `RunValidation` | 에이전트 | 규칙셋 신선도 확인 완료, **도메인 지식 컴파일 성공** | Finding 생성, ERROR 있으면 `NEEDS_REVIEW` / 없으면 `VALIDATED` |
 | `OverrideFinding` | 사람 | 사유코드 + 코멘트 필수 | Finding `ACCEPTED_RISK` 또는 `DISMISSED`, 스냅샷 로그 |
 | `ApproveManifest` | 사람 | 미해결 ERROR 0, 근거 없는 필드 0, STALE 규칙 미사용 | `APPROVED` |
 | `ExportManifest` | 시스템 | `APPROVED` 상태, 동일 해시 미출력 | 엑셀/CSV 생성, 파일 해시 기록(중복 출력 차단) → `EXPORTED` |
 | `DraftCorrectionRequest` | 에이전트 | ERROR Finding 존재 | 해외 파트너 앞 정정요청 메일 **초안만** 생성(발송은 사람) |
 | `RefreshLegalSource` | 유지보수자 | - | 법령 원문 재수집, 변경 diff 생성, 영향 규칙 목록화 |
+| `ProposeDomainKnowledge` | 에이전트 | 같은 파트너·같은 Rule·같은 사유코드의 `OverrideFinding`이 3회 이상 반복 | `domain-knowledge/_drafts/`에 status=draft 카드 초안 생성(적용 안 됨) |
+| `ActivateDomainKnowledge` | 사람(카드 Owner) | approved_by·approved_at 기입, 컴파일 통과 | status draft → experimental → active. 변경 전후 카드 해시 로그 |
+| `RetireDomainKnowledge` | 사람(카드 Owner) | 사유 필수 | status → retired(삭제하지 않음, 과거 실행 추적용) |
 
 상태 전이: `RECEIVED → EXTRACTED → (VALIDATED | NEEDS_REVIEW) → APPROVED → EXPORTED`
 
-2단계 산출물: 시맨틱/키네틱 스키마(`ontology/*.yaml`), 상태 전이도, 규칙 카탈로그(`rules/catalog.yaml`)
+2단계 산출물: 시맨틱/키네틱 스키마(`ontology/*.yaml`), 상태 전이도, 규칙 카탈로그(`rules/catalog.yaml`), 도메인 지식 카드 작성 규격(`domain-knowledge/_SCHEMA.md`)
 
 ---
 
@@ -175,6 +199,7 @@
 | 서식 기재요령 | 별지 제2호·제6호(+제1호 참조 항목) 기재요령을 표로 정리 | ManifestFieldSpec |
 | 참조 코드 | UN/LOCODE(사용 항만 subset), 국가-근거리 그룹(고시 원문에서 생성), IMDG Class 목록, 관세청 포장종류 부호(CLIP 통계부호 "포장종류코드", `reference_data/codes/package_types.csv`) | Location, RegionGroup, PackageType, DangerousGoods |
 | 회사 설정 | 포워더 상호·영문부호 4자리, 기본 하역장소 등 | Party(deconsolidator) |
+| 사내 도메인 지식 | 현업이 작성한 `domain-knowledge/*.md` 카드를 실행 첫 단계에서 컴파일(3-6) | DomainKnowledge, Partner |
 | 운항 일정(ETA) | 케이스 폴더의 `shipment.yaml`을 읽음(사람이 Pre-alert 메일 본문이나 선사 조회 결과를 옮겨 적음). 파일·값이 없으면 `UNKNOWN` → 경과조치 기준 기한은 "ETA 필요"로 표시. PDF에서 추출하지 않음(서류에 ETA가 없는 경우가 대부분) | Voyage/Flight(eta, eta_source, eta_checked_at) |
 | (선택, 2차) 선사 스케줄 API | DCSA Commercial Schedules(Vessel schedule)·Track & Trace 규격 API로 ETA 자동 갱신. 선사별 계약·인증 필요 | Voyage(eta 갱신) |
 | (선택) UNI-PASS Open API | 화물통관진행정보: B/L 번호로 입항 후 진행상태 대조. API 키 필요 | Shipment 보강 |
@@ -200,7 +225,35 @@ eta_checked_at: 2026-12-08T17:30+09:00
 - 기한 리포트에는 ETA 값과 함께 `eta_source`, `eta_checked_at`을 근거로 표시한다.
 - 참고 출처: Maersk 한국 수입화물 조회 가이드, Hapag-Lloyd 입항일(ETA) 조회 안내, DCSA Commercial Schedules·Track & Trace 표준, 해양수산부 선박운항정보 OpenAPI(data.go.kr 15006353).
 
-추출 우선순위: **양식 파서(결정론) → LLM(구조화 출력, 근거 텍스트 필수) → UNKNOWN**. LLM이 근거 텍스트를 원문에서 찾지 못하면 값은 버린다(원문 문자열 포함 여부를 코드로 검사).
+#### 3-1-2. 추출 흐름과 근거 검사 (값 단위 1회 재실행)
+
+추출 우선순위: **양식 파서(결정론) → LLM 1차 → (근거 불일치 시) LLM 2차 → UNKNOWN**
+
+```
+[값 하나 기준]
+양식 파서 성공 ────────────────────────────────────────→ EXTRACTED (attempt 0)
+   ↓ 실패
+LLM 1차 → verify_grounding 통과 ─────────────────────────→ EXTRACTED (attempt 1)
+   ↓ QUOTE_NOT_FOUND / VALUE_QUOTE_MISMATCH / SCHEMA_INVALID
+LLM 2차(실패한 값만, 실패 사유 피드백) → 통과 ──────────→ EXTRACTED_AFTER_RETRY (attempt 2)
+   ↓ 또 실패
+UNKNOWN(UNGROUNDED) + SP-EXT-UNGROUNDED Finding → 사람 확인(ConfirmField)
+
+LLM이 NOT_PRESENT(서류에 없음)라고 답하면 재실행 없이 바로 UNKNOWN(ABSENT)
+```
+
+| 실패 사유 | 의미 | 처리 |
+|---|---|---|
+| `QUOTE_NOT_FOUND` | 근거 문자열이 해당 페이지 원문에 없음(지어냄·의역) | 1회 재실행 |
+| `VALUE_QUOTE_MISMATCH` | 근거는 원문에 있으나 값이 근거 안에 없음(예: 근거 6,260 / 값 7,260) | 1회 재실행 |
+| `SCHEMA_INVALID` | 출력 형식 오류 | 1회 재실행(같은 한도 공유) |
+| `NOT_PRESENT` | LLM이 서류에 값이 없다고 판단 | 재실행 없이 UNKNOWN(ABSENT). 필수(M) 항목이면 R-SPEC-01이 누락으로 잡음 |
+
+- **근거 검사 정의(`verify_grounding`)**: 양쪽 문자열에 같은 정규화(유니코드 NFKC, 공백 연속 → 1칸, 대문자화, 따옴표·하이픈 통일)를 적용한 뒤 **부분 문자열 정확 일치**만 인정한다. 유사도(퍼지) 매칭은 지어낸 근거를 통과시킬 수 있어 쓰지 않는다. 숫자 값은 천 단위 구분기·소수점 표기를 정규화해 quote 안에서 찾는다.
+- **스캔본**: 이미지가 아니라 OCR 텍스트와 비교한다. OCR 자체 오류로 실패하면 UNKNOWN으로 떨어지는 것이 정상 동작이다.
+- **2차 요청 내용**: 실패한 필드만, 실패 사유와 1차 근거를 함께 전달("제시한 근거 'xxx'는 원문에 없다. 원문에서 그대로 복사한 문장만 근거로 내라. 없으면 NOT_PRESENT"). 문서 전체 재추출은 하지 않는다.
+- **한도**: 한 번의 추출 실행에서 값당 LLM 호출 최대 2회. 문서 단위 스키마 실패도 같은 1회 한도를 쓴다.
+- **재현성**: 1·2차 응답과 판정을 모두 추출 스냅샷에 저장한다. 스냅샷 키 = 문서 SHA-256 + 추출기 버전 + 프롬프트 버전 + 재실행 정책 버전 + 추출 관련 지식 카드(parser_hint) 해시. 키가 같으면 LLM을 다시 부르지 않는다.
 
 ### 3-2. 규칙 구현 방식 (경량 온톨로지 위의 코드)
 
@@ -235,24 +288,84 @@ def weight_tolerance(s: Shipment) -> list[Finding]:
 | 신선도 | `STALE` 규칙이 하나라도 쓰이면 `ApproveManifest` 차단 |
 | 사람 전용 | `ConfirmField`, `OverrideFinding`, `ApproveManifest`는 actor=human만 가능. 에이전트 호출 시 거부 |
 | 외부 발송 금지 | `DraftCorrectionRequest`는 초안 생성까지만. 메일 발송은 Action 밖(사람) |
+| 재실행 한도 | LLM 시도가 값당 2회를 넘는 `ProposeExtraction`은 거부 |
+| 지식 필수 로드 | 도메인 지식 컴파일에 실패하면 `RunValidation` 이후 모든 Action 차단 |
+| 지식 정책 반영 | active `policy` 카드가 요구하는 승인자 역할(예: 위험물 건 수입팀장)이 아니면 `ApproveManifest` 거부 |
+| 지식 활성화는 사람만 | `ActivateDomainKnowledge`·`RetireDomainKnowledge`는 actor=human(카드 Owner)만 가능 |
 
 ### 3-4. 라이트백(Write-back)
 
 | 대상 | 방식 |
 |---|---|
 | 적하목록 입력 | 별지 제2호(해상)·제6호(항공) 항목 순서의 엑셀/CSV 생성. 회사 시스템 컬럼명이 다르면 `mappings/<system>.yaml`만 교체 |
-| 검증 리포트 | 건별 `report.md`(또는 HTML): 결론, Finding 목록, 각 Finding의 조항 원문 인용과 서류 근거 위치 |
+| 검증 리포트 | 건별 `report.md`(또는 HTML): 결론, Finding 목록, 각 Finding의 조항 원문 인용과 서류 근거 위치, **적용된 사내 지식 카드 목록(ID·제목·작성자·상태)**, `note` 카드의 "담당자 참고", 재실행·UNKNOWN 값 목록 |
 | 감사 이력 | `runs/<run_id>/action_log.jsonl`(append-only), `trace.json`(입력 해시, 규칙셋 버전, 출력 해시) |
 | 파트너 정정요청 | 메일 초안 텍스트 |
 
 ### 3-5. 결정론 보장 장치
 
-1. 입력 고정: 파일 SHA-256(`shipment.yaml` 포함), 규칙셋 버전, `as_of` 기준일, 설정 파일 해시를 `trace.json`에 기록
-2. 추출 고정: 첫 실행의 추출 결과를 스냅샷으로 저장, 이후 같은 키면 재사용(LLM 재호출 없음)
+1. 입력 고정: 파일 SHA-256(`shipment.yaml` 포함), 규칙셋 버전, `as_of` 기준일, 설정 파일 해시, **knowledge_hash(적용된 카드 해시 목록)**를 `trace.json`에 기록. 지식이 바뀌면 결과가 바뀌는 것이 정상이며, 왜 바뀌었는지 추적된다
+2. 추출 고정: 첫 실행의 추출 결과(**재실행 시도 이력 포함**)를 스냅샷으로 저장, 이후 같은 키면 재사용(LLM 재호출 없음). 키 구성은 3-1-2
 3. 판단 고정: 순수 함수, Decimal, 정렬된 반복, 현재 시각 미사용
 4. 출력 고정: JSON 정규화(키 정렬) 후 SHA-256 → 100회 반복 테스트로 증명
 
-3단계 산출물: 추출 파이프라인, 참조데이터·법령 스냅샷, 규칙 구현, Action 검증 로직, Exporter, ActionLog
+### 3-6. 사내 도메인 지식(지식 카드) 적용
+
+#### 3-6-1. 저장 형식: 사람이 직접 쓰는 마크다운 카드
+
+- 위치: `.agents/skills/manifest-builder/domain-knowledge/` (주제별 `.md` 파일, 진입점은 `INDEX.md`, 작성 규격은 `_SCHEMA.md`)
+- 카드 1장 = `## <ID> <제목>` 제목 + `yaml` 코드 블록(코드가 읽는 부분) + 자유 서술(사람이 읽는 이유·배경)
+- 현업 담당자는 텍스트 편집기로 카드를 추가·수정하고, 개발자는 코드를 고치지 않는다
+- 파일명이 `_`로 시작하는 파일(`_SCHEMA.md`)은 컴파일 대상이 아니며, `_drafts/`의 카드는 draft로만 읽는다
+- 예시 카드 12장(active 8, experimental 2, draft 1 + 작성 규격 예시)이 샘플 C01~C05와 연결되어 있다. 목록은 `domain-knowledge/INDEX.md`
+
+#### 3-6-2. 카드 유형
+
+| type | 효과 | 판단에 사용 | 예시 카드 |
+|---|---|---|---|
+| `check` | `when` 참이면 Finding 추가(INFO/WARN/ERROR) 또는 기존 법정 Finding 심각도 상향 | 예 | DK-WT-001, DK-DG-001 |
+| `policy` | Action 제출 기준 추가(승인자 역할, 추가 확인 항목) | 예 | DK-DG-002 |
+| `alias` | 표기 → 표준값 매핑(포장단위 부호, 상호 표기) | 예(정규화) | DK-PKG-001, DK-PTY-001 |
+| `vocabulary` | 단어 목록(품명 광의어 등) | 예 | DK-DESC-001 |
+| `parser_hint` | 파트너 양식별 필드 위치·라벨 힌트 | 추출에만(스냅샷 키에 포함) | DK-PRT-001 |
+| `note` | 코드로 옮기기 어려운 노하우 | **아니오.** 리포트 "담당자 참고"와 에이전트 설명에만 사용 | DK-PRT-002, DK-RGN-001 |
+
+#### 3-6-3. 조건식(`when`)
+
+- Python `eval`을 쓰지 않는다. `ast`로 파싱해 **허용 노드만** 통과시킨다: 비교(`== != > >= < <=`), `and/or/not`, `in`, 숫자·문자열 리터럴, 온톨로지 필드 경로(예: `transport_doc.gross_kg`), 허용 함수
+- 허용 함수(1차): `weight_diff_ratio(a, b)`, `any_line(조건)`, `contains_any(text, 목록)`, `contains_word(text, 단어)`, `hs_startswith(hs, 접두목록)`, `vocab("DK-ID")`, `normalized(text)`, `mentions_any_line_item(text)`(CI 품목의 핵심 단어가 text에 있는지)
+- 필드 경로가 온톨로지에 없거나 허용되지 않은 문법이면 컴파일 실패
+- 값이 `UNKNOWN`인 필드를 참조하면 조건은 "판단 불가"로 처리하고 INFO로 표시(참/거짓을 추측하지 않음)
+
+#### 3-6-4. "반드시 참고" 강제 장치
+
+1. **실행 첫 단계 = 지식 컴파일.** `manifest run`은 시작 시 `compile_domain_knowledge()`를 호출하고, 아래 중 하나라도 실패하면 카드 ID·파일·줄 번호를 출력하고 종료한다. 지식을 건너뛰는 옵션은 두지 않는다.
+   - YAML 스키마(필수 필드, 열거값)
+   - ID 중복 없음, `REFINES` 대상 Rule 존재
+   - `when`의 필드·함수가 허용 목록에 있음
+   - `alias` 매핑 대상이 참조코드에 존재(예: 포장단위는 `package_types.csv`의 34개 부호 중 하나)
+   - 같은 표기에 다른 표준값을 주는 alias 충돌 없음
+   - **법령 완화 금지**: `then.severity`는 대상 법정 Rule보다 낮게 설정 불가, Finding 삭제·억제 효과를 가진 유형은 존재하지 않음, active 카드는 approved_by 필수
+2. **스킬 기본 규칙(SKILL.md 첫 절차)**: "실행 전 `domain-knowledge/INDEX.md`를 읽는다. 리포트를 설명할 때 적용된 카드와 `note` 카드를 함께 전달한다. 카드와 법령이 충돌하면 법령을 따르고 충돌을 보고한다. 카드를 임의로 고치거나 활성화하지 않는다(초안은 `_drafts/`에만)."
+3. **근거 체계 편입**: 카드로 생긴 Finding은 `CITES_KNOWLEDGE`로 카드 ID를, 카드가 `REFINES`하는 법정 Rule이 있으면 그 조항도 함께 인용한다.
+4. **추적**: knowledge_hash와 적용 카드 목록을 `trace.json`에 기록(3-5).
+
+#### 3-6-5. 우선순위와 상태
+
+| 상태 | 적용 |
+|---|---|
+| `draft` | 적용 안 함(컴파일 검사만). 리포트 부록에 "미적용 초안" 목록 |
+| `experimental` | Finding을 INFO로만 생성, policy는 경고만 |
+| `active` | 카드에 적힌 심각도·정책 그대로 적용 |
+| `retired` | 적용 안 함. 삭제하지 않고 보존(과거 실행 재현용) |
+
+판단 우선순위: 법정 Rule(LegalSource) > active 카드 > experimental 카드. 건별 예외는 카드가 아니라 `OverrideFinding`(사유 필수)로만 처리한다.
+
+#### 3-6-6. 지식 축적 루프
+
+`OverrideFinding` 로그에서 같은 파트너·Rule·사유코드가 3회 이상 반복되면 에이전트가 `ProposeDomainKnowledge`로 `_drafts/`에 카드 초안을 만든다 → 카드 Owner가 내용을 다듬어 `ActivateDomainKnowledge`. 사람의 반복 판단이 문서화된 지식으로 옮겨진다.
+
+3단계 산출물: 추출 파이프라인(근거 검사·1회 재실행 포함), 참조데이터·법령 스냅샷, 규칙 구현, 지식 카드 컴파일러·조건식 해석기, Action 검증 로직, Exporter, ActionLog
 
 ---
 
@@ -267,10 +380,16 @@ def weight_tolerance(s: Shipment) -> list[Finding]:
     field_spec_form2.md     # 별지 제2호 기재요령 요약
     field_spec_form6.md     # 별지 제6호 기재요령 요약
     rule_catalog.md         # 규칙-조항 대응표(사람용)
+  domain-knowledge/         # 현업이 작성하는 사내 지식 카드(3-6)
+    INDEX.md                # 진입점: 카드 목록, 적용 원칙
+    _SCHEMA.md              # 카드 작성 규격·템플릿
+    weight.md, packaging.md, description.md, dangerous_goods.md, parties.md, partners.md, region.md
+    _drafts/                # 에이전트가 제안한 미승인 초안
 src/manifest_builder/
   ontology/                 # objects.yaml, links.yaml, enums.yaml
   model/                    # yaml → Pydantic 모델 로더
-  extract/                  # pdf_text.py, ocr.py, form_parsers/, llm_extract.py, snapshot_cache.py
+  extract/                  # pdf_text.py, ocr.py, form_parsers/, llm_extract.py, grounding.py(verify_grounding·재실행), snapshot_cache.py
+  knowledge/                # card_parser.py, compiler.py(검사·완화 금지), expr.py(허용 조건식 해석기), apply.py
   rules/                    # deadline.py, weight.py, package.py, description.py, special_goods.py, identifiers.py, spec.py, meta.py
   actions/                  # action 정의, 검증, ActionLog
   export/                   # manifest_xlsx.py, report_md.py, mappings/
@@ -284,12 +403,14 @@ samples/<case_dir>/
 tests/
   test_answer_keys.py       # samples/_answer_key.json 대비 정확도·탐지·오탐
   test_repro.py             # 100회 실행 해시 동일성
+  test_grounding_retry.py   # 가짜 LLM 응답으로 1차 실패→2차 성공 / 2회 실패→UNKNOWN / NOT_PRESENT→재실행 없음
+  test_domain_knowledge.py  # 예시 카드 컴파일, 완화 카드 거부, 깨진 카드로 실행 중단, 케이스별 적용 카드
 docs/
   DESIGN_PLAN.md            # 본 문서
   MAINTENANCE.md            # 유지보수 매뉴얼
 ```
 
-- 실행 흐름(에이전트): 서류 폴더 지정 → `manifest run` → `report.md` 요약을 사용자에게 보여줌 → `UNKNOWN`·ERROR 건만 사람에게 확인 요청 → 승인 후 Export
+- 실행 흐름(에이전트): `domain-knowledge/INDEX.md` 읽기 → 서류 폴더 지정 → `manifest run`(지식 컴파일 → 추출 → 검증) → `report.md` 요약을 사용자에게 보여줌 → `UNKNOWN`·ERROR 건만 사람에게 확인 요청 → 승인 후 Export
 - 현업 UI: 1차는 Markdown/HTML 리포트(서류 원문 위치 링크 포함). 필요 시 2차로 간단한 검수 화면(Streamlit 등)
 
 ### 4-2. 거버넌스
@@ -300,9 +421,10 @@ docs/
 | 법령 스냅샷(LegalSource) | 유지보수 담당 | 월 1회 또는 고시 개정 공지 시 `RefreshLegalSource`, diff 검토 |
 | 참조코드 | 유지보수 담당 | 포장종류 부호, 항만코드 추가 |
 | 매핑(Exporter) | 시스템 담당 | 회사 시스템 컬럼 변경 대응 |
+| 사내 지식 카드(DomainKnowledge) | 카드별 Owner(주제 담당 실무자), 승인자(예: 수입팀장) | 작성·승인·상태 전환(draft → experimental → active → retired), 분기 1회 전체 검토 |
 | ActionLog | 감사 | 삭제 불가, 보존 |
 
-유지보수 매뉴얼(MAINTENANCE.md)에 넣을 절차: 규칙 추가하는 법(함수 1개 + catalog 1줄 + 테스트 1개), 고시 개정 시 대응, 새 파트너 양식 파서 추가, 출력 컬럼 변경.
+유지보수 매뉴얼(MAINTENANCE.md)에 넣을 절차: 규칙 추가하는 법(함수 1개 + catalog 1줄 + 테스트 1개), 고시 개정 시 대응, 새 파트너 양식 파서 추가, 출력 컬럼 변경, **지식 카드 쓰는 법(코드 수정 없이 현업이 직접), 컴파일 오류 읽는 법, 재실행 비율이 높은 파트너의 파서 보강 절차**.
 
 ### 4-3. 점진적 확장 로드맵 (명사 재사용, 동사만 추가)
 
@@ -327,13 +449,19 @@ docs/
 | MRN/MSN/HSN | **MRN·MSN:** 선사 소관(MRN = 연도 2 + 선사부호 4 + 일련번호 4 + 입출항구분 1, MSN = 선사가 부여한 Master B/L 일련번호 4자리) → "선사 제공 필요" 칸 유지. **HSN: 수정.** 별지 제2호서식 기재요령상 "화물운송주선업자(포워더)가 부여한 House B/L 단위의 4자리 일련번호"(0001~9999)이므로 선사 제공 대상이 아님 → Master B/L별로 시스템이 자동 채번. 화물관리번호 = MRN + MSN + HSN | MRN/MSN은 선사 데이터 연동 시 채움. HSN 채번 규칙(MSN별 순번, 재사용 금지 범위)은 실무자 확인 |
 | 중계사업자 경유 제출 | 2020년 길라잡이 기준 | 현행 여부 확인 |
 | LLM 사용 범위 | 텍스트 PDF는 양식 파서만으로 처리 목표, LLM은 스캔·비정형 보조 | 1차 구현 후 정확도로 판단 |
+| 지식 카드 조건식 함수 범위 | 3-6-3의 8개 함수로 시작. 카드 작성 요청이 들어오면 함수 단위로 추가(추가 시 테스트 필수) | 현업이 실제로 쓰려는 카드 10장 수집 후 재검토 |
+| 카드 승인 권한자 | 주제별 Owner 작성 + 수입팀장 승인(가정) | 지원 회사 조직 확인 |
+| 팩레트 포장단위 매핑 | 미정 → `DK-PKG-002`(status: draft)로 자리만 만들어 둠. 확정되면 카드만 고치면 됨 | 실무자 확인 |
+| 근거 매칭 정규화 범위 | NFKC·공백·대소문자·따옴표·하이픈만. OCR 오인식(0/O, 1/I) 보정은 하지 않음 | 스캔본 측정 후 UNKNOWN 비율이 너무 높으면 재검토 |
 
 ## 6. 구현 순서(제안)
 
 1. 온톨로지 YAML + Pydantic 로더 + 규칙 레지스트리 뼈대
 2. 법령·서식 스냅샷과 참조코드 작성
-3. 텍스트 PDF 양식 파서(C01~C04) → 정답지 100% 맞추기
-4. 규칙 13개 구현 → 오류 5/5 탐지, 오탐 0
-5. Exporter(별지 2/6 엑셀) + 리포트 + ActionLog
-6. 스캔본(C05) OCR 경로
-7. 100회 재현성 테스트, SKILL.md, MAINTENANCE.md
+3. 지식 카드 파서·컴파일러·조건식 해석기(예시 카드가 컴파일되고, 완화 카드는 거부되는지까지)
+4. 텍스트 PDF 양식 파서(C01~C04) → 정답지 100% 맞추기
+5. LLM 추출 + `verify_grounding` + 1회 재실행(가짜 LLM 응답으로 먼저 테스트)
+6. 규칙 13개 + 카드 적용 → 오류 5/5 탐지, 오탐 0, 케이스별 적용 카드 일치(CQ14)
+7. Exporter(별지 2/6 엑셀) + 리포트 + ActionLog
+8. 스캔본(C05) OCR 경로
+9. 100회 재현성 테스트, SKILL.md, MAINTENANCE.md
