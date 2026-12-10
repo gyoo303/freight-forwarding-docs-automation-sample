@@ -13,10 +13,9 @@ from ..model.graph import OntologyGraph
 from ..model.loader import Ontology, OntologyObject, default_ontology
 from .layout import EXTRACTOR_ID, EXTRACTOR_VERSION
 from .pipeline import CaseExtraction
-from .values import ROOT, Extracted, ExtractedDoc
+from .values import ROOT, Extracted, ExtractedDoc, load_airports
 
 UNLOCODE_CSV = ROOT / "reference_data" / "codes" / "un_locode_subset.csv"
-IATA_AIRPORTS = {"FRA": ("DE", "Frankfurt"), "ICN": ("KR", "Seoul Incheon")}  # 샘플 공항(IATA 코드표는 범위 밖)
 
 _TD_PROPS = ["house_no", "master_no", "packages", "package_unit", "gross_kg", "description", "description_head", "dg_declared"]
 _FIELD_ALIAS = {"gross_kg": "gross_weight_kg"}
@@ -33,17 +32,22 @@ def _fv(g: OntologyGraph, owner: OntologyObject, name: str, x: Extracted, doc_id
         g.link("SUPPORTED_BY", fv, ev)
 
 
-def _location(g: OntologyGraph, code: str) -> OntologyObject:
+def _location(g: OntologyGraph, code: str) -> OntologyObject | None:
+    """코드 → Location. 참조 목록에 없는 코드면 None(멈추지 않고 연결을 만들지 않음 → 기한 판정은 '확인 불가')."""
     if len(code) == 5:
         with UNLOCODE_CSV.open(encoding="utf-8") as fh:
-            row = {r["locode"]: r for r in csv.DictReader(fh)}[code]
+            row = {r["locode"]: r for r in csv.DictReader(fh)}.get(code)
+        if row is None:
+            return None
         lid = f"UNLOC:{code}"
         kind = "SEAPORT" if row["is_seaport"] == "Y" else "AIRPORT" if row["is_airport"] == "Y" else "CITY"
         values = dict(location_id=lid, kind=kind, un_locode=code, iata_code=row["iata"] or None, name=row["name_ascii"], country=row["country"])
     else:
-        country, name = IATA_AIRPORTS[code]
+        ap = load_airports().get(code)
+        if ap is None:
+            return None
         lid = f"IATA:{code}"
-        values = dict(location_id=lid, kind="AIRPORT", iata_code=code, name=name, country=country)
+        values = dict(location_id=lid, kind="AIRPORT", iata_code=code, name=ap["name"], country=ap["country"])
     found = [n for n in g.nodes("Location") if n.key == lid]
     loc = found[0] if found else g.new("Location", **values)
     if not g.target(loc, "IN_COUNTRY"):
@@ -102,10 +106,13 @@ def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None =
             g.link("STUFFED_IN", s, g.new("Container", container_no=no, seal_no=c["seal"].value, size_type=c["type"].value))
 
     for key, link in (("port_of_loading", "LOADED_AT"), ("port_of_discharge", "DISCHARGED_AT")):
-        if td.value(key):
-            g.link(link, s, _location(g, td.value(key)))
+        loc = _location(g, td.value(key)) if td.value(key) else None
+        if loc is not None:
+            g.link(link, s, loc)
     for i, code in enumerate(td.value("transshipment") or [], start=1):
-        g.link("TRANSSHIPPED_AT", s, _location(g, code), seq=i)
+        loc = _location(g, code)
+        if loc is not None:
+            g.link("TRANSSHIPPED_AT", s, loc, seq=i)
 
     ci = ext.docs.get("CI")
     if ci:

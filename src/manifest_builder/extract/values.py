@@ -14,6 +14,7 @@ from .layout import Cell, nfkc
 
 ROOT = Path(__file__).resolve().parents[3]
 PORT_NAMES_CSV = ROOT / "reference_data" / "codes" / "port_names.csv"
+AIRPORTS_CSV = ROOT / "reference_data" / "codes" / "airports.csv"
 
 MONTHS = {m: i for i, m in enumerate(["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], start=1)}
 
@@ -100,11 +101,23 @@ def load_port_names(path: Path = PORT_NAMES_CSV) -> dict[str, str]:
         return {norm_space(r["doc_name"]).upper(): r["locode"] for r in csv.DictReader(fh)}
 
 
+def load_airports(path: Path = AIRPORTS_CSV) -> dict[str, dict[str, str]]:
+    with path.open(encoding="utf-8") as fh:
+        return {r["iata"]: r for r in csv.DictReader(fh)}
+
+
+def airport_code_in(name: str) -> str | None:
+    """공항 칸 표기에서 3자리 코드만 뽑는다(괄호 안 또는 단독). 목록 검증은 하지 않음."""
+    m = re.search(r"\(([A-Z]{3})\)\s*$", name.strip())
+    return m.group(1) if m else (name.strip() if re.fullmatch(r"[A-Z]{3}", name.strip()) else None)
+
+
 def port_code(name: str, mode: str) -> str | None:
-    """서류 항구명 → 코드. 항공은 괄호 안 IATA 3자리, 해상은 port_names.csv 정확 일치(없으면 None)."""
+    """서류 항구명 → 코드. 항공은 3자리 코드가 airports.csv에 있을 때만(SEL 같은 도시 코드·모르는 코드는 None),
+    해상은 port_names.csv 정확 일치(없으면 None)."""
     if mode == "AIR":
-        m = re.search(r"\(([A-Z]{3})\)\s*$", name.strip())
-        return m.group(1) if m else (name.strip() if re.fullmatch(r"[A-Z]{3}", name.strip()) else None)
+        code = airport_code_in(name)
+        return code if code in load_airports() else None
     return load_port_names().get(norm_space(name).upper())
 
 

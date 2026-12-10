@@ -16,7 +16,7 @@ from typing import Callable
 from .layout import Cell, Page, PdfDoc, below_cell, find_cell, row_cells
 from .party import is_legal_end, is_legal_only, looks_like_address, party_name
 from .values import (
-    Extracted, ExtractedDoc, flight_date, norm_space, parse_doc_date, port_code, to_decimal, to_int,
+    Extracted, ExtractedDoc, airport_code_in, flight_date, norm_space, parse_doc_date, port_code, to_decimal, to_int,
 )
 
 CONTAINER_RX = re.compile(r"\b([A-Z]{4}\d{7})\b")
@@ -237,8 +237,13 @@ def _port(name: str | None, c: Cell | None, mode: str) -> Extracted:
     if not name:
         return Extracted.of(None, c, "", "항구명 없음")
     code = port_code(name, mode)
-    how = "괄호 안 IATA 코드" if mode == "AIR" else "항구명 → 코드(port_names.csv)"
-    return Extracted.of(code, c, name, how if code else f"항구명 '{name}'이 port_names.csv에 없음", status="DERIVED")
+    if mode == "AIR":
+        raw = airport_code_in(name)
+        how = "괄호 안 IATA 코드(airports.csv 확인)"
+        miss = f"공항 코드 '{raw}'가 airports.csv에 없음(도시 코드이거나 목록 밖)" if raw else f"공항 칸 '{name}'에서 3자리 코드를 찾지 못함"
+    else:
+        how, miss = "항구명 → 코드(port_names.csv)", f"항구명 '{name}'이 port_names.csv에 없음"
+    return Extracted.of(code, c, name, how if code else miss, status="DERIVED")
 
 
 def _ports(f: dict, doc: PdfDoc, cl: Cell | None, cd: Cell | None, mode: str) -> None:

@@ -113,3 +113,26 @@ def test_dates():
     assert parse_doc_date("08/12/2026") is None
     assert flight_date("12DEC", date(2026, 12, 11)) == date(2026, 12, 12)
     assert flight_date("02JAN", date(2026, 12, 30)) == date(2027, 1, 2)   # 해 넘김
+
+
+def test_air_codes_must_be_known_airports():
+    assert port_code("SEOUL (SEL)", "AIR") is None       # 도시 코드는 공항으로 통과시키지 않음
+    assert port_code("NEW YORK (NYC)", "AIR") is None
+    assert port_code("FRANKFURT", "AIR") is None         # 코드 없음
+    assert port_code("ICN", "AIR") == "ICN"
+
+
+def test_unknown_location_code_does_not_crash(ont, extractions):
+    # 버그 수정: 참조 목록에 없는 공항·항구 코드가 들어와도 그래프 생성이 멈추지 않고 연결만 만들지 않는다
+    import copy
+    from dataclasses import replace
+    ext = copy.deepcopy(extractions["C03"])
+    t = ext.transport
+    t.fields["port_of_loading"] = replace(t.fields["port_of_loading"], value="DOH")
+    g = build_graph(CASE_DIRS[2], ext, ont)
+    s = next(g.nodes("Shipment"))
+    assert g.target(s, "LOADED_AT") is None and g.target(s, "DISCHARGED_AT").key == "IATA:ICN"
+    ext2 = copy.deepcopy(extractions["C02"])
+    ext2.transport.fields["transshipment"] = replace(ext2.transport.fields["transshipment"], value=["XXZZZ"])
+    g2 = build_graph(CASE_DIRS[1], ext2, ont)
+    assert g2.edges("TRANSSHIPPED_AT") == []
