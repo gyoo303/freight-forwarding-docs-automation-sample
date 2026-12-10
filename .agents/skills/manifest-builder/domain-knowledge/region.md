@@ -11,6 +11,7 @@ relation_to_law: NOTE
 refines: [R-DL-SEA-01]
 scope:
   mode: [SEA]
+  pol_country: [VN, TH, PH, ID, MY, SG, KH, LA, MM]   # 항공 근거리에는 있지만 해상 근거리에는 없는 동남아 국가(D-2026-12-10-14)
 author: (예시) 설계 담당
 approved_by: (예시) 수입팀장
 approved_at: 2026-12-10

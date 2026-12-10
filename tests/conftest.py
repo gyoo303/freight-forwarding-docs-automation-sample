@@ -14,11 +14,19 @@ from typing import Any
 import pytest
 import yaml
 
+from manifest_builder.knowledge.apply import load_partners, resolve_partner
 from manifest_builder.model.graph import OntologyGraph
 from manifest_builder.model.loader import Ontology, load_ontology
 
 ROOT = Path(__file__).resolve().parent.parent
 SAMPLES = ROOT / "samples"
+ORIGIN_AGENTS = {
+    "C01": "MINGHAI INTERNATIONAL LOGISTICS (SHANGHAI) CO., LTD.",
+    "C02": "ELBE CONSOLIDATION SERVICES GMBH",
+    "C03": "MAIN AIR CARGO SERVICES GMBH",
+    "C04": "MINGHAI INTERNATIONAL LOGISTICS (NINGBO) CO., LTD.",
+    "C05": "MEKONG LINK LOGISTICS CO., LTD.",
+}
 CASE_DIRS = sorted(p for p in SAMPLES.iterdir() if p.is_dir() and (p / "_answer_key.json").exists())
 
 
@@ -92,6 +100,13 @@ def build_case_graph(ont: Ontology, case_dir: Path) -> OntologyGraph:
                      eta=ship_yaml.get("eta"), eta_source=ship_yaml.get("eta_source"), eta_checked_at=ship_yaml.get("eta_checked_at"))
     g.link("HAS_DOCUMENT", s, tdoc)
     g.link("CARRIED_BY", s, conv)
+    # 운송서류 발행자(해외 파트너). 정답지에 없어 생성기(samples/generator/cases.js originAgent) 값을 옮겨 둠
+    issuer = ORIGIN_AGENTS.get(cid)
+    pid = resolve_partner(issuer)
+    if pid:
+        pinfo = next(p for p in load_partners() if p["partner_id"] == pid)
+        partner = g.new("Partner", partner_id=pid, name=pinfo["name"], country=pinfo["country"], form_type=pinfo["form_type"])
+        g.link("ISSUED_BY", tdoc, partner)
 
     ci_raw = ak["commercial_invoice"]
     name, sha = fake_file("CI")

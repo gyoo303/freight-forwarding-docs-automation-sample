@@ -16,7 +16,7 @@ type: check              # check | policy | alias | vocabulary | parser_hint | n
 status: draft            # draft | experimental | active | retired
 relation_to_law: STRICTER   # STRICTER(법보다 엄격) | SUPPLEMENT(법에 없는 사내 기준) | NOTE(참고)
 refines: [R-WT-01]       # 보강하는 법정 규칙 ID(없으면 [])
-scope:                   # 적용 범위(생략한 키는 "전체")
+scope:                   # 적용 범위(생략한 키는 "전체"). 키: mode, load_type, direction, partner_id, pol_country
   mode: [SEA, AIR]
 when: "..."              # check, policy에만. 3장의 조건식 문법
 then: { ... }            # check, policy에만. 4장
@@ -87,7 +87,7 @@ source: 이 지식이 나온 근거(사례 번호, 메일, 회의록 등)
 | `hs_startswith(hs, 목록)` | HS코드가 목록의 접두어 중 하나로 시작하면 참(점·공백 무시) |
 | `vocab("DK-ID")` | 해당 vocabulary 카드의 단어 목록 |
 | `normalized(text)` | 대문자화·공백 정리·법인격 표기 통일(alias 카드 반영) |
-| `mentions_any_line_item(text)` | CI 품목명의 핵심 단어(4자 이상, 광의어 제외) 중 하나라도 text에 있으면 참 |
+| `mentions_any_line_item(text)` | CI 품목명의 핵심 단어 중 하나라도 text에 있으면 참. 핵심 단어 = 품목명에서 ` FOR ` 뒤(용도 표시)를 뺀 부분의 4자 이상 영문 단어. 숫자가 섞인 모델번호와 광의어(active vocabulary 카드의 단어)는 제외 |
 
 ## 4. 결과(`then`)
 
@@ -103,7 +103,7 @@ source: 이 지식이 나온 근거(사례 번호, 메일, 회의록 등)
 - 법정 규칙보다 **느슨한** 기준: 법정 수치보다 관대한 수치(예: "중량 15%까지 허용"), 법정 Finding의 심각도를 낮추는 효과
   - 카드의 `severity`가 `refines` 대상 규칙보다 낮은 것 자체는 허용한다. 카드 Finding은 법정 Finding을 바꾸지 않고 **따로 추가**되기 때문이다. 예: DK-WT-001(WARN)은 법정 기준(10%, ERROR)이 침묵하는 5~10% 구간에 경고를 더하고, 10% 초과 건은 법정 ERROR가 그대로 남는다
 - Finding을 지우거나 숨기는 효과. 그런 `type`은 없다. 건별 예외는 리포트에서 사람이 `OverrideFinding`(사유 필수)으로 처리한다.
-- `active`인데 `approved_by`·`approved_at`이 비어 있음
+- `active`인데 `approved_by`·`approved_at`이 비어 있음(승인자가 `(예시)`로 시작하면 통과하되 `manifest check`에서 경고)
 - `alias`가 참조코드에 없는 값으로 매핑(예: 포장단위는 `reference_data/codes/package_types.csv`의 34개 부호만)
 - 같은 표기를 서로 다른 값으로 매핑하는 alias 두 장
 
@@ -112,7 +112,7 @@ source: 이 지식이 나온 근거(사례 번호, 메일, 회의록 등)
 | 상태 | 효과 |
 |---|---|
 | `draft` | 적용 안 함. 리포트 부록 "미적용 초안"에만 표시 |
-| `experimental` | 시험 적용. 결과는 무조건 `INFO`, policy는 경고만 |
+| `experimental` | 시험 적용. 결과는 무조건 `INFO`, policy는 경고만, alias는 값을 바꾸지 않고 "후보"로만 표시, parser_hint는 추출 힌트로 사용 |
 | `active` | 적힌 그대로 적용 |
 | `retired` | 적용 안 함. 과거 실행 재현을 위해 파일에 남겨 둠 |
 

@@ -1,0 +1,8 @@
+# 해외 파트너(운송서류 발행자) 목록. 지식 카드 scope.partner_id 와 parser_hint 선택에 쓴다.
+# 샘플용 가상 회사. 실제 도입 시 회사의 거래처 마스터로 바꾼다.
+# match: 서류 발행자명이 이 문자열로 시작하면 해당 파트너(대문자·공백 정규화 후 비교, 퍼지 매칭 없음)
+partners:
+  - {partner_id: MINGHAI, name: MINGHAI INTERNATIONAL LOGISTICS, country: CN, form_type: A, match: ["MINGHAI INTERNATIONAL LOGISTICS"]}
+  - {partner_id: ELBE, name: ELBE CONSOLIDATION SERVICES GMBH, country: DE, form_type: B, match: ["ELBE CONSOLIDATION SERVICES"]}
+  - {partner_id: MAINAIR, name: MAIN AIR CARGO SERVICES GMBH, country: DE, form_type: AWB, match: ["MAIN AIR CARGO SERVICES"]}
+  - {partner_id: MEKONG, name: MEKONG LINK LOGISTICS CO., LTD., country: VN, form_type: B, match: ["MEKONG LINK LOGISTICS"]}

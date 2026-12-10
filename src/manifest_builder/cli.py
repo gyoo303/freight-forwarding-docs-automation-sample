@@ -1,10 +1,11 @@
-"""명령행 진입점. 현재는 `manifest check`(온톨로지·규칙 카탈로그·법령 스냅샷 점검)만 제공한다."""
+"""명령행 진입점. 현재는 `manifest check`(온톨로지·규칙 카탈로그·법령 스냅샷·지식 카드 점검)만 제공한다."""
 
 from __future__ import annotations
 
 import argparse
 import sys
 
+from .knowledge.compiler import KnowledgeError, compile_knowledge
 from .model.loader import OntologyError, load_ontology
 from .rules.legal import load_legal_records, load_snapshot_meta
 from .rules.registry import CatalogError, load_registry
@@ -32,6 +33,17 @@ def _check() -> int:
         print(f"스냅샷 해시 불일치: {', '.join(bad_hash)}")
     if unresolved or bad_hash:
         return 1
+    try:
+        kb = compile_knowledge(ontology=ont, registry=reg)
+    except KnowledgeError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    count = {s: len(kb.by_status(s)) for s in ("active", "experimental", "draft", "retired")}
+    print("지식 카드: " + " / ".join(f"{k} {v}" for k, v in count.items()) + f" (hash {kb.knowledge_hash[:12]})")
+    if kb.warnings:
+        print(f"지식 카드 경고 {len(kb.warnings)}건:")
+        for w in kb.warnings:
+            print(f"  - {w}")
     empty = [cq for cq, owners in reg.cq_coverage().items() if not owners]
     print(f"담당 없는 역량 질문: {', '.join(empty) or '없음'}")
     return 0

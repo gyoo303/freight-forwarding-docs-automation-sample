@@ -1,0 +1,27 @@
+# 케이스별 적용 카드 기대값(CQ14, 데모 KPI "적용 카드 100% 일치"). 기준일 2026-12-11.
+# 형식: 카드 ID: [effect, severity(없으면 null)]
+# 정답지(_answer_key.json)에는 카드 정보가 없어 사람이 확인한 값을 여기 둔다.
+as_of: 2026-12-11
+cases:
+  C01:   # 중량 16% 차이
+    DK-PKG-001: [ALIAS_APPLIED, null]     # CTNS → CT
+    DK-PRT-001: [PARSER_HINT, null]       # MINGHAI 양식 A
+    DK-PTY-001: [ALIAS_APPLIED, null]
+    DK-WT-001: [FINDING, WARN]            # 5% 초과 사전 확인(법정 10% 초과 ERROR는 6단계 R-WT-01이 따로 냄)
+  C02:   # 포장수 12 vs 14
+    DK-PKG-003: [ALIAS_CANDIDATE, INFO]   # WOODEN CASES → CS 후보(시험 적용, 바꾸지 않음)
+    DK-PRT-002: [NOTE, null]              # ELBE LCL 분할선적 먼저 확인
+    DK-PTY-001: [ALIAS_APPLIED, null]
+  C03:   # 항공, 수하인 마침표 차이(오류 아님)
+    DK-PTY-001: [ALIAS_APPLIED, null]
+  C04:   # 리튬배터리 위험물 표기 누락
+    DK-DESC-002: [FINDING, WARN]
+    DK-DG-001: [FINDING, ERROR]
+    DK-DG-002: [POLICY, null]
+    DK-PKG-001: [ALIAS_APPLIED, null]
+    DK-PRT-001: [PARSER_HINT, null]
+    DK-PTY-001: [ALIAS_APPLIED, null]
+  C05:   # 정상 건, 베트남 해상
+    DK-PKG-001: [ALIAS_APPLIED, null]
+    DK-PTY-001: [ALIAS_APPLIED, null]
+    DK-RGN-001: [NOTE, null]
