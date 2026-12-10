@@ -10,6 +10,7 @@ field:
   type: AN..
   size: 4
   multiple: true      # "특수화물 코드가 복수 개에 해당하는 경우 해당코드를 전부 기재"
+  separator: ","      # 원문에 규정 없음. 임시로 쉼표(D-2026-12-10-07, 실무 확인 필요)
   none_value: "NO"
 non_dg_codes:
   QA: 동물검역대상 물품
@@ -42,4 +43,4 @@ un_numbers:   # 샘플 검증용 최소 목록. 실무 확장 시 위험물 목�
   - {un: "3090", class: "9", name: "LITHIUM METAL BATTERIES"}
   - {un: "3091", class: "9", name: "LITHIUM METAL BATTERIES CONTAINED IN / PACKED WITH EQUIPMENT"}
 open_questions:
-  - 원문 작성 예는 "1.2"처럼 등급만 적는다. 등급 9(1자리)와 복수 코드를 같이 적을 때 구분자 형식은 원문에 없음 → 실무 확인 필요
+  - '복수 코드 구분자는 원문에 없어 쉼표로 임시 결정(예 "9,RF"). 칸 크기 AN..4를 넘는 경우 처리도 미정 → 실무 확인 필요(D-2026-12-10-07)'

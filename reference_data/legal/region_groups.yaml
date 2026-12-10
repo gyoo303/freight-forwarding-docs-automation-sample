@@ -12,7 +12,7 @@ groups:
       - {country: JP, name: 일본}
       - {country: TW, name: 대만}
       - {country: HK, name: 홍콩}
-      - {country: RU, name: 러시아 극동지역, subdivisions_note: "러시아 전체가 아니라 극동지역만. 원문에 지역 범위 정의 없음 → 극동 항만 목록은 사람이 확인"}
+      - {country: RU, name: 러시아 극동지역, needs_human_check: true, subdivisions_note: "러시아 전체가 아니라 극동지역만. 원문에 지역 범위 정의 없음 → 자동 판정하지 않고 사람이 확인(D-2026-12-10-09)"}
     note: >-
       '등'에 포함되는 나라는 원문에 정의돼 있지 않다. 이 시스템은 명시된 5개만 근거리로 보고,
       그 외(예: 베트남 해상)는 일반 지역(24시간 전)으로 판정한다. 더 엄격한 쪽이라 위반 위험이 없다(DK-RGN-001).

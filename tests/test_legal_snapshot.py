@@ -12,6 +12,7 @@ import yaml
 
 from manifest_builder.rules.legal import (
     LEGAL_DIR, ROOT, load_imdg, load_legal_records, load_region_groups, load_snapshot_meta, near_groups,
+    needs_human_region_check,
 )
 from manifest_builder.rules.registry import load_registry
 
@@ -102,6 +103,25 @@ def test_region_groups_follow_notice(records):
 def test_near_region(country, sea_near, air_near):
     g = near_groups(country)
     assert ("SEA_NEAR" in g, "AIR_NEAR" in g) == (sea_near, air_near)
+
+
+def test_russia_far_east_needs_human_check():
+    # 러시아 극동지역은 범위 정의가 없어 사람이 확인(D-2026-12-10-09). 다른 나라는 자동 판정
+    assert needs_human_region_check("RU")
+    assert not any(needs_human_region_check(c) for c in ["CN", "JP", "VN", "DE"])
+
+
+def test_party_rule_is_warn_with_to_order_policy(reg):
+    # D-2026-12-10-08, -10: 원문에 직접 근거가 없어 WARN, 지시식 수하인도 WARN
+    rule = reg.get("R-PARTY-01").rule
+    assert rule.severity == "WARN"
+    assert any("TO ORDER" in n and "WARN" in n for n in rule.notes)
+
+
+def test_special_goods_code_separator_is_provisional():
+    d = load_imdg()
+    assert d["field"]["separator"] == ","
+    assert any("D-2026-12-10-07" in q for q in d["open_questions"])
 
 
 def test_samples_regions():

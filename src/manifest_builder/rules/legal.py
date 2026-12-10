@@ -68,3 +68,9 @@ def near_groups(country: str, legal_dir: Path = LEGAL_DIR) -> set[str]:
 
 def load_imdg(legal_dir: Path = LEGAL_DIR) -> dict:
     return _yaml(IMDG_FILE, legal_dir)
+
+
+def needs_human_region_check(country: str, legal_dir: Path = LEGAL_DIR) -> bool:
+    """원문에 범위 정의가 없어 자동 판정하지 않는 지역(예: 러시아 극동지역). 참이면 사람 확인 Finding을 낸다."""
+    groups = load_region_groups(legal_dir)["groups"]
+    return any(m["country"] == country and m.get("needs_human_check") for g in groups.values() for m in g["members"])

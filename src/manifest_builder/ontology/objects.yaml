@@ -302,6 +302,7 @@ Rule:
     owner: str!
     logic_ref: str!                   # 구현 함수 이름(2-3)
     answers: list[str]                # 답하는 CQ
+    notes: list[str]                  # 판단 정책 메모(사람이 검토, 결정 근거는 docs/DECISION_LOG.md)
 
 DomainKnowledge:
   group: 규범

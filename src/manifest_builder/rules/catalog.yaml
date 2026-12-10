@@ -12,6 +12,7 @@
 #   STANDARD_ONLY  고시에는 근거가 없고 국제 표준(ISO, IATA)에만 근거함. 법정 의무가 아니라 데이터 품질 검사
 # modes: 서식에 해당 칸이 있는 운송 방식만. 별지 제6호(항공 하우스)에는 특수화물코드·포장종류 부호 칸이 없어
 #   R-SGC-01, R-PKG-02 는 SEA만 적용(2단계 원문 확인 결과)
+# notes: 판단 정책 메모. 결정 경위는 docs/DECISION_LOG.md
 # owner: 미정(실무 책임자 지정 전)
 #
 # 2단계(법령 스냅샷)는 아래 sources의 문서를 reference_data/legal/ 에 조항 단위로 저장하고,
@@ -140,11 +141,14 @@ rules:
     cite_status: CONFIRMED
     modes: [SEA, AIR]
     direction: INBOUND
-    severity: ERROR
+    severity: WARN   # D-2026-12-10-08: 원문에 "서류 간 당사자 일치" 직접 조항이 없어 ERROR → WARN
     status: ACTIVE
     owner: 미정
     logic_ref: normalize_party
     answers: [CQ8]
+    notes:
+      - 근거는 제49조제3항(적재물품과 부합되게 작성)과 서식의 수하인·송하인·통지처 칸뿐이다. 일치 의무를 직접 정한 조항은 없다(D-2026-12-10-08)
+      - 수하인이 지시식("TO ORDER", "TO ORDER OF ...")이면 WARN. 서류 간 수하인이 달라 보이는 게 정상일 수 있지만, 사람이 잘못 적었을 가능성도 열어 둔다. 통지처가 비어 있으면 함께 알린다(별지 제2호 기재요령, D-2026-12-10-10)
 
   - rule_id: R-PKG-01
     title: 운송서류·P/L·화인의 포장개수 일치
