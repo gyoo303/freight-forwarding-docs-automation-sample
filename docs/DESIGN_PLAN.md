@@ -1,0 +1,313 @@
+# 수입 하우스 적하목록 자동 작성·검증 스킬: 구조설계 계획서
+
+- 문서 상태: 구현 전 설계안 v0.1 (2026-12-10)
+- 방법론: 유스케이스 중심 반복 설계(Use-case Driven Iterative Design), 실무 도입 및 설계 4단계 절차
+- 온톨로지 패턴: 팔란티어식 운영 온톨로지를 경량화한 "미니 팔란티어" (시맨틱: Object/Link, 키네틱: Function/Action)
+- 구현 형태: Aside 프로젝트 스킬(`.agents/skills/manifest-builder/`) + Python 패키지
+
+---
+
+## 0. 설계 원칙 (4단계 전체에 적용)
+
+| # | 원칙 | 구현 방식 |
+|---|---|---|
+| P1 | **LLM은 읽기만, 판단은 코드가 한다** | LLM/OCR은 서류에서 값을 뽑는 `extract` 단계에만 사용. 공제·기한·일치·형식 판단은 전부 결정론적 Python 함수 |
+| P2 | **근거 없는 값·판단 금지** | 모든 필드 값은 `Evidence`(문서·페이지·원문 텍스트)를, 모든 판단(`Finding`)은 `Rule` → `LegalSource`(조항 원문 스냅샷)를 반드시 가진다. 없으면 값은 `UNKNOWN`, 판단은 생성 불가 |
+| P3 | **100번 실행해도 같은 결과** | (1) 추출 결과는 `문서 SHA-256 + 추출기 버전` 키로 스냅샷 저장 후 재사용, (2) 판단 계층은 순수 함수, (3) 현재 시각 대신 `as_of` 기준일을 입력으로 받음, (4) 금액·중량은 `Decimal`, 출력은 정렬·정규화 후 해시 |
+| P4 | **규칙은 버전이 있는 데이터다** | 규칙마다 근거 조항, 고시 번호, 시행일, 상태(Experimental/Active/Deprecated)를 가진다. 법령 원문이 바뀌면 해당 규칙은 자동 확정 불가로 전환 |
+| P5 | **상태 변경은 Action으로만** | 에이전트·사람 모두 정의된 Action으로만 데이터를 바꾸고, 모든 Action은 ActionLog에 append-only로 남는다 |
+| P6 | **CQ에 필요 없는 것은 만들지 않는다** | 스키마의 범위는 1단계 역량 질문(CQ)이 결정한다 |
+
+---
+
+## 1단계. 유스케이스 스코핑 및 핵심 질문(CQ) 정의
+
+### 1-1. 비즈니스 병목(유스케이스)
+
+> 해외 파트너가 보낸 Pre-alert 서류(House B/L 또는 House AWB, Commercial Invoice, Packing List)를 읽어 **수입 하우스 적재화물목록(적하목록) 입력 데이터**를 만들고, 제출 전에 관련 고시 기준으로 오류·누락·기한을 검증한다.
+
+- 왜 이 업무인가
+  - 하우스적재화물목록의 작성책임자는 화물운송주선업자(포워더)다 (보세화물 입출항 하선 하기 및 적재에 관한 고시 제2조제3호나목).
+  - 제출 기한이 짧다: 해상은 적재 24시간 전(근거리는 적재항 출항 전), 항공은 입항 4시간 전(근거리는 출항 전) (고시 제8조, 제21조).
+  - 틀리면 정정신청(고시 제12조·제25조) 또는 과태료(관세법 제277조) 리스크가 생긴다.
+  - 공고의 직무 "해상/항공 수출입서류 시스템 입력"과 정확히 겹친다.
+
+- 범위(In)
+  - 수입(입항) 하우스 적하목록: 해상 별지 제2호서식, 항공 별지 제6호서식 항목
+  - 입력: PDF(텍스트형, 스캔형) 3종 서류 세트
+  - 출력: 적하목록 입력용 엑셀/CSV, 검증 리포트(근거 패키지), 실행 추적 로그
+- 범위(Out)
+  - 마스터 적하목록, 출항 적하목록(고시 제43조, 근거리 범위가 다름)
+  - 관세청 전자문서 실제 전송(적하목록 제출·정정은 중계사업자 프로그램 경유. 관세청 적하목록 길라잡이 Q9, 현행 여부는 확인 필요)
+  - MRN, MSN, HSN 실번호 부여(선사·세관 시스템 소관. 입력 칸만 두고 "선사 제공 필요"로 표시)
+
+### 1-2. 목표 KPI (데모 기준, 정답지로 측정)
+
+| KPI | 목표 | 측정 방법 |
+|---|---|---|
+| 필드 추출 정확도(텍스트 PDF) | 100% | `samples/*/_answer_key.json`과 필드별 비교 |
+| 필드 추출 정확도(스캔 PDF) | 측정 후 기준선 설정 | 동일. 불일치 필드는 `NEEDS_REVIEW`로 떨어져야 함 |
+| 심어둔 오류 탐지율 | 5/5 | C01~C04의 `injected_errors` |
+| 오탐(False Positive) | 0건 | C03 수하인 마침표 차이, C05 정상건 |
+| 재현성 | 100회 실행 결과 해시 100% 동일 | `make repro N=100` |
+| 근거 충족률 | 100% | 근거(Evidence/Rule) 없는 값·판단 0건 |
+
+### 1-3. 역량 질문(CQ) 목록 = 설계 범위이자 완료 기준
+
+| CQ | 질문 | 판단 근거 | 검증 케이스 |
+|---|---|---|---|
+| CQ1 | 이 건의 적하목록 제출 기한은 언제이고, 근거 조항은 무엇인가? | 고시 제8조(해상), 제21조(항공) | 전 케이스 |
+| CQ2 | 적재항이 "근거리 지역"인가? (해상과 항공의 근거리 범위가 다르다) | 제8조제1항 단서: 중국·일본·대만·홍콩·러시아 극동 등 / 제21조제1항 단서: 해상 근거리 + 필리핀·베트남·캄보디아·태국·인도네시아·말레이시아·싱가포르·라오스·미얀마·몽골·카자흐스탄·괌·마카오·사이판 | C01·C04(중국, 근거리), C05(베트남 해상 = 일반) |
+| CQ3 | 운송서류와 P/L의 총중량 차이가 정정생략 허용범위 안인가? | 제13조제1항제4호·제26조제1항제3호: 포장단위 물품 중량 과부족 10% 이내 | C01(16% 초과) |
+| CQ4 | 운송서류·P/L·화인의 포장개수가 일치하는가? 적하목록에는 어떤 포장단위로 적는가? | 별표 1, 별지 제1호 기재요령 "포장개수": 포장종류 2종 이상이면 총중량이 많은 쪽 포장단위 | C02(12 vs 14) |
+| CQ5 | 품명이 실제 물품을 식별할 수 있게 적혔는가? | 별표 1 일반사항 6: 광의의 단어만, 상표명만, 부지약관 문구만 기재 금지 | C04("E-BIKE PARTS") |
+| CQ6 | 위험물·검역·보냉 대상이면 특수화물코드가 무엇이어야 하는가? | 별지 제1호 기재요령 "특수화물코드": 위험물은 IMDG 위험물 코드, 동물검역 QA, 식물검역 QP, 보온/보냉 RF, 해당 없으면 NO | C04(UN3480 → Class 9) |
+| CQ7 | 컨테이너 번호·MAWB 번호가 형식과 체크디짓 규칙을 만족하는가? | ISO 6346, IATA Resolution 600a(MAWB 일련번호 mod 7) | C03 |
+| CQ8 | 서로 다른 서류의 당사자(수하인 등)가 같은 주체인가? | 정규화 규칙(구두점·법인격 표기) 후 비교. 기재요령: 수하인명 35자 | C03(같은 주체, 오탐 금지) |
+| CQ9 | 별지 서식의 필수(M) 항목 중 비어 있는 것은? 자릿수(SIZE)·유형(TYPE)을 넘는 것은? | 별지 제2호·제6호 기재요령의 TYPE/SIZE/조건(M·C·O) | 전 케이스 |
+| CQ10 | 각 필드 값은 어느 서류 어디에서 왔는가? | Evidence | 전 케이스 |
+| CQ11 | 정정이 필요하면 언제까지 신청해야 하는가? | 제12조제3항(해상)·제25조제3항(항공): 그 밖의 사유는 입항일부터 60일 이내 등 | C01, C02 |
+| CQ12 | 이 판단에 쓴 규칙의 근거 조항은 현행인가? | 고시 번호·시행일 스냅샷 비교 (현재 관세청고시 제2026-53호, 2026.8.28. 시행) | 전 케이스 |
+| CQ13 | 이 건은 자동 확정 가능한가, 사람 확인이 필요한가? 확인할 점은 무엇인가? | Finding 심각도 + 근거 충족 여부 | 전 케이스 |
+
+1단계 산출물: 유스케이스 정의서(본 절), CQ 리스트, KPI, 케이스-CQ 매핑표
+
+---
+
+## 2단계. 현실 세계의 명사와 동사 분해 (도메인 모델링)
+
+현업 용어(유비쿼터스 언어)를 그대로 클래스명으로 쓴다. 예: `HouseBL`, `PackingList`, `SpecialGoodsCode`, `Deconsolidator`.
+
+### 2-1. 시맨틱 요소(명사): Object Types
+
+| 그룹 | Object | 핵심 속성 | 필요 CQ |
+|---|---|---|---|
+| 선적 | `Shipment` | shipment_id, mode(SEA/AIR), load_type(FCL/LCL/CONSOL), status | 전체 |
+| 서류 | `Document` (추상) → `HouseBL`, `HouseAWB`, `CommercialInvoice`, `PackingList` | doc_id, file_sha256, doc_type, page_count, has_text_layer | CQ10 |
+| 서류 내용 | `LineItem` | description, hs_code, qty, unit, unit_price, packages, package_type, net_kg, gross_kg, cbm | CQ3, CQ4, CQ5 |
+| 당사자 | `Party` | name, normalized_name, address, phone, biz_reg_no, country | CQ8 |
+| 운송 | `Voyage` / `Flight` | vessel_or_flight, voyage_no, on_board_date, eta | CQ1 |
+| 장소 | `Location` (Port/Airport) | un_locode 또는 iata_code, name, country | CQ1, CQ2 |
+| 장소 분류 | `Country`, `RegionGroup` | `RegionGroup`은 **규칙별로 별도 인스턴스**: `NEAR_SEA_INBOUND`(제8조), `NEAR_AIR_INBOUND`(제21조) | CQ2 |
+| 화물 단위 | `Container` | container_no, size_type, seal_no, check_digit_valid | CQ7 |
+| 화물 단위 | `PackageType` | code(관세청 포장종류 부호), aliases(CTNS, CASES 등) | CQ4 |
+| 물품 | `Commodity` | description, hs6, specificity_level | CQ5 |
+| 물품 | `DangerousGoods` | un_no, imdg_class, packing_group, proper_shipping_name | CQ6 |
+| 근거 | `Evidence` | doc_id, page, text_span, bbox(선택), extractor_id, extractor_version | CQ10 |
+| 규범 | `LegalSource` | source_id, title, issuer, number(예: 관세청고시 제2026-53호), effective_from, article, text_snapshot, snapshot_sha256, url | CQ12 |
+| 규범 | `Rule` | rule_id, cites[LegalSource], scope(mode, direction), severity, status, owner, logic_ref(함수명) | 전체 |
+| 서식 규격 | `ManifestFieldSpec` | form(별지2/별지6), item_no, name, type(A/N/AN), size, condition(M/C/O) | CQ9 |
+| 결과물 | `HouseManifestEntry` | 별지 제2호·제6호 항목 1:1 (MRN, MSN, HSN, B/L No., 수하인, 통지처, 송하인, 컨테이너/봉인, 품명/HS6, 포장개수, 총중량, 총용적, 특수화물코드, 적재항 출항일자 등) | 출력 |
+| 결과물 | `FieldValue` | field, value, status(EXTRACTED/DERIVED/CONFIRMED/UNKNOWN), evidence[] | CQ10 |
+| 결과물 | `Finding` | finding_id, rule_id, severity(ERROR/WARN/INFO), message, evidence[], suggested_action | CQ3~CQ13 |
+| 결과물 | `Deadline` | kind(SUBMIT/CORRECT), due_at, basis_rule, is_estimate | CQ1, CQ11 |
+| 운영 | `ActionLog` | action_id, action_type, actor(agent/human), params, before_hash, after_hash, at | 감사 |
+
+### 2-2. 시맨틱 요소: Link Types
+
+| Link | 출발 → 도착 | 기수성 | 용도 |
+|---|---|---|---|
+| `HAS_DOCUMENT` | Shipment → Document | 1:N | 서류 세트 묶기 |
+| `HAS_LINE` | CommercialInvoice/PackingList → LineItem | 1:N | 합계 계산 |
+| `PARTY_ROLE{shipper, consignee, notify, deconsolidator}` | Document → Party | N:M | 당사자 비교 |
+| `LOADED_AT` / `DISCHARGED_AT` | Shipment → Location | N:1 | 기한·근거리 판정 |
+| `IN_COUNTRY` | Location → Country | N:1 | |
+| `MEMBER_OF` | Country → RegionGroup | N:M | 근거리 판정(규칙별 그룹) |
+| `STUFFED_IN` | Shipment → Container | 1:N | |
+| `CLASSIFIED_AS` | LineItem → DangerousGoods | N:1 | 특수화물코드 |
+| `SUPPORTED_BY` | FieldValue → Evidence | 1:N | 근거 추적 |
+| `CITES` | Rule → LegalSource | N:M | 근거 조항 |
+| `VIOLATES` / `SATISFIES` | Finding → Rule | N:1 | 판단 근거 |
+| `DRAFT_OF` | HouseManifestEntry → Shipment | 1:1 | 출력 |
+| `SPEC_FOR` | ManifestFieldSpec → HouseManifestEntry 필드 | 1:1 | 형식 검증 |
+
+### 2-3. 키네틱 요소(동사) ①: Functions (조회·계산·판단)
+
+| Function | 결정론 | 입력 → 출력 | 근거 Rule |
+|---|---|---|---|
+| `extract_document(doc)` | **아니오(유일한 비결정 구간)** | PDF → FieldValue[] + Evidence[]. 스냅샷 캐시로 재실행 시 결정론 확보 | - |
+| `normalize_party(name)` | 예 | 대문자화, 구두점·공백 정규화, 법인격 표기 통일(CO., LTD 등) | R-PARTY-01 |
+| `resolve_region(location, rule_scope)` | 예 | 적재항 → 해당 규칙의 RegionGroup 소속 여부 | R-DL-SEA-01, R-DL-AIR-01 |
+| `compute_submit_deadline(shipment)` | 예 | 기한 + 근거 + `is_estimate`(적재 시각 미상 시 on-board date 기준 추정) | R-DL-SEA-01, R-DL-AIR-01 |
+| `check_weight_tolerance(bl, pl)` | 예 | 차이율, 10% 초과 여부 | R-WT-01 |
+| `check_package_consistency(bl, pl, marks)` | 예 | 개수 일치, 화인 번호범위(예: 1-14)와 대조 | R-PKG-01 |
+| `select_manifest_package_unit(lines)` | 예 | 포장종류 2종 이상이면 총중량 큰 쪽 | R-PKG-02 |
+| `check_description_specificity(desc, lines)` | 예 | 금지어 사전(PARTS, GOODS, GENERAL CARGO 등 광의어 단독) + CI 품목과 대조 | R-DESC-01 |
+| `derive_special_goods_code(lines, dg)` | 예 | UN번호·Class → IMDG 코드, 검역 QA/QP, 보냉 RF, 없으면 NO | R-SGC-01 |
+| `validate_container_no(no)` | 예 | ISO 6346 체크디짓 | R-ID-CNTR-01 |
+| `validate_awb_no(no)` | 예 | 3자리 prefix + 7자리 mod 7 체크디짓 | R-ID-AWB-01 |
+| `check_field_spec(entry)` | 예 | 별지 기재요령 TYPE/SIZE/조건 | R-SPEC-01 |
+| `compute_correction_deadline(shipment, reason)` | 예 | 15일/60일 등 | R-CORR-01 |
+| `check_ruleset_freshness(as_of)` | 예(입력이 같으면) | 스냅샷 해시·고시번호 비교, 변경 시 해당 규칙 `STALE` | R-META-01 |
+| `build_manifest_entry(shipment)` | 예 | FieldValue → 별지 항목 매핑 | - |
+
+### 2-4. 키네틱 요소(동사) ②: Action Types (상태 변경 + 거버넌스)
+
+"누가(Role), 어떤 조건에서(Pre-condition), 무엇을 어떻게 바꾸는가(Effect)"
+
+| Action | 주체 | Pre-condition(제출 기준) | Effect / Side effect |
+|---|---|---|---|
+| `IngestDocuments` | 에이전트 | 서류 3종 식별 완료, 파일 해시 신규 | Shipment `RECEIVED` |
+| `ProposeExtraction` | 에이전트 | 모든 값에 Evidence 1개 이상, 스키마 통과 | `EXTRACTED`, 추출 스냅샷 저장 |
+| `ConfirmField` | 사람 | 대상 필드가 `UNKNOWN` 또는 OCR 저신뢰 | 값 `CONFIRMED`, 수정 전후 기록 |
+| `RunValidation` | 에이전트 | 규칙셋 신선도 확인 완료 | Finding 생성, ERROR 있으면 `NEEDS_REVIEW` / 없으면 `VALIDATED` |
+| `OverrideFinding` | 사람 | 사유코드 + 코멘트 필수 | Finding `ACCEPTED_RISK` 또는 `DISMISSED`, 스냅샷 로그 |
+| `ApproveManifest` | 사람 | 미해결 ERROR 0, 근거 없는 필드 0, STALE 규칙 미사용 | `APPROVED` |
+| `ExportManifest` | 시스템 | `APPROVED` 상태, 동일 해시 미출력 | 엑셀/CSV 생성, 파일 해시 기록(중복 출력 차단) → `EXPORTED` |
+| `DraftCorrectionRequest` | 에이전트 | ERROR Finding 존재 | 해외 파트너 앞 정정요청 메일 **초안만** 생성(발송은 사람) |
+| `RefreshLegalSource` | 유지보수자 | - | 법령 원문 재수집, 변경 diff 생성, 영향 규칙 목록화 |
+
+상태 전이: `RECEIVED → EXTRACTED → (VALIDATED | NEEDS_REVIEW) → APPROVED → EXPORTED`
+
+2단계 산출물: 시맨틱/키네틱 스키마(`ontology/*.yaml`), 상태 전이도, 규칙 카탈로그(`rules/catalog.yaml`)
+
+---
+
+## 3단계. 데이터 파이프라인 매핑(Hydration) 및 라이트백 연결
+
+### 3-1. 원천 데이터 → 오브젝트 매핑
+
+| 원천 | 수집 방법 | 채워지는 Object |
+|---|---|---|
+| 텍스트 PDF(HBL/HAWB/CI/PL) | `pdfplumber`로 텍스트·좌표 추출 → 양식별 앵커(라벨) 기반 파서 우선, 실패 필드만 LLM 구조화 추출 | Document, LineItem, Party, Container, FieldValue, Evidence |
+| 스캔 PDF | OCR(Tesseract 또는 VLM) → 동일 파이프라인. 신뢰도 낮은 필드는 `UNKNOWN` | 동일 |
+| 법령·고시 원문 | 국가법령정보센터(행정규칙 본문, 별표·별지 첨부 PDF) 수집 → 조항 단위로 잘라 스냅샷 + SHA-256 저장 | LegalSource |
+| 서식 기재요령 | 별지 제2호·제6호(+제1호 참조 항목) 기재요령을 표로 정리 | ManifestFieldSpec |
+| 참조 코드 | UN/LOCODE(사용 항만 subset), 국가-근거리 그룹(고시 원문에서 생성), IMDG Class 목록, 관세청 포장종류 부호(출처 확보 필요) | Location, RegionGroup, PackageType, DangerousGoods |
+| 회사 설정 | 포워더 상호·영문부호 4자리, 기본 하역장소 등 | Party(deconsolidator) |
+| (선택) UNI-PASS Open API | 화물통관진행정보: B/L 번호로 입항 후 진행상태 대조. API 키 필요 | Shipment 보강 |
+
+추출 우선순위: **양식 파서(결정론) → LLM(구조화 출력, 근거 텍스트 필수) → UNKNOWN**. LLM이 근거 텍스트를 원문에서 찾지 못하면 값은 버린다(원문 문자열 포함 여부를 코드로 검사).
+
+### 3-2. 규칙 구현 방식 (경량 온톨로지 위의 코드)
+
+```python
+@rule(
+    id="R-WT-01",
+    cites=["KCS-2026-53:art13(1)4", "KCS-2026-53:art26(1)3"],
+    applies_to={"mode": ["SEA", "AIR"], "direction": "INBOUND"},
+    severity="ERROR",
+    status="ACTIVE",
+    owner="ops-lead",
+)
+def weight_tolerance(s: Shipment) -> list[Finding]:
+    bl, pl = s.transport_doc.gross_kg, s.packing_list.gross_kg
+    diff = abs(bl - pl) / pl            # Decimal
+    if diff > Decimal("0.10"):
+        return [Finding.violation(
+            msg=f"총중량 차이 {diff:.1%}: 정정생략 범위(10%) 초과",
+            evidence=[bl.evidence, pl.evidence])]
+    return [Finding.satisfied()]
+```
+
+- 온톨로지: `ontology/*.yaml`(클래스·속성·링크·제약)을 로드해 Pydantic 모델을 생성, 링크 탐색은 인메모리 그래프(필요 시 networkx). RDF/OWL은 쓰지 않는다.
+- 규칙 레지스트리: 데코레이터로 등록 → 실행 순서는 rule_id 정렬로 고정.
+- 근거 강제: `Finding`은 `rule_id`가 레지스트리에 있고 그 `cites`가 모두 `LegalSource` 스냅샷에 존재해야 생성된다(생성자에서 검사).
+
+### 3-3. Action 검증 규칙과 권한
+
+| 규칙 | 내용 |
+|---|---|
+| 근거 필수 | Evidence 없는 FieldValue, LegalSource 없는 Finding은 저장 거부 |
+| 신선도 | `STALE` 규칙이 하나라도 쓰이면 `ApproveManifest` 차단 |
+| 사람 전용 | `ConfirmField`, `OverrideFinding`, `ApproveManifest`는 actor=human만 가능. 에이전트 호출 시 거부 |
+| 외부 발송 금지 | `DraftCorrectionRequest`는 초안 생성까지만. 메일 발송은 Action 밖(사람) |
+
+### 3-4. 라이트백(Write-back)
+
+| 대상 | 방식 |
+|---|---|
+| 적하목록 입력 | 별지 제2호(해상)·제6호(항공) 항목 순서의 엑셀/CSV 생성. 회사 시스템 컬럼명이 다르면 `mappings/<system>.yaml`만 교체 |
+| 검증 리포트 | 건별 `report.md`(또는 HTML): 결론, Finding 목록, 각 Finding의 조항 원문 인용과 서류 근거 위치 |
+| 감사 이력 | `runs/<run_id>/action_log.jsonl`(append-only), `trace.json`(입력 해시, 규칙셋 버전, 출력 해시) |
+| 파트너 정정요청 | 메일 초안 텍스트 |
+
+### 3-5. 결정론 보장 장치
+
+1. 입력 고정: 파일 SHA-256, 규칙셋 버전, `as_of` 기준일, 설정 파일 해시를 `trace.json`에 기록
+2. 추출 고정: 첫 실행의 추출 결과를 스냅샷으로 저장, 이후 같은 키면 재사용(LLM 재호출 없음)
+3. 판단 고정: 순수 함수, Decimal, 정렬된 반복, 현재 시각 미사용
+4. 출력 고정: JSON 정규화(키 정렬) 후 SHA-256 → 100회 반복 테스트로 증명
+
+3단계 산출물: 추출 파이프라인, 참조데이터·법령 스냅샷, 규칙 구현, Action 검증 로직, Exporter, ActionLog
+
+---
+
+## 4단계. 애플리케이션/AI 배포 및 거버넌스 운영
+
+### 4-1. 배포 형태
+
+```
+.agents/skills/manifest-builder/
+  SKILL.md                  # 에이전트 작업 절차(입력 확인 → run → 리포트 해석 → 사람 확인 요청)
+  references/
+    field_spec_form2.md     # 별지 제2호 기재요령 요약
+    field_spec_form6.md     # 별지 제6호 기재요령 요약
+    rule_catalog.md         # 규칙-조항 대응표(사람용)
+src/manifest_builder/
+  ontology/                 # objects.yaml, links.yaml, enums.yaml
+  model/                    # yaml → Pydantic 모델 로더
+  extract/                  # pdf_text.py, ocr.py, form_parsers/, llm_extract.py, snapshot_cache.py
+  rules/                    # deadline.py, weight.py, package.py, description.py, special_goods.py, identifiers.py, spec.py, meta.py
+  actions/                  # action 정의, 검증, ActionLog
+  export/                   # manifest_xlsx.py, report_md.py, mappings/
+  cli.py                    # manifest run <case_dir> --as-of 2026-12-10
+reference_data/
+  legal/                    # 고시 조항 스냅샷 + sha256 + 메타(고시번호, 시행일, URL)
+  codes/                    # un_locode_subset.csv, region_groups.yaml, imdg_classes.yaml, package_types.csv
+tests/
+  test_answer_keys.py       # samples/_answer_key.json 대비 정확도·탐지·오탐
+  test_repro.py             # 100회 실행 해시 동일성
+docs/
+  DESIGN_PLAN.md            # 본 문서
+  MAINTENANCE.md            # 유지보수 매뉴얼
+```
+
+- 실행 흐름(에이전트): 서류 폴더 지정 → `manifest run` → `report.md` 요약을 사용자에게 보여줌 → `UNKNOWN`·ERROR 건만 사람에게 확인 요청 → 승인 후 Export
+- 현업 UI: 1차는 Markdown/HTML 리포트(서류 원문 위치 링크 포함). 필요 시 2차로 간단한 검수 화면(Streamlit 등)
+
+### 4-2. 거버넌스
+
+| 대상 | Owner | 관리 항목 |
+|---|---|---|
+| 규칙(Rule) | 실무 책임자(예: 수입팀장) | 내용 승인, 상태 Experimental → Active → Deprecated |
+| 법령 스냅샷(LegalSource) | 유지보수 담당 | 월 1회 또는 고시 개정 공지 시 `RefreshLegalSource`, diff 검토 |
+| 참조코드 | 유지보수 담당 | 포장종류 부호, 항만코드 추가 |
+| 매핑(Exporter) | 시스템 담당 | 회사 시스템 컬럼 변경 대응 |
+| ActionLog | 감사 | 삭제 불가, 보존 |
+
+유지보수 매뉴얼(MAINTENANCE.md)에 넣을 절차: 규칙 추가하는 법(함수 1개 + catalog 1줄 + 테스트 1개), 고시 개정 시 대응, 새 파트너 양식 파서 추가, 출력 컬럼 변경.
+
+### 4-3. 점진적 확장 로드맵 (명사 재사용, 동사만 추가)
+
+| 순서 | 다음 유스케이스 | 재사용 Object | 추가 요소 |
+|---|---|---|---|
+| 2 | 도착통지서(Arrival Notice) 초안 | Shipment, Party, Voyage | `DraftArrivalNotice` Action |
+| 3 | 적하목록 정정신청서(별지 제9호) 초안 | Finding, Deadline | 정정사유 코드, `DraftCorrectionApplication` |
+| 4 | 출항(수출) 하우스 적하목록 | 대부분 | 제43조 규칙(출항 근거리 범위가 입항과 다름), 별지 제4호·제8호 |
+| 5 | 입항 후 화물진행 모니터링 | Shipment | UNI-PASS 조회 Function, 지연 알림 |
+
+---
+
+## 5. 구현 전 확인이 필요한 사항 (가정과 미확정)
+
+| 항목 | 현재 가정 | 확인 방법 |
+|---|---|---|
+| 해상 근거리 범위의 "등" | 제8조제1항 단서는 "중국ㆍ일본ㆍ대만ㆍ홍콩ㆍ러시아 극동지역 등"으로 열린 목록 → 명시 국가만 근거리로 판정하고, 그 외 아시아 국가(예: 베트남 해상)는 일반 기한 적용 + "해석 확인 필요" INFO Finding | 관세청 질의 또는 실무자 확인 |
+| 적재 시각 | 서류에는 on-board 날짜만 있어 "적재 24시간 전"은 정확히 계산 불가 → 날짜 기준 추정치 + `is_estimate=true` | 실무에서는 선사 스케줄 데이터로 보완 |
+| 기한 시간대 | 적재항 현지시각 기준으로 표시하고 KST 병기 | 실무자 확인 |
+| 관세청 포장종류 부호표 | 미확보 | 관세청 통계부호표 출처 확인 후 `package_types.csv` 작성 |
+| 포워더 영문부호 4자리 | 설정값으로 받음 | 지원 회사 정보 |
+| MRN/MSN/HSN | 서류에 없음 → "선사 제공 필요" 칸 | 선사 데이터 연동 시 채움 |
+| 중계사업자 경유 제출 | 2020년 길라잡이 기준 | 현행 여부 확인 |
+| LLM 사용 범위 | 텍스트 PDF는 양식 파서만으로 처리 목표, LLM은 스캔·비정형 보조 | 1차 구현 후 정확도로 판단 |
+
+## 6. 구현 순서(제안)
+
+1. 온톨로지 YAML + Pydantic 로더 + 규칙 레지스트리 뼈대
+2. 법령·서식 스냅샷과 참조코드 작성
+3. 텍스트 PDF 양식 파서(C01~C04) → 정답지 100% 맞추기
+4. 규칙 13개 구현 → 오류 5/5 탐지, 오탐 0
+5. Exporter(별지 2/6 엑셀) + 리포트 + ActionLog
+6. 스캔본(C05) OCR 경로
+7. 100회 재현성 테스트, SKILL.md, MAINTENANCE.md
