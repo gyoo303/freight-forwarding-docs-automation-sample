@@ -1,0 +1,27 @@
+# 하우스 적하목록 서식 칸 규격(R-SPEC-01, 설계 2-3 check_field_spec). 6단계에서 서류 값으로 검사하는 칸만.
+# 근거: 관세청고시 제2026-53호 별지 제2호(해상)·제6호(항공) 기재요령. quote는 스냅샷 원문에 그대로 있어야 한다(테스트로 확인).
+# field: 판단에 쓰는 값(rules/impl.py SPEC_VALUES). type: A 영문, N 숫자, AN 영숫자. '..'은 가변 길이(최대 size)
+# 날짜 칸(YYMMDD)은 출력 단계에서 형식을 바꾸므로 6단계에서는 값이 있는지만 본다(date: true)
+# 길이 초과는 INFO(기재 시 줄여 써야 함). 줄이는 규칙과 최종 값 검사는 7단계(D-2026-12-10-36)
+FORM2:
+  cite: "KCS-2026-53-FORM2:all"
+  items:
+    - {item_no: "9",  name: 선하증권번호, type: "AN..", size: 16, condition: M, field: house_no, quote: "9. 선하증권번호"}
+    - {item_no: "12", name: 수하인 성명 또는 상호, type: "AN..", size: 35, condition: M, field: consignee_name, quote: "○ 수하인 성명 또는 상호"}
+    - {item_no: "12", name: 통지처 성명 또는 상호, type: "AN..", size: 35, condition: M, field: notify_name, quote: "○ 통지처 성명 또는 상호"}
+    - {item_no: "12", name: 송하인 성명 또는 상호, type: "AN..", size: 35, condition: M, field: shipper_name, quote: "○송하인 성명 또는 상호"}
+    - {item_no: "14", name: 품명/HS6단위, type: "AN..", size: 200, condition: M, field: description, quote: "14.품명/HS6단위"}
+    - {item_no: "15", name: 포장개수, type: "N..", size: 8, condition: M, field: packages, quote: "15. 포장개수"}
+    - {item_no: "16", name: 총중량(kgs), type: "N..", size: 14, condition: M, field: gross_kg, quote: "16.1) 총중량(kgs)"}
+    - {item_no: "17", name: 특수화물코드, type: "AN..", size: 4, condition: M, field: special_goods_code, quote: "17. 특수화물코드"}
+    - {item_no: "18", name: 적재항 출항일자, type: "N", size: 6, condition: M, field: loaded_on, date: true, quote: "18. 적재항 출항일자"}
+FORM6:
+  cite: "KCS-2026-53-FORM6:all"
+  items:
+    - {item_no: "9",  name: 항공화물운송장 번호, type: "AN..", size: 20, condition: M, field: house_no, quote: "9. 항공화물운송장 번호"}
+    - {item_no: "12", name: 송하인 성명 또는 상호, type: "AN..", size: 35, condition: M, field: shipper_name, quote: "○송하인 성명 또는 상호"}
+    - {item_no: "13", name: 수하인 성명 또는 상호, type: "AN..", size: 35, condition: M, field: consignee_name, quote: "13. 수하인 성명/주소"}
+    - {item_no: "14", name: 품명/HS6단위, type: "AN..", size: 200, condition: M, field: description, quote: "14. 품명/HS6단위"}
+    - {item_no: "15", name: 포장개수, type: "N..", size: 8, condition: M, field: packages, quote: "15. 포장개수"}
+    - {item_no: "16", name: 총중량(kg), type: "N..", size: 11, condition: M, field: gross_kg, quote: "16. 총중량(kg)"}
+    - {item_no: "17", name: 적재항 출발일자, type: "N", size: 6, condition: M, field: loaded_on, date: true, quote: "17. 적재항 출발일자"}

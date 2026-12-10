@@ -143,7 +143,8 @@ def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None =
     if pl:
         dec = {k: (str(pl.value(f)) if pl.value(f) is not None else None)
                for k, f in (("net_kg", "net_weight_kg"), ("gross_kg", "gross_weight_kg"), ("measurement_cbm", "measurement_cbm"))}
-        plo = _doc(g, cid, pl, "PackingList", packages=pl.value("packages"), package_unit=pl.value("package_unit"), **dec)
+        plo = _doc(g, cid, pl, "PackingList", packages=pl.value("packages"), package_unit=pl.value("package_unit"),
+                   marks=pl.value("marks"), **dec)
         g.link("HAS_DOCUMENT", s, plo)
         for name, x in sorted(pl.fields.items()):
             _fv(g, plo, name, x, plo.key)

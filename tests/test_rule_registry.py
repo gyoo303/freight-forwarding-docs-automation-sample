@@ -38,9 +38,10 @@ def test_every_cq_has_an_owner(reg):
     assert all(cov[cq] for cq in cov), {cq: v for cq, v in cov.items() if not v}
 
 
-def test_step1_has_no_implementations_yet(reg):
-    # 판단 로직은 6단계. 1단계에서는 13개 모두 미구현이 정상
-    assert reg.unimplemented() == DESIGN_RULES
+def test_every_rule_has_implementation(reg):
+    # 1단계에서는 13개 모두 미구현, 6단계(rules/impl.py)에서 모두 연결
+    assert reg.unimplemented() == []
+    assert all(e.fn.__module__ == "manifest_builder.rules.impl" for e in reg.entries)
 
 
 def test_cites_point_to_declared_sources(reg):

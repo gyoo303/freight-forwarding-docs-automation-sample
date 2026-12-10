@@ -3,6 +3,7 @@
 - `manifest check`  온톨로지·규칙 카탈로그·법령 스냅샷·지식 카드 점검
 - `manifest extract <케이스 폴더>`  텍스트 PDF 양식 파서로 값 추출(근거 포함)
 - `manifest eval-extract [samples]`  추출 결과를 정답지와 비교
+- `manifest run <케이스 폴더> [--as-of YYYY-MM-DD]`  법정 규칙 13개 + 지식 카드 판단 결과(JSON)
 """
 
 from __future__ import annotations
@@ -87,6 +88,33 @@ def _extract(case_dir: str) -> int:
     return 1 if ext.errors else 0
 
 
+def _run(case_dir: str, as_of: str | None) -> int:
+    import json
+    from datetime import date
+    from pathlib import Path
+
+    from .extract.hydrate import build_graph
+    from .extract.pipeline import extract_case
+    from .knowledge.compiler import KnowledgeError, compile_knowledge
+    from .rules.engine import run_validation
+
+    try:
+        kb = compile_knowledge()
+    except KnowledgeError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    d = Path(case_dir)
+    ext = extract_case(d)
+    if ext.transport is None:
+        print(f"{d.name}: 운송서류를 읽지 못함" + (f"(스캔본 {len(ext.needs_ocr)}개, OCR 필요 8단계)" if ext.needs_ocr else ""), file=sys.stderr)
+        return 1
+    res = run_validation(build_graph(d, ext), kb, date.fromisoformat(as_of) if as_of else date.today())
+    out = res.to_dict()
+    out["result_hash"] = res.result_hash
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+    return 0
+
+
 def _eval_extract(root: str) -> int:
     from pathlib import Path
 
@@ -118,9 +146,14 @@ def main(argv: list[str] | None = None) -> int:
     pe.add_argument("case_dir")
     pv = sub.add_parser("eval-extract", help="추출 결과를 정답지와 비교")
     pv.add_argument("root", nargs="?", default="samples")
+    pr = sub.add_parser("run", help="추출 → 그래프 → 법정 규칙 13개 + 지식 카드 판단(JSON)")
+    pr.add_argument("case_dir")
+    pr.add_argument("--as-of", help="기준일 YYYY-MM-DD(기한 판정·카드 유효기간). 없으면 오늘")
     args = parser.parse_args(argv)
     if args.cmd == "check":
         return _check()
+    if args.cmd == "run":
+        return _run(args.case_dir, args.as_of)
     if args.cmd == "extract":
         return _extract(args.case_dir)
     if args.cmd == "eval-extract":

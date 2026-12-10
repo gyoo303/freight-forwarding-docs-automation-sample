@@ -401,6 +401,9 @@ def parse_pl(doc: PdfDoc) -> ExtractedDoc:
             f["packages"], f["package_unit"] = _qty_unit(cell)
         else:
             f[key] = _measure(cell, "KGS|CBM")
+    mk = _goods(doc, r"10 Shipping marks")
+    marks = " ".join(mk.lines) if mk and mk.lines else None
+    f["marks"] = Extracted.of(marks, mk, marks or "", "" if marks else "화인 칸 없음")   # 포장개수 대조용(R-PKG-01, D-2026-12-10-38)
     return out
 
 

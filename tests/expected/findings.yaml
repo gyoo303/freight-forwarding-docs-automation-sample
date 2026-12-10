@@ -1,0 +1,36 @@
+# 6단계 판단 결과 기대값(기준일 2026-12-11). ValidationResult.issues(): 사람이 볼 결과(VIOLATION WARN·ERROR와 INFO 위반, UNDETERMINED)
+# C01~C04: 서류 PDF → 추출 → 그래프. C05(스캔본): 정답지 그래프(OCR은 8단계)
+# answer_key_omits: 정답지에 없는 정보 때문에 정답지 그래프에서는 안 나오는 결과(C02 환적항은 정답지에 칸이 없음)
+as_of: "2026-12-11"
+planted:   # 샘플에 심은 오류 → 잡아야 하는 법정 규칙(설계 4-1). 카드 탐지도 인정하지만 법정 규칙만으로 5/5
+  C01: [R-WT-01]
+  C02: [R-PKG-01]
+  C03: [R-ID-AWB-01]
+  C04: [R-SGC-01, R-DESC-01]
+  C05: []
+cases:
+  C01:
+    R-WT-01: [[VIOLATION, ERROR]]
+    DK-WT-001: [[VIOLATION, WARN]]
+  C02:
+    R-DL-SEA-01: [[UNDETERMINED, INFO]]
+    R-PKG-01: [[VIOLATION, ERROR]]
+    R-PKG-02: [[UNDETERMINED, INFO]]
+  C03:
+    R-ID-AWB-01: [[VIOLATION, ERROR]]
+  C04:
+    DK-DESC-002: [[VIOLATION, WARN]]
+    DK-DG-001: [[VIOLATION, ERROR]]
+    R-DESC-01: [[VIOLATION, WARN]]
+    R-SGC-01: [[VIOLATION, ERROR]]
+    R-SPEC-01: [[VIOLATION, INFO]]
+  C05:
+    R-SPEC-01: [[VIOLATION, INFO]]
+answer_key_omits:
+  C02: [R-DL-SEA-01]
+deadlines:   # 경고 기준 제출 기한(D-2026-12-10-35)
+  C01: "2026-12-11"
+  C02: "2027-01-07"
+  C03: "2026-12-13"
+  C04: "2026-12-12"
+  C05: "2026-12-12"

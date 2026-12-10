@@ -106,6 +106,8 @@ class RuleRegistry:
 
 
 def load_registry(path: Path | str = CATALOG_PATH, ontology: Ontology | None = None) -> RuleRegistry:
+    from . import impl  # noqa: F401  판단 함수 13개를 @implements로 등록(6단계)
+
     ont = ontology or default_ontology()
     with Path(path).open(encoding="utf-8") as fh:
         raw = yaml.safe_load(fh) or {}
