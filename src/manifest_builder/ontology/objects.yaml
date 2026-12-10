@@ -1,0 +1,427 @@
+# 시맨틱 요소(명사): Object Types. 설계 docs/DESIGN_PLAN.md 2-1
+#
+# 속성 타입 표기
+#   str | int | decimal | bool | date | datetime | dict | any
+#   enum:<Enums 이름>        (enums.yaml)
+#   list[<위 타입>]           예: list[str], list[enum:Severity]
+#   끝에 `!`가 붙으면 필수(null 불가). 없으면 선택(null 허용)
+# 객체 공통
+#   key: 이 객체를 식별하는 속성(그래프에서 객체 ID로 사용)
+#   abstract: true → 직접 만들 수 없음. extends로 상속
+#   cq: 이 객체가 답하는 역량 질문(1-3)
+#
+# 서류에서 뽑은 값은 객체 속성에 "현재 값"으로 두고,
+# 그 값의 상태·근거·시도 이력은 FieldValue / Evidence / ExtractionAttempt 가 따로 가진다.
+
+# ── 선적 ─────────────────────────────────────────────
+Shipment:
+  group: 선적
+  key: shipment_id
+  cq: [CQ1, CQ2, CQ3, CQ4, CQ5, CQ6, CQ7, CQ8, CQ9, CQ10, CQ11, CQ12, CQ13, CQ14, CQ15]
+  properties:
+    shipment_id: str!                 # 케이스 폴더명 또는 사내 관리번호
+    mode: enum:Mode!
+    load_type: enum:LoadType!
+    direction: enum:Direction!
+    status: enum:ShipmentStatus!
+
+# ── 서류 ─────────────────────────────────────────────
+Document:
+  group: 서류
+  abstract: true
+  key: doc_id
+  cq: [CQ10]
+  properties:
+    doc_id: str!
+    doc_type: enum:DocType!
+    file_name: str!
+    file_sha256: str!
+    page_count: int
+    has_text_layer: bool              # 스캔본이면 false → OCR 경로
+
+HouseBL:
+  group: 서류
+  extends: Document
+  properties:
+    house_no: str
+    master_no: str
+    on_board_date: date
+    packages: int
+    package_unit: str                 # 서류 표기 그대로(CTNS 등). 부호 변환은 PackageType
+    gross_kg: decimal
+    measurement_cbm: decimal
+    description: str                  # 품명란 전체
+    description_head: str             # 품명란 첫 줄(적하목록 품명 기준)
+    marks: str
+    dg_declared: bool                 # 품명란·비고란에 UN번호/IMDG Class 표기 여부(화인 제외)
+
+HouseAWB:
+  group: 서류
+  extends: Document
+  properties:
+    house_no: str
+    master_no: str                    # MAWB 번호(3자리 항공사 prefix + 8자리)
+    flight_date: date
+    packages: int
+    package_unit: str
+    gross_kg: decimal
+    chargeable_kg: decimal
+    description: str
+    description_head: str
+    marks: str
+    dg_declared: bool
+
+CommercialInvoice:
+  group: 서류
+  extends: Document
+  properties:
+    invoice_no: str
+    invoice_date: date
+    incoterms: str
+    currency: str
+    total_amount: decimal
+    origin_country: str
+
+PackingList:
+  group: 서류
+  extends: Document
+  properties:
+    packages: int
+    package_unit: str
+    net_kg: decimal
+    gross_kg: decimal
+    measurement_cbm: decimal
+    marks: str
+
+LineItem:
+  group: 서류 내용
+  key: line_id
+  cq: [CQ3, CQ4, CQ5]
+  properties:
+    line_id: str!                     # <doc_id>#<순번>
+    line_no: int!
+    description: str
+    hs_code: str
+    qty: decimal
+    unit: str
+    unit_price: decimal
+    amount: decimal
+    packages: int
+    package_unit: str
+    net_kg: decimal
+    gross_kg: decimal
+    cbm: decimal
+
+# ── 당사자 ───────────────────────────────────────────
+Party:
+  group: 당사자
+  key: party_id
+  cq: [CQ8]
+  properties:
+    party_id: str!
+    name: str!                        # 서류 표기 그대로
+    normalized_name: str              # normalize_party 결과
+    address: str
+    phone: str
+    biz_reg_no: str
+    country: str
+
+Partner:
+  group: 당사자
+  key: partner_id
+  cq: [CQ14]
+  properties:
+    partner_id: str!                  # 예: MINGHAI, ELBE
+    name: str!
+    aliases: list[str]
+    country: str
+    form_type: str                    # 양식 A/B/AWB
+
+# ── 운송 ─────────────────────────────────────────────
+Conveyance:
+  group: 운송
+  abstract: true
+  key: conveyance_id
+  cq: [CQ1]
+  properties:
+    conveyance_id: str!
+    eta: date                         # 시각을 모르면 날짜만. 시각까지 알면 eta_at
+    eta_at: datetime
+    eta_source: enum:EtaSource
+    eta_checked_at: datetime
+
+Voyage:
+  group: 운송
+  extends: Conveyance
+  properties:
+    vessel_name: str
+    voyage_no: str
+
+Flight:
+  group: 운송
+  extends: Conveyance
+  properties:
+    flight_no: str
+    flight_date: date
+
+# ── 장소 ─────────────────────────────────────────────
+Location:
+  group: 장소
+  key: location_id
+  cq: [CQ1, CQ2]
+  properties:
+    location_id: str!                 # UNLOC:CNSHA 또는 IATA:FRA
+    kind: enum:LocationKind!
+    un_locode: str
+    iata_code: str
+    name: str!
+    country: str!                     # ISO 3166-1 alpha-2
+
+Country:
+  group: 장소 분류
+  key: country_code
+  cq: [CQ2]
+  properties:
+    country_code: str!                # ISO 3166-1 alpha-2
+    name_ko: str
+    name_en: str
+    sub_region: str                   # 러시아 극동처럼 국가 일부만 해당될 때
+
+RegionGroup:
+  group: 장소 분류
+  key: group_id
+  cq: [CQ2]
+  properties:
+    group_id: str!                    # NEAR_SEA_INBOUND(제8조), NEAR_AIR_INBOUND(제21조) 등 규칙별 별도
+    title: str!
+    basis_cite: str!                  # 근거 조항 ID(rules/catalog.yaml의 cites와 같은 형식)
+    open_ended: bool                  # 조문이 "등"으로 끝나 열린 목록인지
+
+# ── 화물 단위 ────────────────────────────────────────
+Container:
+  group: 화물 단위
+  key: container_no
+  cq: [CQ7]
+  properties:
+    container_no: str!
+    size_type: str
+    seal_no: str
+    check_digit_valid: bool
+
+PackageType:
+  group: 화물 단위
+  key: code
+  cq: [CQ4]
+  properties:
+    code: str!                        # 관세청 포장종류 부호 2자리
+    name_ko: str!
+    aliases: list[str]                # CTNS, CASES 등(지식 카드 alias가 채움)
+
+# ── 물품 ─────────────────────────────────────────────
+Commodity:
+  group: 물품
+  key: commodity_id
+  cq: [CQ5]
+  properties:
+    commodity_id: str!
+    description: str!
+    hs6: str
+    specificity_level: str
+
+DangerousGoods:
+  group: 물품
+  key: un_no
+  cq: [CQ6]
+  properties:
+    un_no: str!                       # UN3480
+    imdg_class: str!                  # 9
+    packing_group: str
+    proper_shipping_name: str
+    ems: str
+
+# ── 근거 ─────────────────────────────────────────────
+Evidence:
+  group: 근거
+  key: evidence_id
+  cq: [CQ10]
+  properties:
+    evidence_id: str!
+    doc_id: str!
+    page: int!
+    text_span: str!                   # 원문 인용(quote)
+    bbox: list[decimal]
+    extractor_id: str
+    extractor_version: str
+
+ExtractionAttempt:
+  group: 근거
+  key: attempt_id
+  cq: [CQ15]
+  properties:
+    attempt_id: str!
+    attempt_no: int!                  # 1 또는 2
+    method: enum:ExtractionMethod!
+    model_id: str
+    prompt_version: str
+    quote: str
+    page: int
+    grounded: bool!
+    failure_reason: enum:ExtractionFailure
+    response_sha256: str
+
+# ── 규범 ─────────────────────────────────────────────
+LegalSource:
+  group: 규범
+  key: source_id
+  cq: [CQ12]
+  properties:
+    source_id: str!                   # 조항 단위 ID. 예: KCS-2026-53:art8(1)
+    kind: enum:LegalSourceKind!
+    title: str!
+    issuer: str!
+    number: str                       # 관세청고시 제2026-53호
+    effective_from: date
+    article: str                      # 제8조제1항
+    text_snapshot: str!
+    snapshot_sha256: str!
+    url: str
+    fetched_at: datetime
+
+Rule:
+  group: 규범
+  key: rule_id
+  cq: [CQ1, CQ2, CQ3, CQ4, CQ5, CQ6, CQ7, CQ8, CQ9, CQ11, CQ12, CQ13]
+  properties:
+    rule_id: str!
+    title: str!
+    cites: list[str]!                 # LegalSource.source_id 목록. CITES 링크와 같은 내용
+    modes: list[enum:Mode]!
+    direction: enum:Direction!
+    severity: enum:Severity!
+    status: enum:RuleStatus!
+    owner: str!
+    logic_ref: str!                   # 구현 함수 이름(2-3)
+    answers: list[str]                # 답하는 CQ
+
+DomainKnowledge:
+  group: 규범
+  key: dk_id
+  cq: [CQ14]
+  properties:
+    dk_id: str!
+    title: str!
+    type: enum:DkType!
+    status: enum:DkStatus!
+    relation_to_law: enum:RelationToLaw!
+    scope: dict
+    when: str
+    then: dict
+    data: dict
+    author: str!
+    approved_by: str
+    approved_at: date
+    effective_from: date
+    effective_to: date
+    source: str
+    source_file: str
+    line_no: int
+    card_sha256: str
+
+SystemPolicy:
+  group: 규범
+  key: policy_id
+  cq: []
+  properties:
+    policy_id: str!                   # SP-EXT-UNGROUNDED
+    description: str!
+
+# ── 서식 규격 ────────────────────────────────────────
+ManifestFieldSpec:
+  group: 서식 규격
+  key: spec_id
+  cq: [CQ9]
+  properties:
+    spec_id: str!                     # FORM2:07
+    form: enum:ManifestForm!
+    item_no: str!
+    name: str!
+    data_type: enum:FieldDataType!
+    size: str!                        # "35", "12,3"(정수 12자리 + 소수 3자리)
+    condition: enum:FieldCondition!
+    guide_text: str                   # 기재요령 원문
+
+# ── 결과물 ───────────────────────────────────────────
+HouseManifestEntry:
+  group: 결과물
+  key: entry_id
+  cq: [CQ9]
+  properties:
+    entry_id: str!
+    form: enum:ManifestForm!
+    mrn: str                          # 선사 제공
+    msn: str                          # 선사 제공
+    hsn: str                          # Master B/L별 4자리 자동 채번
+    house_no: str
+    master_no: str
+    shipper_name: str
+    consignee_name: str
+    notify_name: str
+    description: str
+    hs6: str
+    packages: int
+    package_type_code: str
+    gross_kg: decimal
+    measurement_cbm: decimal
+    special_cargo_code: str           # IMDG 코드 / QA / QP / RF / NO
+    port_of_loading: str
+    on_board_date: date
+
+FieldValue:
+  group: 결과물
+  key: field_value_id
+  cq: [CQ10, CQ15]
+  properties:
+    field_value_id: str!              # <소유 객체 ID>.<field>
+    field: str!
+    value: any
+    status: enum:FieldStatus!
+
+Finding:
+  group: 결과물
+  key: finding_id
+  cq: [CQ3, CQ4, CQ5, CQ6, CQ7, CQ8, CQ9, CQ11, CQ12, CQ13, CQ14]
+  properties:
+    finding_id: str!
+    rule_id: str                      # 법정 규칙이면. 지식 카드·시스템 정책 Finding은 링크로 근거 연결
+    outcome: enum:FindingOutcome!
+    severity: enum:Severity!
+    message: str!
+    suggested_action: str
+    status: enum:FindingStatus!
+
+Deadline:
+  group: 결과물
+  key: deadline_id
+  cq: [CQ1, CQ11]
+  properties:
+    deadline_id: str!
+    kind: enum:DeadlineKind!
+    due_at: datetime                  # 계산 불가(ETA 없음 등)면 null
+    basis_rule: str!
+    is_estimate: bool!
+    note: str
+
+# ── 운영 ─────────────────────────────────────────────
+ActionLog:
+  group: 운영
+  key: action_id
+  cq: []
+  properties:
+    action_id: str!
+    action_type: str!                 # actions.yaml의 이름
+    actor: enum:Actor!
+    actor_name: str
+    params: dict
+    before_hash: str
+    after_hash: str
+    at: datetime!

@@ -1,7 +1,7 @@
 [project]
 name = "freight-forwarding-docs-automation-sample"
 version = "0.1.0"
-description = "Add your description here"
+description = "House manifest builder and validator for freight forwarders (sample)"
 readme = "README.md"
 authors = [
     { name = "gyoo", email = "dancefirst.gyoo@gmail.com" }
@@ -10,11 +10,24 @@ requires-python = ">=3.13"
 dependencies = [
     "numpy>=2.5.5",
     "pandas>=3.1.2",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
 ]
 
 [project.scripts]
-freight-forwarding-docs-automation-sample = "freight_forwarding_docs_automation_sample:main"
+manifest = "manifest_builder.cli:main"
+
+[tool.uv.build-backend]
+module-name = "manifest_builder"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

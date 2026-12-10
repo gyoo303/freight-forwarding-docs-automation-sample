@@ -1,0 +1,100 @@
+# 열거형(정해진 선택지). objects.yaml의 `enum:<이름>` 타입이 여기를 참조한다.
+# 순서가 의미 있는 열거형(Severity 등)은 `ordered: true` → 앞쪽이 낮은 값.
+# 설계: docs/DESIGN_PLAN.md 2-1, 2-4
+
+Mode:
+  desc: 운송 방식
+  values: [SEA, AIR]
+
+LoadType:
+  desc: 적재 형태. 항공 혼재는 CONSOL
+  values: [FCL, LCL, CONSOL]
+
+Direction:
+  desc: 수출입 방향. 이번 범위는 INBOUND만
+  values: [INBOUND, OUTBOUND]
+
+DocType:
+  desc: 서류 종류
+  values: [HBL, HAWB, CI, PL]
+
+ShipmentStatus:
+  desc: 선적 처리 상태. 전이는 actions.yaml
+  values: [RECEIVED, EXTRACTED, VALIDATED, NEEDS_REVIEW, APPROVED, EXPORTED]
+
+FieldStatus:
+  desc: 필드 값의 상태. UNKNOWN은 추측하지 않고 사람 확인으로 넘김(P2)
+  values: [EXTRACTED, DERIVED, CONFIRMED, UNKNOWN]
+
+Severity:
+  desc: 판단 결과 심각도
+  ordered: true
+  values: [INFO, WARN, ERROR]
+
+FindingOutcome:
+  desc: 규칙 평가 결과. 입력이 UNKNOWN이면 UNDETERMINED(참/거짓을 추측하지 않음)
+  values: [VIOLATION, SATISFIED, NOT_APPLICABLE, UNDETERMINED]
+
+FindingStatus:
+  desc: Finding 처리 상태. OverrideFinding으로만 OPEN에서 바뀜
+  values: [OPEN, ACCEPTED_RISK, DISMISSED]
+
+RuleStatus:
+  desc: 법정 규칙 상태(카탈로그). STALE은 실행 시점 신선도 판정 결과라 여기 없음
+  values: [EXPERIMENTAL, ACTIVE, DEPRECATED]
+
+EtaSource:
+  desc: ETA 출처(3-1-1)
+  values: [PRE_ALERT, CARRIER_TRACKING, TERMINAL_SCHEDULE, MANUAL]
+
+DeadlineKind:
+  desc: 기한 종류
+  values: [SUBMIT, CORRECT]
+
+ExtractionMethod:
+  desc: 값 추출 방법(3-1-2)
+  values: [FORM_PARSER, LLM]
+
+ExtractionFailure:
+  desc: 근거 검사 실패 유형. NOT_PRESENT는 재실행하지 않음
+  values: [QUOTE_NOT_FOUND, VALUE_QUOTE_MISMATCH, SCHEMA_INVALID, NOT_PRESENT]
+
+DkType:
+  desc: 지식 카드 유형(3-6-2)
+  values: [check, policy, alias, vocabulary, parser_hint, note]
+
+DkStatus:
+  desc: 지식 카드 상태(3-6-5)
+  values: [draft, experimental, active, retired]
+
+RelationToLaw:
+  desc: 카드와 법령의 관계. 완화(LOOSER)는 존재하지 않음(P8)
+  values: [STRICTER, SUPPLEMENT, NOTE]
+
+PartyRole:
+  desc: 서류상 당사자 역할
+  values: [shipper, consignee, notify, deconsolidator]
+
+Actor:
+  desc: Action 실행 주체
+  values: [AGENT, HUMAN, SYSTEM]
+
+LocationKind:
+  desc: 장소 종류
+  values: [SEAPORT, AIRPORT, CITY]
+
+ManifestForm:
+  desc: 출력 서식. FORM2 = 별지 제2호(해상 혼재화물적재화물목록), FORM6 = 별지 제6호(항공 혼재화물적재화물목록)
+  values: [FORM2, FORM6]
+
+FieldDataType:
+  desc: 별지 기재요령 TYPE
+  values: [A, N, AN]
+
+FieldCondition:
+  desc: 별지 기재요령 조건. M 필수, C 조건부, O 선택
+  values: [M, C, O]
+
+LegalSourceKind:
+  desc: 근거 문서 종류. STANDARD는 법령이 아닌 국제 표준(ISO 6346, IATA)
+  values: [NOTICE, ANNEX, FORM_GUIDE, STANDARD]

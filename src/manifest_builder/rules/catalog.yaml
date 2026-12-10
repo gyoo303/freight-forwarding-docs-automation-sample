@@ -1,0 +1,203 @@
+# 법정 규칙 카탈로그. 규칙의 메타데이터(근거·범위·심각도·상태·Owner)는 여기가 단일 원본이다.
+# 판단 로직은 rules/*.py 에서 @implements("<rule_id>")로 연결한다(6단계에서 구현).
+# 설계: docs/DESIGN_PLAN.md 1-3(CQ), 2-3(Functions), 3-2(규칙 구현), 4-2(거버넌스)
+#
+# cites 형식: <source_id>:<위치>
+#   art8(1)     = 제8조제1항
+#   art13(1)4   = 제13조제1항제4호
+#   FORM2:포장개수 = 별지 제2호서식 기재요령의 "포장개수" 항목
+# cite_status
+#   CONFIRMED  원문에서 조항 위치를 확인함(설계 1-3 CQ 표 기준)
+#   TO_VERIFY  근거 문서는 정했지만 정확한 조항 위치를 2단계 스냅샷 작성 때 확정해야 함
+#
+# 2단계(법령 스냅샷)는 아래 sources의 문서를 reference_data/legal/ 에 조항 단위로 저장하고,
+# 모든 규칙의 cites가 스냅샷에 존재하는지 테스트로 확인한다.
+
+sources:
+  KCS-2026-53:
+    kind: NOTICE
+    title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+    number: 관세청고시 제2026-53호
+    effective_from: 2026-08-28
+  KCS-2026-53-ANNEX1:
+    kind: ANNEX
+    title: 같은 고시 별표 1(적재화물목록 작성 일반사항)
+  KCS-2026-53-FORM1:
+    kind: FORM_GUIDE
+    title: 같은 고시 별지 제1호서식 기재요령(마스터 적재화물목록)
+  KCS-2026-53-FORM2:
+    kind: FORM_GUIDE
+    title: 같은 고시 별지 제2호서식 기재요령(해상 혼재화물적재화물목록)
+  KCS-2026-53-FORM6:
+    kind: FORM_GUIDE
+    title: 같은 고시 별지 제6호서식 기재요령(항공 혼재화물적재화물목록)
+  ISO-6346:
+    kind: STANDARD
+    title: ISO 6346 Freight containers - Coding, identification and marking(체크디짓 계산)
+  IATA-RES600A:
+    kind: STANDARD
+    title: IATA Resolution 600a Air Waybill(MAWB 일련번호 mod 7 체크디짓)
+
+# 법정 규칙이 아닌 장치로 답하는 역량 질문(테스트에서 CQ1~CQ15 전부 담당이 있는지 확인)
+cq_other_mechanisms:
+  CQ10: FieldValue·Evidence(SUPPORTED_BY)
+  CQ13: Finding 심각도 집계 + 근거 충족 여부(ApproveManifest 조건)
+  CQ14: DomainKnowledge(CITES_KNOWLEDGE)
+  CQ15: ExtractionAttempt(HAS_ATTEMPT)
+
+rules:
+  - rule_id: R-CORR-01
+    title: 적하목록 정정신청 기한
+    cites: ["KCS-2026-53:art12(3)", "KCS-2026-53:art25(3)"]
+    cite_status: CONFIRMED
+    modes: [SEA, AIR]
+    direction: INBOUND
+    severity: INFO
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: compute_correction_deadline
+    answers: [CQ11]
+
+  - rule_id: R-DESC-01
+    title: 품명은 실제 물품을 식별할 수 있게(광의어·상표명·부지약관만 기재 금지)
+    cites: ["KCS-2026-53-ANNEX1:general6"]
+    cite_status: CONFIRMED
+    modes: [SEA, AIR]
+    direction: INBOUND
+    severity: WARN
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: check_description_specificity
+    answers: [CQ5]
+
+  - rule_id: R-DL-AIR-01
+    title: 항공 적하목록 제출 기한(근거리 지역 구분)
+    cites: ["KCS-2026-53:art21(1)"]
+    cite_status: CONFIRMED
+    modes: [AIR]
+    direction: INBOUND
+    severity: WARN
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: compute_submit_deadline
+    answers: [CQ1, CQ2]
+
+  - rule_id: R-DL-SEA-01
+    title: 해상 적하목록 제출 기한(근거리 지역 구분)
+    cites: ["KCS-2026-53:art8(1)"]
+    cite_status: CONFIRMED
+    modes: [SEA]
+    direction: INBOUND
+    severity: WARN
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: compute_submit_deadline
+    answers: [CQ1, CQ2]
+
+  - rule_id: R-ID-AWB-01
+    title: MAWB 번호 체크디짓(일련번호 7자리 mod 7)
+    cites: ["IATA-RES600A:awb-number"]
+    cite_status: TO_VERIFY
+    modes: [AIR]
+    direction: INBOUND
+    severity: ERROR
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: validate_awb_no
+    answers: [CQ7]
+
+  - rule_id: R-ID-CNTR-01
+    title: 컨테이너 번호 체크디짓(ISO 6346)
+    cites: ["ISO-6346:check-digit"]
+    cite_status: TO_VERIFY
+    modes: [SEA]
+    direction: INBOUND
+    severity: ERROR
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: validate_container_no
+    answers: [CQ7]
+
+  - rule_id: R-META-01
+    title: 판단에 쓴 고시가 현행인지(고시번호·시행일·스냅샷 해시)
+    cites: ["KCS-2026-53:header"]
+    cite_status: CONFIRMED
+    modes: [SEA, AIR]
+    direction: INBOUND
+    severity: ERROR
+    status: ACTIVE
+    owner: (예시) 유지보수 담당
+    logic_ref: check_ruleset_freshness
+    answers: [CQ12]
+
+  - rule_id: R-PARTY-01
+    title: 서류 간 당사자(송하인·수하인·통지처) 일치
+    cites: ["KCS-2026-53-FORM2:수하인", "KCS-2026-53-FORM2:송하인"]
+    cite_status: TO_VERIFY
+    modes: [SEA, AIR]
+    direction: INBOUND
+    severity: WARN
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: normalize_party
+    answers: [CQ8]
+
+  - rule_id: R-PKG-01
+    title: 운송서류·P/L·화인의 포장개수 일치
+    cites: ["KCS-2026-53-ANNEX1:packages", "KCS-2026-53-FORM1:포장개수"]
+    cite_status: TO_VERIFY
+    modes: [SEA, AIR]
+    direction: INBOUND
+    severity: ERROR
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: check_package_consistency
+    answers: [CQ4]
+
+  - rule_id: R-PKG-02
+    title: 적하목록 포장단위 선택(2종 이상이면 총중량이 많은 쪽, 관세청 포장종류 부호)
+    cites: ["KCS-2026-53-FORM1:포장개수", "KCS-2026-53-FORM2:포장개수"]
+    cite_status: CONFIRMED
+    modes: [SEA, AIR]
+    direction: INBOUND
+    severity: WARN
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: select_manifest_package_unit
+    answers: [CQ4]
+
+  - rule_id: R-SGC-01
+    title: 특수화물코드 도출(위험물 IMDG, 검역 QA/QP, 보냉 RF, 해당 없음 NO)
+    cites: ["KCS-2026-53-FORM1:특수화물코드"]
+    cite_status: CONFIRMED
+    modes: [SEA, AIR]
+    direction: INBOUND
+    severity: ERROR
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: derive_special_goods_code
+    answers: [CQ6]
+
+  - rule_id: R-SPEC-01
+    title: 별지 서식 항목의 필수 여부·TYPE·SIZE
+    cites: ["KCS-2026-53-FORM2:all", "KCS-2026-53-FORM6:all"]
+    cite_status: CONFIRMED
+    modes: [SEA, AIR]
+    direction: INBOUND
+    severity: ERROR
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: check_field_spec
+    answers: [CQ9]
+
+  - rule_id: R-WT-01
+    title: 포장단위 물품 중량 과부족 10% 초과(정정생략 범위 밖)
+    cites: ["KCS-2026-53:art13(1)4", "KCS-2026-53:art26(1)3"]
+    cite_status: CONFIRMED
+    modes: [SEA, AIR]
+    direction: INBOUND
+    severity: ERROR
+    status: ACTIVE
+    owner: (예시) 수입팀장
+    logic_ref: check_weight_tolerance
+    answers: [CQ3]

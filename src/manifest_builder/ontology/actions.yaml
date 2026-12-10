@@ -1,0 +1,66 @@
+# 키네틱 요소(동사) ②: Action Types와 상태 전이. 설계 docs/DESIGN_PLAN.md 2-4, 3-3
+#
+# actors: 실행할 수 있는 주체(enums.yaml Actor)
+# transition: Shipment.status 전이. from이 목록이면 그중 하나에서 출발 가능. 없으면 상태를 바꾸지 않음
+# preconditions: 사람이 읽는 조건 설명. 실제 검사 코드는 7단계(actions/)에서 구현
+# 1단계에서는 "전이도 자체가 일관된가"(도달 가능, 막다른 상태 없음)만 테스트한다.
+
+state_machine:
+  object: Shipment
+  field: status
+  initial: RECEIVED
+  terminal: [EXPORTED]
+
+actions:
+  IngestDocuments:
+    actors: [AGENT]
+    transition: { from: [], to: RECEIVED }
+    preconditions: [서류 3종 식별 완료, 파일 해시 신규]
+
+  ProposeExtraction:
+    actors: [AGENT]
+    transition: { from: [RECEIVED], to: EXTRACTED }
+    preconditions: [모든 값이 grounded 또는 UNKNOWN, LLM 시도는 값당 최대 2회, 스키마 통과]
+
+  ConfirmField:
+    actors: [HUMAN]
+    preconditions: [대상 필드가 UNKNOWN 또는 OCR 저신뢰]
+
+  RunValidation:
+    actors: [AGENT]
+    transition: { from: [EXTRACTED, VALIDATED, NEEDS_REVIEW], to: [VALIDATED, NEEDS_REVIEW] }
+    preconditions: [규칙셋 신선도 확인 완료, 도메인 지식 컴파일 성공]
+
+  OverrideFinding:
+    actors: [HUMAN]
+    preconditions: [사유코드와 코멘트 필수]
+
+  ApproveManifest:
+    actors: [HUMAN]
+    transition: { from: [VALIDATED, NEEDS_REVIEW], to: APPROVED }
+    preconditions: [미해결 ERROR 0, 근거 없는 필드 0, STALE 규칙 미사용, active policy 카드가 요구하는 승인자 역할]
+
+  ExportManifest:
+    actors: [SYSTEM]
+    transition: { from: [APPROVED], to: EXPORTED }
+    preconditions: [APPROVED 상태, 동일 해시 미출력]
+
+  DraftCorrectionRequest:
+    actors: [AGENT]
+    preconditions: [ERROR Finding 존재. 메일 초안만 생성, 발송은 사람]
+
+  RefreshLegalSource:
+    actors: [HUMAN]
+    preconditions: []
+
+  ProposeDomainKnowledge:
+    actors: [AGENT]
+    preconditions: [같은 파트너·Rule·사유코드의 OverrideFinding 3회 이상]
+
+  ActivateDomainKnowledge:
+    actors: [HUMAN]
+    preconditions: [approved_by·approved_at 기입, 컴파일 통과]
+
+  RetireDomainKnowledge:
+    actors: [HUMAN]
+    preconditions: [사유 필수]

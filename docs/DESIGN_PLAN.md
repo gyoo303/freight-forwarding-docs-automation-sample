@@ -1,6 +1,7 @@
 # 수입 하우스 적하목록 자동 작성·검증 스킬: 구조설계 계획서
 
-- 문서 상태: 구현 전 설계안 v0.3 (2026-12-10)
+- 문서 상태: 구현 1단계 완료, v0.4 (2026-12-10)
+- v0.4 변경(2026-12-10): 구현 1단계(온톨로지 YAML·로더·그래프·규칙 카탈로그) 결과 반영. 2-2에 링크 7개 추가, 3-2 규칙 메타데이터 위치 변경, 6장 진행 상태
 - v0.3 변경(2026-12-10): 외부 API와 키 관리(3-1-3), UN/LOCODE subset 확보
 - v0.2 변경: (1) LLM 추출 근거 불일치 시 값 단위 1회 재실행(3-1-2), (2) 사내 도메인 지식 카드 체계(3-6). 관련 변경은 0~6장에 반영
 - 방법론: 유스케이스 중심 반복 설계(Use-case Driven Iterative Design), 실무 도입 및 설계 4단계 절차
@@ -139,6 +140,15 @@
 | `CITES_POLICY` | Finding → SystemPolicy | N:1 | 시스템 정책 근거 |
 | `APPLIES_TO` | DomainKnowledge → Partner / Country / PackageType / Commodity(HS 접두) | N:M | 카드 적용 범위 |
 | `REFINES` | DomainKnowledge → Rule | N:M | 어느 법정 규칙을 보강하는지(완화 금지 검사에 사용) |
+| `CARRIED_BY` *(v0.4)* | Shipment → Voyage/Flight | N:1 | ETA. 기한 계산에 필요한데 빠져 있었음 |
+| `HAS_FIELD` *(v0.4)* | Document/LineItem/HouseManifestEntry → FieldValue | 1:N | 값의 상태·근거를 소유 객체에 연결 |
+| `HAS_FINDING` *(v0.4)* | Shipment → Finding | 1:N | 건별 판단 결과 |
+| `HAS_DEADLINE` *(v0.4)* | Shipment → Deadline | 1:N | 건별 기한 |
+| `DESCRIBES` *(v0.4)* | LineItem → Commodity | N:1 | 품명 구체성, 카드 적용 범위 |
+| `PACKED_AS` *(v0.4)* | Document/LineItem → PackageType | N:1 | 서류 표기 → 포장종류 부호 |
+| `LOGGED_FOR` *(v0.4)* | ActionLog → Shipment | N:1 | 감사 로그 대상 |
+
+- 구현 메모(v0.4): `SPEC_FOR`는 서식 항목 하나가 여러 건 출력에 쓰이므로 N:M(링크 속성 `field`). Voyage/Flight는 공통 부모 `Conveyance`(eta 등)를 둔다. 정의 원본은 `src/manifest_builder/ontology/*.yaml`
 
 ### 2-3. 키네틱 요소(동사) ①: Functions (조회·계산·판단)
 
@@ -305,7 +315,7 @@ def weight_tolerance(s: Shipment) -> list[Finding]:
 ```
 
 - 온톨로지: `ontology/*.yaml`(클래스·속성·링크·제약)을 로드해 Pydantic 모델을 생성, 링크 탐색은 인메모리 그래프(필요 시 networkx). RDF/OWL은 쓰지 않는다.
-- 규칙 레지스트리: 데코레이터로 등록 → 실행 순서는 rule_id 정렬로 고정.
+- 규칙 레지스트리(v0.4 변경): 메타데이터(근거·범위·심각도·상태·Owner)는 `rules/catalog.yaml`이 단일 원본이고, 판단 함수는 `@implements("R-WT-01")`로 연결만 한다(Owner가 코드를 읽지 않고 카탈로그만 검토). 실행 순서는 rule_id 정렬로 고정. 근거 조항 위치가 미확정인 규칙은 `cite_status: TO_VERIFY`로 표시하고 2단계에서 확정한다.
 - 근거 강제: `Finding`은 `rule_id`가 레지스트리에 있고 그 `cites`가 모두 `LegalSource` 스냅샷에 존재해야 생성된다(생성자에서 검사).
 
 ### 3-3. Action 검증 규칙과 권한
@@ -418,7 +428,7 @@ src/manifest_builder/
   model/                    # yaml → Pydantic 모델 로더
   extract/                  # pdf_text.py, ocr.py, form_parsers/, llm_extract.py, grounding.py(verify_grounding·재실행), snapshot_cache.py
   knowledge/                # card_parser.py, compiler.py(검사·완화 금지), expr.py(허용 조건식 해석기), apply.py
-  rules/                    # deadline.py, weight.py, package.py, description.py, special_goods.py, identifiers.py, spec.py, meta.py
+  rules/                    # catalog.yaml(규칙 메타데이터 원본), registry.py, deadline.py, weight.py, package.py, description.py, special_goods.py, identifiers.py, spec.py, meta.py
   actions/                  # action 정의, 검증, ActionLog
   export/                   # manifest_xlsx.py, report_md.py, mappings/
   cli.py                    # manifest run <case_dir> --as-of 2026-12-10 [--eta 2026-12-11]
@@ -488,7 +498,7 @@ docs/
 
 ## 6. 구현 순서(제안)
 
-1. 온톨로지 YAML + Pydantic 로더 + 규칙 레지스트리 뼈대
+1. 온톨로지 YAML + Pydantic 로더 + 규칙 레지스트리 뼈대 **(완료 2026-12-10, 테스트 26개 통과)**
 2. 법령·서식 스냅샷과 참조코드 작성
 3. 지식 카드 파서·컴파일러·조건식 해석기(예시 카드가 컴파일되고, 완화 카드는 거부되는지까지)
 4. 텍스트 PDF 양식 파서(C01~C04) → 정답지 100% 맞추기

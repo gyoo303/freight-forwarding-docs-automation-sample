@@ -1,0 +1,195 @@
+# 시맨틱 요소: Link Types. 설계 docs/DESIGN_PLAN.md 2-2
+#
+# from / to: 객체 이름 또는 목록. 상위 타입을 적으면 하위 타입도 허용(Document → HouseBL 등)
+# cardinality (출발 기준)
+#   1:1  출발 하나에 도착 최대 1개, 도착 하나에 출발 최대 1개
+#   1:N  출발 하나에 도착 여러 개, 도착 하나에 출발 최대 1개
+#   N:1  출발 하나에 도착 최대 1개
+#   N:M  제한 없음
+# max_per_source: 출발 하나당 최대 링크 수(선택)
+# properties: 링크 자체 속성(objects.yaml과 같은 타입 표기)
+# unique_per: 출발 하나에서 이 링크 속성 값마다 도착 최대 1개
+# added_in: 설계 표(2-2)에 없던 링크를 1단계 구현 중 추가한 경우 표시
+
+HAS_DOCUMENT:
+  from: Shipment
+  to: Document
+  cardinality: "1:N"
+  purpose: 서류 세트 묶기
+
+HAS_LINE:
+  from: [CommercialInvoice, PackingList]
+  to: LineItem
+  cardinality: "1:N"
+  purpose: 합계 계산
+
+PARTY_ROLE:
+  from: Document
+  to: Party
+  cardinality: "N:M"
+  properties:
+    role: enum:PartyRole!
+  unique_per: [role]
+  purpose: 당사자 비교
+
+LOADED_AT:
+  from: Shipment
+  to: Location
+  cardinality: "N:1"
+  purpose: 기한·근거리 판정(적재항)
+
+DISCHARGED_AT:
+  from: Shipment
+  to: Location
+  cardinality: "N:1"
+  purpose: 양하항
+
+IN_COUNTRY:
+  from: Location
+  to: Country
+  cardinality: "N:1"
+  purpose: 장소의 국가
+
+MEMBER_OF:
+  from: Country
+  to: RegionGroup
+  cardinality: "N:M"
+  purpose: 근거리 판정(규칙별 그룹)
+
+STUFFED_IN:
+  from: Shipment
+  to: Container
+  cardinality: "1:N"
+  purpose: 컨테이너
+
+CLASSIFIED_AS:
+  from: LineItem
+  to: DangerousGoods
+  cardinality: "N:1"
+  purpose: 특수화물코드
+
+SUPPORTED_BY:
+  from: FieldValue
+  to: Evidence
+  cardinality: "1:N"
+  purpose: 근거 추적
+
+CITES:
+  from: Rule
+  to: LegalSource
+  cardinality: "N:M"
+  purpose: 근거 조항
+
+VIOLATES:
+  from: Finding
+  to: Rule
+  cardinality: "N:1"
+  purpose: 판단 근거(위반)
+
+SATISFIES:
+  from: Finding
+  to: Rule
+  cardinality: "N:1"
+  purpose: 판단 근거(충족)
+
+DRAFT_OF:
+  from: HouseManifestEntry
+  to: Shipment
+  cardinality: "1:1"
+  purpose: 출력
+
+SPEC_FOR:
+  from: ManifestFieldSpec
+  to: HouseManifestEntry
+  cardinality: "N:M"
+  properties:
+    field: str!
+  purpose: 형식 검증. 설계는 1:1이지만 서식 항목 하나가 여러 건의 출력에 쓰이므로 N:M으로 둠
+
+HAS_ATTEMPT:
+  from: FieldValue
+  to: ExtractionAttempt
+  cardinality: "1:N"
+  max_per_source: 2
+  purpose: 재실행 이력(값당 최대 2회)
+
+ISSUED_BY:
+  from: Document
+  to: Partner
+  cardinality: "N:1"
+  purpose: 파트너별 지식·파서 선택
+
+CITES_KNOWLEDGE:
+  from: Finding
+  to: DomainKnowledge
+  cardinality: "N:M"
+  purpose: 사내 지식 근거
+
+CITES_POLICY:
+  from: Finding
+  to: SystemPolicy
+  cardinality: "N:1"
+  purpose: 시스템 정책 근거
+
+APPLIES_TO:
+  from: DomainKnowledge
+  to: [Partner, Country, PackageType, Commodity]
+  cardinality: "N:M"
+  purpose: 카드 적용 범위
+
+REFINES:
+  from: DomainKnowledge
+  to: Rule
+  cardinality: "N:M"
+  purpose: 보강하는 법정 규칙(완화 금지 검사에 사용)
+
+# ── 1단계 구현 중 추가(설계 2-2 표에 없던 연결) ──────────────
+
+CARRIED_BY:
+  from: Shipment
+  to: Conveyance
+  cardinality: "N:1"
+  added_in: v0.4
+  purpose: 선박 항차/항공편(ETA). 기한 계산에 필요한데 설계 표에 빠져 있었음
+
+HAS_FIELD:
+  from: [Document, LineItem, HouseManifestEntry]
+  to: FieldValue
+  cardinality: "1:N"
+  added_in: v0.4
+  purpose: 값의 상태·근거를 그 값을 가진 객체에 연결
+
+HAS_FINDING:
+  from: Shipment
+  to: Finding
+  cardinality: "1:N"
+  added_in: v0.4
+  purpose: 건별 판단 결과 묶기
+
+HAS_DEADLINE:
+  from: Shipment
+  to: Deadline
+  cardinality: "1:N"
+  added_in: v0.4
+  purpose: 건별 기한 묶기
+
+DESCRIBES:
+  from: LineItem
+  to: Commodity
+  cardinality: "N:1"
+  added_in: v0.4
+  purpose: 품목 → 물품(품명 구체성, 카드 APPLIES_TO의 Commodity 연결)
+
+PACKED_AS:
+  from: [Document, LineItem]
+  to: PackageType
+  cardinality: "N:1"
+  added_in: v0.4
+  purpose: 서류 표기 포장단위 → 관세청 포장종류 부호(alias 카드로 결정)
+
+LOGGED_FOR:
+  from: ActionLog
+  to: Shipment
+  cardinality: "N:1"
+  added_in: v0.4
+  purpose: 감사 로그 대상 건
