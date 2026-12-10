@@ -22,3 +22,6 @@
 *.zip  binary
 *.gz   binary
 *.npy  binary
+
+# 내려받은 원본: 바이트 그대로 보관(SOURCE.md의 sha256과 일치해야 함)
+reference_data/raw/** binary
