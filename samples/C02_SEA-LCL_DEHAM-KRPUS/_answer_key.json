@@ -1,0 +1,81 @@
+{
+  "case_id": "C02",
+  "title": "SEA LCL / 함부르크 -> 부산 / 일반지역 / 포장수량 불일치",
+  "mode": "SEA",
+  "load_type": "LCL",
+  "transport_doc": {
+    "type": "HBL",
+    "form": "B",
+    "house_no": "ECSHAM2611-0952",
+    "master_no": "NBLHAM26113380",
+    "shipper": "NORDTECH PUMPEN GMBH",
+    "consignee": "KUMSUNG ENGINEERING CO., LTD.",
+    "notify": "SAME AS CONSIGNEE",
+    "vessel_or_flight": "NORDIC BRIDGE 047E",
+    "port_of_loading": "DEHAM",
+    "port_of_discharge": "KRPUS",
+    "on_board_date": "2026-11-28",
+    "eta": "2027-01-08",
+    "packages": 12,
+    "package_unit": "WOODEN CASES",
+    "gross_weight_kg": 1432,
+    "measurement_cbm": 6.06,
+    "containers": [
+      {
+        "no": "ECSU2077145",
+        "seal": "DE0418832",
+        "type": "40'HC (CONSOL)"
+      }
+    ],
+    "description": "CENTRIFUGAL PUMPS AND SPARE PARTS HS CODE: 8413.70 / 8413.91 INVOICE NO. NT-INV-26-1187 SHIPPER'S LOAD, STOW AND COUNT",
+    "dangerous_goods_declared": false
+  },
+  "commercial_invoice": {
+    "no": "NT-INV-26-1187",
+    "date": "2026-11-20",
+    "incoterms": "FCA HAMBURG",
+    "currency": "EUR",
+    "total_amount": 22780,
+    "consignee": "KUMSUNG ENGINEERING CO., LTD.",
+    "origin": "GERMANY",
+    "items": [
+      {
+        "desc": "CENTRIFUGAL PUMP NTP-80, STAINLESS STEEL, 7.5KW",
+        "hs": "8413.70",
+        "qty": 8,
+        "unit": "SETS",
+        "unit_price": 2450,
+        "amount": 19600
+      },
+      {
+        "desc": "SPARE PARTS FOR CENTRIFUGAL PUMP (IMPELLER, MECHANICAL SEAL)",
+        "hs": "8413.91",
+        "qty": 120,
+        "unit": "PCS",
+        "unit_price": 26.5,
+        "amount": 3180
+      }
+    ]
+  },
+  "packing_list": {
+    "packages": 14,
+    "package_unit": "WOODEN CASES",
+    "net_weight_kg": 1200,
+    "gross_weight_kg": 1432,
+    "measurement_cbm": 6.06
+  },
+  "dangerous_goods": null,
+  "injected_errors": [
+    {
+      "field": "package_count",
+      "docs": [
+        "HBL",
+        "PL",
+        "CI"
+      ],
+      "hbl": "12 WOODEN CASES",
+      "pl": "14 WOODEN CASES",
+      "note": "HBL 포장개수 12 vs P/L·화인(CASE NO. 1-14) 14. 분할선적/누락 여부 확인 필요"
+    }
+  ]
+}

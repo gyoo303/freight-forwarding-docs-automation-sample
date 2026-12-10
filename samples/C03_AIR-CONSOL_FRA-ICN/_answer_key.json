@@ -1,0 +1,83 @@
+{
+  "case_id": "C03",
+  "title": "AIR / 프랑크푸르트 -> 인천 / MAWB 체크디짓 오류 + 수하인 상호 불일치",
+  "mode": "AIR",
+  "load_type": "CONSOL",
+  "transport_doc": {
+    "type": "HAWB",
+    "form": "AWB",
+    "house_no": "MACF26120071",
+    "master_no": "999-87654321",
+    "shipper": "RHEIN MESSTECHNIK GMBH",
+    "consignee": "SEOUL PRECISION METROLOGY CO., LTD",
+    "notify": "SAME AS CONSIGNEE",
+    "vessel_or_flight": "XS571/12DEC",
+    "port_of_loading": "FRA",
+    "port_of_discharge": "ICN",
+    "on_board_date": "2026-12-12",
+    "eta": "2026-12-13",
+    "packages": 3,
+    "package_unit": "PACKAGES",
+    "gross_weight_kg": 86.5,
+    "measurement_cbm": 0.405,
+    "containers": [],
+    "description": "PRECISION MEASURING INSTRUMENT PARTS (CMM PROBE HEAD, CALIBRATION SPHERE) INV NO. RMT-2026-3391",
+    "dangerous_goods_declared": false
+  },
+  "commercial_invoice": {
+    "no": "RMT-2026-3391",
+    "date": "2026-12-07",
+    "incoterms": "FCA FRANKFURT AIRPORT",
+    "currency": "EUR",
+    "total_amount": 41800,
+    "consignee": "SEOUL PRECISION METROLOGY CO., LTD.",
+    "origin": "GERMANY",
+    "items": [
+      {
+        "desc": "CMM PROBE HEAD RMP-200 (COORDINATE MEASURING MACHINE PART)",
+        "hs": "9031.80",
+        "qty": 2,
+        "unit": "PCS",
+        "unit_price": 18400,
+        "amount": 36800
+      },
+      {
+        "desc": "CALIBRATION REFERENCE SPHERE SET",
+        "hs": "9031.90",
+        "qty": 4,
+        "unit": "SETS",
+        "unit_price": 1250,
+        "amount": 5000
+      }
+    ]
+  },
+  "packing_list": {
+    "packages": 3,
+    "package_unit": "PACKAGES",
+    "net_weight_kg": 73,
+    "gross_weight_kg": 86.5,
+    "measurement_cbm": 0.405
+  },
+  "dangerous_goods": null,
+  "injected_errors": [
+    {
+      "field": "mawb_no",
+      "docs": [
+        "HAWB"
+      ],
+      "hbl": "999-87654321",
+      "expected": "999-87654324",
+      "note": "MAWB 일련번호 7자리 8765432 mod 7 = 4 인데 체크디짓이 1. 번호 오기 -> 항공사/콘솔사 확인 필요"
+    },
+    {
+      "field": "consignee_name",
+      "docs": [
+        "HAWB",
+        "CI"
+      ],
+      "hbl": "SEOUL PRECISION METROLOGY CO., LTD",
+      "ci": "SEOUL PRECISION METROLOGY CO., LTD.",
+      "note": "마침표 1자 차이. 정규화 후 동일 -> 오류 아님(오탐 방지 테스트)"
+    }
+  ]
+}

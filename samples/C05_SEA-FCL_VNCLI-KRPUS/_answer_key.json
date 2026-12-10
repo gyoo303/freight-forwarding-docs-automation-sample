@@ -1,0 +1,69 @@
+{
+  "case_id": "C05",
+  "title": "SEA FCL / 호치민(캣라이) -> 부산 / 일반지역 / 정상건(스캔본)",
+  "mode": "SEA",
+  "load_type": "FCL",
+  "transport_doc": {
+    "type": "HBL",
+    "form": "B",
+    "house_no": "MLLSGN2612-0314",
+    "master_no": "PORS2612SGN0177",
+    "shipper": "SAIGON GARMENT TEXTILE JOINT STOCK COMPANY",
+    "consignee": "MODU APPAREL CO., LTD.",
+    "notify": "SAME AS CONSIGNEE",
+    "vessel_or_flight": "PAN MEKONG 2614N",
+    "port_of_loading": "VNCLI",
+    "port_of_discharge": "KRPUS",
+    "on_board_date": "2026-12-06",
+    "eta": "2026-12-13",
+    "packages": 450,
+    "package_unit": "CTNS",
+    "gross_weight_kg": 4580,
+    "measurement_cbm": 40.5,
+    "containers": [
+      {
+        "no": "PORU5618429",
+        "seal": "VN5518374",
+        "type": "40'GP"
+      }
+    ],
+    "description": "MEN'S AND WOMEN'S KNITTED COTTON T-SHIRTS HS CODE: 6109.10 INVOICE NO. SGT-26-1205 PO NO. MODU-26FW-PO-033",
+    "dangerous_goods_declared": false
+  },
+  "commercial_invoice": {
+    "no": "SGT-26-1205",
+    "date": "2026-12-04",
+    "incoterms": "FOB HO CHI MINH",
+    "currency": "USD",
+    "total_amount": 60120,
+    "consignee": "MODU APPAREL CO., LTD.",
+    "origin": "VIETNAM",
+    "items": [
+      {
+        "desc": "MEN'S T-SHIRT, KNITTED, 100% COTTON (STYLE MD-M2601)",
+        "hs": "6109.10",
+        "qty": 12000,
+        "unit": "PCS",
+        "unit_price": 2.85,
+        "amount": 34200
+      },
+      {
+        "desc": "WOMEN'S T-SHIRT, KNITTED, 100% COTTON (STYLE MD-W2604)",
+        "hs": "6109.10",
+        "qty": 9600,
+        "unit": "PCS",
+        "unit_price": 2.7,
+        "amount": 25920
+      }
+    ]
+  },
+  "packing_list": {
+    "packages": 450,
+    "package_unit": "CTNS",
+    "net_weight_kg": 4128,
+    "gross_weight_kg": 4580,
+    "measurement_cbm": 40.5
+  },
+  "dangerous_goods": null,
+  "injected_errors": []
+}

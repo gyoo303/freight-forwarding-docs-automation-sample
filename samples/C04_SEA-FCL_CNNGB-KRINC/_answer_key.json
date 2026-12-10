@@ -1,0 +1,97 @@
+{
+  "case_id": "C04",
+  "title": "SEA FCL / 닝보 -> 인천 / 근거리 / 위험물(UN3480) 표기 누락",
+  "mode": "SEA",
+  "load_type": "FCL",
+  "transport_doc": {
+    "type": "HBL",
+    "form": "A",
+    "house_no": "MHNGB26120207",
+    "master_no": "YSLN26NGB04418",
+    "shipper": "NINGBO VOLTRIDE ENERGY TECHNOLOGY CO., LTD.",
+    "consignee": "GREENWHEEL MOBILITY INC.",
+    "notify": "SAME AS CONSIGNEE",
+    "vessel_or_flight": "YELLOW SEA LINK 0251W",
+    "port_of_loading": "CNNGB",
+    "port_of_discharge": "KRINC",
+    "on_board_date": "2026-12-09",
+    "eta": "2026-12-12",
+    "packages": 175,
+    "package_unit": "CTNS",
+    "gross_weight_kg": 3570,
+    "measurement_cbm": 21,
+    "containers": [
+      {
+        "no": "YSLU3309180",
+        "seal": "NB2612931",
+        "type": "20'GP"
+      }
+    ],
+    "description": "E-BIKE PARTS (BATTERY PACK AND CHARGER) INVOICE NO. EV-2612-088 L/C NO. M0612612NS00088",
+    "dangerous_goods_declared": false
+  },
+  "commercial_invoice": {
+    "no": "EV-2612-088",
+    "date": "2026-12-02",
+    "incoterms": "CIF INCHEON",
+    "currency": "USD",
+    "total_amount": 76680,
+    "consignee": "GREENWHEEL MOBILITY INC.",
+    "origin": "CHINA",
+    "items": [
+      {
+        "desc": "LITHIUM-ION BATTERY PACK 48V 17.5AH FOR E-BIKE (UN3480, CLASS 9, PG II)",
+        "hs": "8507.60",
+        "qty": 600,
+        "unit": "PCS",
+        "unit_price": 118,
+        "amount": 70800
+      },
+      {
+        "desc": "BATTERY CHARGER 54.6V 2A FOR E-BIKE",
+        "hs": "8504.40",
+        "qty": 600,
+        "unit": "PCS",
+        "unit_price": 9.8,
+        "amount": 5880
+      }
+    ]
+  },
+  "packing_list": {
+    "packages": 175,
+    "package_unit": "CTNS",
+    "net_weight_kg": 3060,
+    "gross_weight_kg": 3570,
+    "measurement_cbm": 21
+  },
+  "dangerous_goods": {
+    "un": "UN3480",
+    "cls": "9",
+    "psn": "LITHIUM ION BATTERIES",
+    "pg": "II",
+    "ems": "F-A, S-I"
+  },
+  "injected_errors": [
+    {
+      "field": "dangerous_goods",
+      "docs": [
+        "HBL",
+        "CI",
+        "PL"
+      ],
+      "hbl": "\"E-BIKE PARTS\", 위험물 표기 없음",
+      "ci": "UN3480, CLASS 9, PG II",
+      "note": "CI/PL·화인에는 UN3480(리튬이온배터리, 9급)인데 HBL에 위험물 표기·UN번호 없음 -> 적하목록 특수화물코드(위험물) 누락 위험"
+    },
+    {
+      "field": "description",
+      "docs": [
+        "HBL",
+        "CI"
+      ],
+      "hbl": "E-BIKE PARTS",
+      "ci": "LITHIUM-ION BATTERY PACK / BATTERY CHARGER",
+      "note": "포괄품명 기재. 적하목록 품명은 구체적으로 기재 필요"
+    }
+  ]
+}
