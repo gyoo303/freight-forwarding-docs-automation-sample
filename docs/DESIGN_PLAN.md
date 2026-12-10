@@ -333,7 +333,7 @@ LLM이 NOT_PRESENT(서류에 없음)라고 답하면 재실행 없이 바로 UNK
 
 **`.env` 사용법**
 
-1. 루트의 `.env_example`을 복사한다: `cp .env_example .env`
+1. 루트의 `.env.example`을 복사한다: `cp .env.example .env`
 2. 각 키를 발급처에서 확인해 `.env`에 넣는다.
    - UNI-PASS: My 메뉴 > 서비스관리 > OpenAPI 사용관리 > 서비스명 클릭 > 상세내역의 인증키. **API마다 키가 다르다.**
    - 법제처: 공동활용 신청 시 직접 정한 OC 값. 신청 때 등록한 IP·도메인에서 호출해야 한다.
@@ -533,7 +533,7 @@ tests/
   test_domain_knowledge.py  # 예시 카드 컴파일, 완화 카드 거부, 깨진 카드로 실행 중단, 케이스별 적용 카드
 docs/
   DESIGN_PLAN.md            # 본 문서
-.env_example                # API 키 변수 목록(값 없음). 복사해서 .env로 사용(3-1-3)
+.env.example                # API 키 변수 목록(값 없음). 복사해서 .env로 사용(3-1-3)
   MAINTENANCE.md            # 유지보수 매뉴얼
 ```
 
