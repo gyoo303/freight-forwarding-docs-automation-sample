@@ -47,7 +47,9 @@ def test_cites_point_to_declared_sources(reg):
     assert all(c.split(":")[0] in reg.sources for c in reg.all_cites())
     # 2단계 스냅샷이 없으면 모든 근거가 미해결로 나온다 → 2단계 완료 기준
     assert set(reg.unresolved_cites(set())) == set(DESIGN_RULES)
-    assert reg.to_verify() == ["R-ID-AWB-01", "R-ID-CNTR-01", "R-PARTY-01", "R-PKG-01"]
+    # 2단계에서 원문 위치를 모두 확정. 고시에 근거가 없는 2개는 STANDARD_ONLY
+    assert reg.to_verify() == []
+    assert reg.standard_only() == ["R-ID-AWB-01", "R-ID-CNTR-01"]
 
 
 def test_implements_binds_and_rejects_unknown(ont, monkeypatch):

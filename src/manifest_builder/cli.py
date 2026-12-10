@@ -1,4 +1,4 @@
-"""명령행 진입점. 1단계에서는 `manifest check`(온톨로지·규칙 카탈로그 점검)만 제공한다."""
+"""명령행 진입점. 현재는 `manifest check`(온톨로지·규칙 카탈로그·법령 스냅샷 점검)만 제공한다."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import argparse
 import sys
 
 from .model.loader import OntologyError, load_ontology
+from .rules.legal import load_legal_records, load_snapshot_meta
 from .rules.registry import CatalogError, load_registry
 
 
@@ -19,6 +20,18 @@ def _check() -> int:
     print(f"온톨로지: 객체 {len(ont.objects)} / 링크 {len(ont.links)} / 열거형 {len(ont.enums)} / Action {len(ont.actions)}")
     print(f"법정 규칙: {len(reg.entries)}개 (미구현 {len(reg.unimplemented())})")
     print(f"근거 조항 위치 확인 필요(TO_VERIFY): {', '.join(reg.to_verify()) or '없음'}")
+    print(f"국제 표준에만 근거(STANDARD_ONLY, 법정 의무 아님): {', '.join(reg.standard_only()) or '없음'}")
+    records = load_legal_records()
+    for meta in load_snapshot_meta():
+        n = meta["notice"]
+        print(f"법령 스냅샷: {n['number']} (시행 {n['effective_from']}) 조항 {len(meta['records'])}건")
+    bad_hash = [sid for sid, r in records.items() if not r.hash_ok()]
+    unresolved = reg.unresolved_cites(set(records))
+    print(f"원문에서 찾지 못한 근거: {', '.join(f'{k}={v}' for k, v in unresolved.items()) or '없음'}")
+    if bad_hash:
+        print(f"스냅샷 해시 불일치: {', '.join(bad_hash)}")
+    if unresolved or bad_hash:
+        return 1
     empty = [cq for cq, owners in reg.cq_coverage().items() if not owners]
     print(f"담당 없는 역량 질문: {', '.join(empty) or '없음'}")
     return 0

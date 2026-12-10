@@ -19,7 +19,7 @@ from ..model.loader import Ontology, OntologyObject, default_ontology
 CATALOG_PATH = Path(__file__).resolve().parent / "catalog.yaml"
 _RULE_ID = re.compile(r"^R-[A-Z]+(-[A-Z]+)?-\d{2}$")
 _CITE = re.compile(r"^(?P<source>[A-Z0-9-]+):(?P<loc>\S+)$")
-_CITE_STATUS = {"CONFIRMED", "TO_VERIFY"}
+_CITE_STATUS = {"CONFIRMED", "TO_VERIFY", "STANDARD_ONLY"}
 _ALL_CQ = [f"CQ{i}" for i in range(1, 16)]
 
 RuleFn = Callable[..., Any]
@@ -91,6 +91,10 @@ class RuleRegistry:
     def to_verify(self) -> list[str]:
         return [e.rule_id for e in self.ordered() if e.cite_status == "TO_VERIFY"]
 
+    def standard_only(self) -> list[str]:
+        """고시에 근거가 없고 국제 표준에만 근거한 규칙"""
+        return [e.rule_id for e in self.ordered() if e.cite_status == "STANDARD_ONLY"]
+
     def cq_coverage(self) -> dict[str, list[str]]:
         cov: dict[str, list[str]] = {cq: [] for cq in _ALL_CQ}
         for e in self.ordered():
@@ -119,7 +123,7 @@ def load_registry(path: Path | str = CATALOG_PATH, ontology: Ontology | None = N
         rid = str(r.get("rule_id", f"#{i}"))
         status = r.pop("cite_status", None)
         if status not in _CITE_STATUS:
-            problems.append(f"{rid}: cite_status는 CONFIRMED 또는 TO_VERIFY")
+            problems.append(f"{rid}: cite_status는 CONFIRMED, TO_VERIFY, STANDARD_ONLY 중 하나")
         if not _RULE_ID.match(rid):
             problems.append(f"{rid}: 규칙 ID 형식(R-주제-00)이 아닙니다")
         if rid in seen:

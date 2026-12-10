@@ -8,7 +8,11 @@
 #   FORM2:포장개수 = 별지 제2호서식 기재요령의 "포장개수" 항목
 # cite_status
 #   CONFIRMED  원문에서 조항 위치를 확인함(설계 1-3 CQ 표 기준)
-#   TO_VERIFY  근거 문서는 정했지만 정확한 조항 위치를 2단계 스냅샷 작성 때 확정해야 함
+#   TO_VERIFY  근거 문서는 정했지만 정확한 조항 위치를 아직 확정하지 못함
+#   STANDARD_ONLY  고시에는 근거가 없고 국제 표준(ISO, IATA)에만 근거함. 법정 의무가 아니라 데이터 품질 검사
+# modes: 서식에 해당 칸이 있는 운송 방식만. 별지 제6호(항공 하우스)에는 특수화물코드·포장종류 부호 칸이 없어
+#   R-SGC-01, R-PKG-02 는 SEA만 적용(2단계 원문 확인 결과)
+# owner: 미정(실무 책임자 지정 전)
 #
 # 2단계(법령 스냅샷)는 아래 sources의 문서를 reference_data/legal/ 에 조항 단위로 저장하고,
 # 모든 규칙의 cites가 스냅샷에 존재하는지 테스트로 확인한다.
@@ -54,19 +58,19 @@ rules:
     direction: INBOUND
     severity: INFO
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: compute_correction_deadline
     answers: [CQ11]
 
   - rule_id: R-DESC-01
     title: 품명은 실제 물품을 식별할 수 있게(광의어·상표명·부지약관만 기재 금지)
-    cites: ["KCS-2026-53-ANNEX1:general6"]
+    cites: ["KCS-2026-53-ANNEX1:general6", "KCS-2026-53-FORM1:품명"]
     cite_status: CONFIRMED
     modes: [SEA, AIR]
     direction: INBOUND
     severity: WARN
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: check_description_specificity
     answers: [CQ5]
 
@@ -78,7 +82,7 @@ rules:
     direction: INBOUND
     severity: WARN
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: compute_submit_deadline
     answers: [CQ1, CQ2]
 
@@ -90,31 +94,31 @@ rules:
     direction: INBOUND
     severity: WARN
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: compute_submit_deadline
     answers: [CQ1, CQ2]
 
   - rule_id: R-ID-AWB-01
     title: MAWB 번호 체크디짓(일련번호 7자리 mod 7)
-    cites: ["IATA-RES600A:awb-number"]
-    cite_status: TO_VERIFY
+    cites: ["IATA-RES600A:awb-check-digit"]
+    cite_status: STANDARD_ONLY
     modes: [AIR]
     direction: INBOUND
     severity: ERROR
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: validate_awb_no
     answers: [CQ7]
 
   - rule_id: R-ID-CNTR-01
     title: 컨테이너 번호 체크디짓(ISO 6346)
-    cites: ["ISO-6346:check-digit"]
-    cite_status: TO_VERIFY
+    cites: ["ISO-6346:check-digit", "KCS-2026-53-FORM1:컨테이너번호"]
+    cite_status: STANDARD_ONLY
     modes: [SEA]
     direction: INBOUND
     severity: ERROR
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: validate_container_no
     answers: [CQ7]
 
@@ -126,31 +130,31 @@ rules:
     direction: INBOUND
     severity: ERROR
     status: ACTIVE
-    owner: (예시) 유지보수 담당
+    owner: 미정
     logic_ref: check_ruleset_freshness
     answers: [CQ12]
 
   - rule_id: R-PARTY-01
     title: 서류 간 당사자(송하인·수하인·통지처) 일치
-    cites: ["KCS-2026-53-FORM2:수하인", "KCS-2026-53-FORM2:송하인"]
-    cite_status: TO_VERIFY
+    cites: ["KCS-2026-53:art49(3)", "KCS-2026-53-FORM2:수하인", "KCS-2026-53-FORM2:통지처", "KCS-2026-53-FORM2:송하인", "KCS-2026-53-FORM6:수하인", "KCS-2026-53-FORM6:송하인"]
+    cite_status: CONFIRMED
     modes: [SEA, AIR]
     direction: INBOUND
-    severity: WARN
+    severity: ERROR
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: normalize_party
     answers: [CQ8]
 
   - rule_id: R-PKG-01
     title: 운송서류·P/L·화인의 포장개수 일치
-    cites: ["KCS-2026-53-ANNEX1:packages", "KCS-2026-53-FORM1:포장개수"]
-    cite_status: TO_VERIFY
+    cites: ["KCS-2026-53:art5.1", "KCS-2026-53:art49(3)", "KCS-2026-53-FORM1:포장개수", "KCS-2026-53-FORM2:포장개수"]
+    cite_status: CONFIRMED
     modes: [SEA, AIR]
     direction: INBOUND
     severity: ERROR
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: check_package_consistency
     answers: [CQ4]
 
@@ -158,11 +162,11 @@ rules:
     title: 적하목록 포장단위 선택(2종 이상이면 총중량이 많은 쪽, 관세청 포장종류 부호)
     cites: ["KCS-2026-53-FORM1:포장개수", "KCS-2026-53-FORM2:포장개수"]
     cite_status: CONFIRMED
-    modes: [SEA, AIR]
+    modes: [SEA]
     direction: INBOUND
     severity: WARN
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: select_manifest_package_unit
     answers: [CQ4]
 
@@ -170,23 +174,23 @@ rules:
     title: 특수화물코드 도출(위험물 IMDG, 검역 QA/QP, 보냉 RF, 해당 없음 NO)
     cites: ["KCS-2026-53-FORM1:특수화물코드"]
     cite_status: CONFIRMED
-    modes: [SEA, AIR]
+    modes: [SEA]
     direction: INBOUND
     severity: ERROR
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: derive_special_goods_code
     answers: [CQ6]
 
   - rule_id: R-SPEC-01
     title: 별지 서식 항목의 필수 여부·TYPE·SIZE
-    cites: ["KCS-2026-53-FORM2:all", "KCS-2026-53-FORM6:all"]
+    cites: ["KCS-2026-53-ANNEX1:general4", "KCS-2026-53-FORM2:all", "KCS-2026-53-FORM6:all"]
     cite_status: CONFIRMED
     modes: [SEA, AIR]
     direction: INBOUND
     severity: ERROR
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: check_field_spec
     answers: [CQ9]
 
@@ -198,6 +202,6 @@ rules:
     direction: INBOUND
     severity: ERROR
     status: ACTIVE
-    owner: (예시) 수입팀장
+    owner: 미정
     logic_ref: check_weight_tolerance
     answers: [CQ3]

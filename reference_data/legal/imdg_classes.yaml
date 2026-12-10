@@ -1,0 +1,45 @@
+# 특수화물코드(별지 제1호 항목 20, 해상만) 도출용 참조(설계 2-3 derive_special_goods_code, 규칙 R-SGC-01)
+# 기재 방식 근거: KCS-2026-53-FORM1:특수화물코드 (위험물이면 IMDG 위험물코드, 검역·보온보냉은 QA/QP/RF, 해당 없으면 NO)
+# 등급 목록 근거: IMDG Code 2.0.1.1 (IMO 결의 MSC.556(108), 2024-05-23 채택 개정). 원문 복제 없이 등급 번호와 짧은 이름만 둔다.
+#   https://wwwcdn.imo.org/localresources/en/KnowledgeCentre/IndexofIMOResolutions/MSCResolutions/MSC.556(108).pdf
+# UN 번호 → 등급 매핑(위험물 목록, IMDG 3.2장)은 유료·대용량이라 넣지 않는다. 샘플에 필요한 UN 번호만 아래 un_numbers에 둔다.
+source:
+  imdg: "IMO Resolution MSC.556(108) - IMDG Code 2.0.1.1"
+  form_guide: "KCS-2026-53-FORM1:특수화물코드"
+field:
+  type: AN..
+  size: 4
+  multiple: true      # "특수화물 코드가 복수 개에 해당하는 경우 해당코드를 전부 기재"
+  none_value: "NO"
+non_dg_codes:
+  QA: 동물검역대상 물품
+  QP: 식물검역대상 물품
+  RF: 보온/보냉물품
+classes:
+  - {code: "1.1", name: "Explosives - mass explosion hazard"}
+  - {code: "1.2", name: "Explosives - projection hazard"}
+  - {code: "1.3", name: "Explosives - fire hazard, minor blast/projection"}
+  - {code: "1.4", name: "Explosives - no significant hazard"}
+  - {code: "1.5", name: "Very insensitive substances, mass explosion hazard"}
+  - {code: "1.6", name: "Extremely insensitive articles"}
+  - {code: "2.1", name: "Flammable gases"}
+  - {code: "2.2", name: "Non-flammable, non-toxic gases"}
+  - {code: "2.3", name: "Toxic gases"}
+  - {code: "3", name: "Flammable liquids"}
+  - {code: "4.1", name: "Flammable solids, self-reactive, solid desensitized explosives, polymerizing"}
+  - {code: "4.2", name: "Liable to spontaneous combustion"}
+  - {code: "4.3", name: "Dangerous when wet"}
+  - {code: "5.1", name: "Oxidizing substances"}
+  - {code: "5.2", name: "Organic peroxides"}
+  - {code: "6.1", name: "Toxic substances"}
+  - {code: "6.2", name: "Infectious substances"}
+  - {code: "7", name: "Radioactive material"}
+  - {code: "8", name: "Corrosive substances"}
+  - {code: "9", name: "Miscellaneous dangerous substances and articles"}
+un_numbers:   # 샘플 검증용 최소 목록. 실무 확장 시 위험물 목록 원본을 별도 구매·관리
+  - {un: "3480", class: "9", name: "LITHIUM ION BATTERIES", sample: C04}
+  - {un: "3481", class: "9", name: "LITHIUM ION BATTERIES CONTAINED IN / PACKED WITH EQUIPMENT"}
+  - {un: "3090", class: "9", name: "LITHIUM METAL BATTERIES"}
+  - {un: "3091", class: "9", name: "LITHIUM METAL BATTERIES CONTAINED IN / PACKED WITH EQUIPMENT"}
+open_questions:
+  - 원문 작성 예는 "1.2"처럼 등급만 적는다. 등급 9(1자리)와 복수 코드를 같이 적을 때 구분자 형식은 원문에 없음 → 실무 확인 필요

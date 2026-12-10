@@ -1,0 +1,637 @@
+# 자동 생성 파일. 직접 고치지 말고 build_legal_snapshot.py 를 다시 실행한다.
+generated_by: reference_data/scripts/build_legal_snapshot.py build
+raw_file: reference_data/raw/law/KCS-2026-53/admrul_2100000284290.xml
+raw_sha256: 792a0d774800903fe982ac83c044904db95ca2769a63980d615c748de965bd8c
+notice:
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  number: 관세청고시 제2026-53호
+  promulgated: '2026-08-25'
+  effective_from: '2026-08-28'
+  admrul_serial: '2100000284290'
+records:
+- source_id: KCS-2026-53-ANNEX1:general4
+  kind: ANNEX
+  title: 별표 1 적재화물목록 기재요령
+  article: 일반사항 4(작성기준 설명)
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: db4c544eb6adf6a950809a41cb4f07515848c4f0e6bb734722eee777096fecaf
+  text_snapshot: |-
+    4. 작성기준 설명
+    항 목 | 내 용
+    TYPE | A | 영문자를 정해진 자리수로 기재
+    A.. | 영문자를 정해진 자리수 이내로 기재
+    N | 수자(계산가능)를 정해진 자리수로 기재
+    N.. | 수자(계산가능)를 정해진 자리수 이내로 기재
+    AN | 영문 또는 수자를 정해진 자리수로 기재
+    AN.. | 영문 또는 수자를 정해진 자리수 이내로 기재
+    SIZE | 입력 또는 출력 자리수
+    조 건 | M | 필수 기재 항목
+    C | 조건부 기재 항목
+    O | 선택 기재 항목
+    ※ 기재요령상 SIZE는 콤마 및 소수점의 자리수를 제외한 것임
+- source_id: KCS-2026-53-ANNEX1:general6
+  kind: ANNEX
+  title: 별표 1 적재화물목록 기재요령
+  article: 일반사항 6
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 15d8ab7632a602246586befa15e94f361e16ccd3ea13a36da2695382557ef857
+  text_snapshot: |-
+    6.품명은 실제 물품을 충분히 식별할 수 있도록 영어 단어로
+    정확히 기재한다. 의미없는 특수문자ㆍ알파벳ㆍ숫자 등만을
+    기재하거나, 광의의 의미를 가지는 단어만 기재하거나, 상표명
+    만 기재하거나, 부지약관(不知約款)에 따른 문구만 기재하는
+    등 실제 물품을 식별할 수 없도록 기재하지 않는다.
+- source_id: KCS-2026-53-FORM1:컨테이너번호
+  kind: FORM_GUIDE
+  title: 별지 제1호서식 마스터적재화물목록(해상입항) 기재요령
+  article: 항목 '컨테이너번호'
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: a117aacbd25e1fd34c04c4c32f73cf161fc42e05a609ca7103553fead7c5ed9e
+  text_snapshot: |-
+    16.컨테이너번호/봉인번호 | AN.. | 11 | C | - 컨테이너 소유주의 고유번호 | - CYUL2199854(20GP)
+    Container NO./Seal No. | ○ 수입화물이 컨테이너화물인 경우 11자리이내의 당해 컨 | /541088-7709881
+    테이너번호를 반드시 기재
+    ○하나의 B/L에 컨테이너화물과 벌크화물이 혼재된 경우, | - IN BULK
+    벌크화물은 구분하여 ‘IN BULK’로 표시
+    ○컨테이너번호가 여러 개인 경우 각 번호를 모두 입력
+    ○컨테이너 하나에 여러 개의 B/L이 있을 경우 B/L별로
+    컨테이너 번호 기재
+    AN | 4 | C | - 컨테이너 SIZE TYPE CODE(ISO/DIS6346.2) | - 20GP
+    AN.. | 10 | C | - 선박회사의 컨테이너봉인번호
+    ○컨테이너별로 선사Seal 및 검역Seal을 모두 입력
+    AN.. | 35 | C | - 물품의 포장기호, 번호(MARKS & NO.)
+    ○컨테이너에 적입되지 않은 포장단위 화물은 포장기호
+    및 번호를 35자리 이내로 기재.
+- source_id: KCS-2026-53-FORM1:특수화물코드
+  kind: FORM_GUIDE
+  title: 별지 제1호서식 마스터적재화물목록(해상입항) 기재요령
+  article: 항목 '특수화물코드'
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 9b0c152654fa7e03eed72cb7d787bfec119ad2816a2bf5a5d6925773f522680b
+  text_snapshot: |-
+    20.특수화물코드 | AN.. | 4 | M | - 위험물품인 경우 IMDG 위험물코드 기재 | - 1.2
+    Special | - 검역대상물품 및 보온/보냉물품인 경우 다음 코드 기재
+    Goods Code | ○ 동물검역대상 물품 : QA
+    ○ 식물검역대상 물품 : QP
+    ○ 보온/보냉물품 : RF
+    - 특수화물 코드가 복수 개에 해당하는 경우 해당코드를 전
+    부 기재
+    - 특수화물에 해당하지 아니하는 경우에는 ‘NO’를 기재
+- source_id: KCS-2026-53-FORM1:포장개수
+  kind: FORM_GUIDE
+  title: 별지 제1호서식 마스터적재화물목록(해상입항) 기재요령
+  article: 항목 '포장개수'
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 39f66ea6043004aff55181f97de66f22af2d8a3eb4aa7ece2a3d2bbf0ccaf8fa
+  text_snapshot: |-
+    18. 포장개수 | N.. | 8 | M | - 운송용 포장종류의 구분 기준에 따른 물품의 포장개수 | - 1,234,567CT
+    No. of PGKS | ○포장단위의 구분없이 각 포장단위별 포장개수를 합산하여
+    기재(PCS단위로 기재할 필요없음)
+    ○벌크화물(BULK CARGO)의 경우 “0”으로 기재
+    ○포장되지않고수량단위로운송되는물품(예: HANGER
+    CONTAIENR)은 당해 물품의 수량을 기재
+    ○FCL화물인 경우 B/L별 총포장개수를 기재하고, 하나의
+    B/L에 컨테이너가 여러 대인 경우는 컨테이너별 포장개
+    수를 기재
+    ○ LCL화물인 경우 B/L별로 포장개수를 기재
+    A | 2 | M | - 관세청 통계부호표상의 포장종류 부호
+    ○포장종류가 2종이상인 경우 포장종류별 물품 총중량이 많
+    은 쪽의 포장단위를 기재
+- source_id: KCS-2026-53-FORM1:품명
+  kind: FORM_GUIDE
+  title: 별지 제1호서식 마스터적재화물목록(해상입항) 기재요령
+  article: 항목 '품명'
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 42097d5eeef9064c183209cfcbfe5c2aed56f91f28e45d3ad9fd6ccd57dd51db
+  text_snapshot: |-
+    17. 품명/HS6단위 | AN.. | 200 | M | - 주요 품명별로 200자 범위내에서 정확히 기재 | - 예)
+    Description of Goods | ○일반적인 품명을 먼저 기재한 후 필요시 고유품명을 70 | SPEAKERS(ELECTRO
+    자 이내로 요약하여 기재(규격은 기재 생략) | -VOICE BRAND)
+    ○하나의 B/L 또는 컨테이너에 둘 이상의 품명이 존재하 | SPEAKERS ETC
+    는 경우 200자 범위내에서 주요 품명을 기재하고 맨 마
+    지막에 ‘ETC’ 기재
+    AN | 6 | C | - 품명에 대한 HS6단위를 기재 | - 851810
+- source_id: KCS-2026-53-FORM2:all
+  kind: FORM_GUIDE
+  title: 별지 제2호서식 하우스적재화물목록(해상입항) 기재요령
+  article: 기재요령 전체
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: b1e96ecdbb32276ae0fd4de274dc29e9640be8acf2fdf9f904f592135a7c2632
+  text_snapshot: |-
+    Ⅱ.하우스적재화물목록(해상입항) | ??별지 제2호서식 기재요령??
+    가. 선박운항정보
+    항 목 | TYPE | SIZE | 조건 | 작 성 요 령 | 작 성 예
+    1.적재화물목록관리번호 | AN | 11 | M | - 마스터적재화물목록(해상입항) 작성요령 참조 | - 20HDMUA001i
+    Manifest Reference No.
+    2. 선박회사명 | AN | 4 | M | - 마스터적재화물목록(해상입항) 작성요령 참조 | -HMMCompany
+    Name of Carrier | Limited
+    ☞ HDMU
+    3.국내화물운송주선업자명 | - 화물운송주선업자(포워더) 상호 및 영문부호를 입력 | - SAMYOUNG
+    De-consolidator | AN.. | 25 | M | ○ 화물운송주선업자(포워더)의 상호 25자리 이내 | EXPRESS CO.
+    AN | 4 | C | ○ 화물운송주선업자(포워더)의 영문부호 4자리 | - SYEC
+    4. 선박명 | AN.. | 30 | M | - 마스터적재화물목록(해상입항) 작성요령 참조 | - HYUNDAI SPEED
+    Name of Vessel
+    5. 도착항 입항일자 | N | 6 | M | - 마스터적재화물목록(해상입항) 작성요령 참조 | - 230101
+    Date of Arrival
+    나. 화물정보
+    6. Master B/L 일련번호 | N | 4 | M | - 선사가 부여한 Master B/L단위의 일련번호 | - 0001, 0002, 0003, …,
+    ○Master단위 적재화물목록에 B/L TYPE이 C(Consol)이고 | 9997, 9998, 9999
+    Consignee가 포워더인 경우, House B/L 일련번호와 연
+    계하기 위하여 기재
+    7. House B/L 일련번호 | N | 4 | M | - Master B/L별, House B/L단위의 일련번호 | - 0001, 0002, 0003, …,
+    ○선사가 부여한 Master B/L 일련번호와 연계하기 위하여 | 9997, 9998, 9999
+    화물운송주선업자(포워더)가 부여한 House B/L 단위의 4자
+    리 일련번호
+    -House B/L단위의 화물을 식별하기 위한 화물관리번호는 | - 20HDMUA001i
+    ??적재화물목록관리번호 + Master B/L 일련번호 + House | + 1001 + 1234
+    B/L 일련번호??임
+    8. 화물구분(화물속성) | A | 1 | ㆍ | - 수입화물 : I | ※중국에서인천항에
+    Cargo Classification | N | 1 | ○ 화물속성 | 반입된 물품이나,
+    ㆍ 국내 국제항간 국제무역선으로 운송하기 위한 수입화 | B/L상 최종 목적지
+    물(최초입항지) : 1 (MFCS에 최종목적항(국내항)을 기재한 | 가 부산항이고국제
+    건만 제출 가능) | 무역선으로 다시 운
+    - 환적화물 : T | 송하려는 수입화물
+    ○ 화물속성(최초 입항지) | - 화물구분 : I
+    ㆍ Sea & Air 환적화물 : 1 | - 화물속성 : 1
+    ㆍ 수출화물로서 부득이한 사유로 국내 국제항에 일시양 | * MFCS에 최종 도착항
+    륙하는 화물 : 2 | 을 “KRPUS“로 기재
+    ㆍ 통관우체국에서 우편으로 반출할 환적화물 : 3 | 한 건만 입력가능
+    ※ 화물속성은 최초 입항지세관장에게 제출
+    항 목 | TYPE | SIZE | 조건 | 작 성 요 령 | 작 성 예
+    9. 선하증권번호 | AN.. | 16 | M | - B/L일련번호에 따라 해당 선하증권번호 기재
+    Bill of Lading No. | ○ Master B/L일련번호 뒤에는 Master B/L번호 기재
+    ○ House B/L일련번호 뒤에는 House B/L번호 기재
+    - 포워더 명의로 발행되는 선하증권번호(House B/L번호)
+    ○20자리 이내로 기재하되, 해외 파트너가 발행한 House단위
+    의 선하증권번호를 기재
+    10. 전자상거래 | AN | 1 | C | - 화물의 전자상거래 여부를 기재 | - Y
+    Electronic Commerce | ○ ?관세법? 제2조제19호에 따라 사이버몰 등을 통하여 전자
+    적 방식으로 거래되는 형태
+    ※ Y인 경우에만 전자상거래 전용신고서로 신고 가능
+    11.화물고유식별번호 | AN.. | 35 | C | - 세계관세기구(WCO)의 권고에 따라 수출업체가 개별 화물 | - CKR11SEC001
+    Unique Consignment | 에 대하여 발행하는 고유식별번호(35자리 이내) | 123456781
+    Reference | ○ 외국에서 UCR를 기재하여 제출하지 않는 경우 적재화물목
+    록 제출시 전산에서 수입 UCR 발행체계로 자동 반영
+    12. 수하인 | -House B/L상 물품의 수취인 및 소유자 또는 정당하게 배서 | C)HYUNDAI
+    Consignee | 된 선하증권의 소지자 | ELECTRONICS CO.
+    -수하인명, 주소, 전화번호, Fax번호, 사업자등록번호를 기재 | LTD SAN 136-1,
+    AN.. | 35 | M | ○ 수하인 성명 또는 상호 | AMI-RI, BUBAL-MYON
+    (지시식인 경우 ‘To Order∼“를 기재) | ICHON-KUN,
+    AN.. | 105 | C | ○ 수하인 주소 | KYUNGKI-DO, KOREA
+    AN.. | 25 | C | ○ 수하인의 전화번호 또는 Fax번호 | (0332)45-6010
+    AN | 10 | C | ○ 수하인의 사업자등록번호 | 5138504631
+    항 목 | TYPE | SIZE | 조건 | 작 성 요 령 | 작 성 예
+    통지처 | - House B/L상 물품도착통지처 | N)HYUNDAI
+    Notify Party | - 통지처명, 주소, 전화번호, Fax번호, 사업자등록번호를 기재 | ELECTRONICS CO.
+    AN.. | 35 | M | ○ 통지처 성명 또는 상호 | LTD SAN 136-1,
+    AN.. | 105 | C | ○ 통지처 주소 | AMI-RI, BUBAL-MYON
+    AN.. | 25 | C | ○ 통지처의 전화번호 또는 Fax번호 | ICHON-KUN,
+    AN | 10 | C | ○ 통지처의 사업자등록번호 | KYUNGKI-DO, KOREA
+    (0332)45-6010
+    5138504631
+    송하인 | - House B/L상 물품의 국제운송의뢰인 | S)U-FREIGHT
+    Shipper | - 송하인명, 주소, 전화번호, Fax번호를 기재 | AMERICA INC 320,
+    AN.. | 35 | M | ○송하인 성명 또는 상호 | COREY WAY,
+    AN.. | 105 | M | ○ 송하인 주소(정보가 없는 경우, 국가명/도시명 기재) | SAN FRANCISCO,
+    AN.. | 25 | C | ○ 송하인의 전화번호 또는 Fax번호 | CA, 94000 U.S.A
+    13. 컨테이너번호/봉인번호 | AN.. | 11 | C | - 마스터적재화물목록(해상입항) 작성요령 참조 | - CYUL2199854(20GP)
+    Container No./Seal No. | AN | 4 | C | /541088/7709881
+    AN.. | 10 | C
+    AN.. | 35 | C
+    14.품명/HS6단위 | AN.. | 200 | M | - 마스터적재화물목록(해상입항) 작성요령 참조 | -SPEAKERS(ELECTRO
+    Description of Goods | AN | 6 | C | -VOICE BRAND)
+    - 851810
+    15. 포장개수 | N.. | 8 | M | - 마스터적재화물목록(해상입항) 작성요령 참조 | - 1,234,567CT
+    No. of PGKS | A | 2 | M
+    16.1) 총중량(kgs) | N.. | 14 | M | - 마스터적재화물목록(해상입항) 작성요령 참조 | - 123,456,789.05kg
+    Gross Weight
+    2) 총용적(CBM) | N.. | 12 | M | - 23,456,789.012CBM
+    Measurement
+    17. 특수화물코드 | AN.. | 4 | M | - 마스터적재화물목록(해상입항) 작성요령 참조 | - 1.2, QP
+    Special Goods Code
+    항 목 | TYPE | SIZE | 조건 | 작 성 요 령 | 작 성 예
+    18. 적재항 출항일자 | N | 6 | M | - 마스터적재화물목록(해상입항) 작성요령 참조 | - 230125
+    Date of Departure
+    19. 공동혼재화물 | AN | 4 | C | - 적출국 화주에게 직접 B/L을 발행한 적출국 화물운송주선업자 | - SYEC
+    국내화물운송주선업자 | (포워더)가 적출국의 다른 화물운송주선업자에게 운송을
+    Deconsolidator of | 재의뢰(co-loading)한 경우, 화주에게 직접 B/L을 발행한 적
+    Co-loading Cargo | 출국 화물운송주선업자를 대리하는 국내 화물운송주선업자의 부호
+    를 입력
+    ○ 세관에 등록한 화물운송주선업자의 영문부호 4자리(세관에
+    등록한 화물운송주선업자가 아닌 경우 9999)
+    20. 세관기재란 | - | - | - | - 전산처리시 별도 요령에 의함(세관내부시스템)
+    Customs use only
+    ※ 합계 | - 하우스적재화물목록별 주요 관리항목단위 합계
+    Summary
+    N.. | 4 | M | - Master B/L 총개수
+    N.. | 4 | M | - House B/L 총개수
+    N.. | 4 | M | - 물품적입컨테이너 총개수(규격 구분없음)
+    N.. | 14 | M | - 물품 총중량
+    N.. | 12 | M | - 물품 총용적
+    N.. | 8 | M | - 물품 총포장개수
+    ◎ 제출일시 | N | 10 | M | - 마스터적재화물목록(해상입항) 작성요령 참조 | - 2301251030
+- source_id: KCS-2026-53-FORM2:송하인
+  kind: FORM_GUIDE
+  title: 별지 제2호서식 하우스적재화물목록(해상입항) 기재요령
+  article: 항목 '송하인'
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: e8ffc44a69dc22d639eadd2ff6f0fb593b42b63f1f48496d108699141b5de75b
+  text_snapshot: |-
+    송하인 | - House B/L상 물품의 국제운송의뢰인 | S)U-FREIGHT
+    Shipper | - 송하인명, 주소, 전화번호, Fax번호를 기재 | AMERICA INC 320,
+    AN.. | 35 | M | ○송하인 성명 또는 상호 | COREY WAY,
+    AN.. | 105 | M | ○ 송하인 주소(정보가 없는 경우, 국가명/도시명 기재) | SAN FRANCISCO,
+    AN.. | 25 | C | ○ 송하인의 전화번호 또는 Fax번호 | CA, 94000 U.S.A
+- source_id: KCS-2026-53-FORM2:수하인
+  kind: FORM_GUIDE
+  title: 별지 제2호서식 하우스적재화물목록(해상입항) 기재요령
+  article: 항목 '수하인'
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 9759a4fe4c12d0f8300ced9bd2c1f82f308506b917d083ed2a15019d7378dada
+  text_snapshot: |-
+    12. 수하인 | -House B/L상 물품의 수취인 및 소유자 또는 정당하게 배서 | C)HYUNDAI
+    Consignee | 된 선하증권의 소지자 | ELECTRONICS CO.
+    -수하인명, 주소, 전화번호, Fax번호, 사업자등록번호를 기재 | LTD SAN 136-1,
+    AN.. | 35 | M | ○ 수하인 성명 또는 상호 | AMI-RI, BUBAL-MYON
+    (지시식인 경우 ‘To Order∼“를 기재) | ICHON-KUN,
+    AN.. | 105 | C | ○ 수하인 주소 | KYUNGKI-DO, KOREA
+    AN.. | 25 | C | ○ 수하인의 전화번호 또는 Fax번호 | (0332)45-6010
+    AN | 10 | C | ○ 수하인의 사업자등록번호 | 5138504631
+- source_id: KCS-2026-53-FORM2:통지처
+  kind: FORM_GUIDE
+  title: 별지 제2호서식 하우스적재화물목록(해상입항) 기재요령
+  article: 항목 '통지처'
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: a9a81b432959aee213f9ccf30e22b1be6b940c5b3e83f30d7c5adfe543cfcc07
+  text_snapshot: |-
+    통지처 | - House B/L상 물품도착통지처 | N)HYUNDAI
+    Notify Party | - 통지처명, 주소, 전화번호, Fax번호, 사업자등록번호를 기재 | ELECTRONICS CO.
+    AN.. | 35 | M | ○ 통지처 성명 또는 상호 | LTD SAN 136-1,
+    AN.. | 105 | C | ○ 통지처 주소 | AMI-RI, BUBAL-MYON
+    AN.. | 25 | C | ○ 통지처의 전화번호 또는 Fax번호 | ICHON-KUN,
+    AN | 10 | C | ○ 통지처의 사업자등록번호 | KYUNGKI-DO, KOREA
+    (0332)45-6010
+    5138504631
+- source_id: KCS-2026-53-FORM2:포장개수
+  kind: FORM_GUIDE
+  title: 별지 제2호서식 하우스적재화물목록(해상입항) 기재요령
+  article: 항목 '포장개수'
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 37bfeead40847050723ea63d05ada468bb52bf32d4e5c82c1031178d572b738c
+  text_snapshot: |-
+    15. 포장개수 | N.. | 8 | M | - 마스터적재화물목록(해상입항) 작성요령 참조 | - 1,234,567CT
+    No. of PGKS | A | 2 | M
+- source_id: KCS-2026-53-FORM6:all
+  kind: FORM_GUIDE
+  title: 별지 제6호서식 하우스적재화물목록(항공입항) 기재요령
+  article: 기재요령 전체
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: cd757f488a34d0d9a519a543ed36621d15d68f809c3abcae3dd7d7a14303924c
+  text_snapshot: |-
+    Ⅵ. 하우스적재화물목록(항공입항) | ??별지 제6호서식 기재요령??
+    가. 항공기운항정보
+    항 목 | TYPE | SIZE | 조건 | 작 성 요 령 | 작 성 예
+    1. 적재화물목록관리번호 | AN | 11 | M | - 마스터적재화물목록(항공입항) 작성요령 참조 | - 23KE000101i
+    Manifest Reference No.
+    2. 항공사명 | AN.. | 2 | M | - 마스터적재화물목록(항공입항) 작성요령 참조 | - KOREA AIR LINES
+    Owner of Operator | ☞ KE
+    3. 국내화물운송주선업자명 | - 화물운송주선업자(포워더)의 상호 및 영문부호를 기재 | - SAMYOUNG
+    De-consolidator | AN.. | 25 | M | ○화물운송주선업자(포워더)의 상호 25자 이내 | EXPRESS CO.
+    AN | 4 | M | ○ 화물운송주선업자(포워더)의 영문부호 4자리 | ☞ SYEC
+    4. 항공편명 | AN.. | 7 | M | - 마스터적재화물목록(항공입항) 작성요령 참조 | - KE1098
+    Fight No
+    5. 도착항 입항일자 | N | 6 | M | - 마스터적재화물목록(항공입항) 작성요령 참조 | - 230101
+    Date of Arrival
+    나. 화물정보
+    항 목 | TYPE | SIZE | 조건 | 작 성 요 령 | 작 성 예
+    6. Master AWB 일련번호 | N | 4 | M | - 항공사가 부여한 Master AWB단위의 일련번호 | - 0001, 0002, 0003, …,
+    ○Master단위 적재화물목록에 AWB Type이 C(Consol)이고 | 9997, 9998, 9999
+    Consignee가 포워더인 경우, House AWB 일련번호와 연계
+    하기 위하여 기재
+    7. House AWB 일련번호 | N | 4 | M | - Master AWB별, House AWB단위의 일련번호 | - 0001, 0002, 0003, …,
+    ○항공사가 부여한 Master AWB일련번호와 연계하기 위하여 | 9997, 9998, 9999
+    화물운송주선업자(포워더)가 부여한 House AWB 단위의
+    4자리 일련번호
+    - House AWB단위의 화물을 식별하기 위한 화물관리번호는 | - 23KE000101i +
+    ??적재화물목록관리번호 + Master AWB 일련번호 + House | 1001 + 0001
+    AWB일련번호??임
+    8. 화물구분(화물속성) | A | 1 | M | - 적재화물목록에 등재된 물품의 수입 및 환적의 구분 | ※인천공항을 통해 입
+    (I : Import, T : T/S) | ○수입화물은 ‘I’, 환적화물은 ‘T’로 구분하여 기재 | 항한 전자상거래 화
+    ○ 화물속성(최초 입항지) | 물을 통관우체국에서
+    ㆍ 통관우체국에서 우편으로 반출할 환적화물 : 3 | 우편물 접수 후 반출
+    ※ 화물속성은 최초 입항지세관장에게 제출 | 하는 환적화물
+    - 화물구분 : T
+    - 화물속성 : 3
+    9. 항공화물운송장 번호 | AN.. | 20 | M | - AWB일련번호에 따라 해당 AWB번호 기재 | - 98869520290
+    Airway Bill No. | ○ Master AWB일련번호 뒤에는 Master AWB번호 기재
+    ○ House AWB일련번호 뒤에는 House AWB번호 기재
+    - 포워더 명의로 발행되는 항공화물운송장번호
+    (House AWB번호)
+    ○ 20자리 이내로 기재하되, 해외 파트너가 발행한 House단위
+    의 항공화물운송장번호를 기재
+    항 목 | TYPE | SIZE | 조건 | 작 성 요 령 | 작 성 예
+    10. 전자상거래 | AN | 1 | C | - 화물의 전자상거래 여부를 기재 | - Y
+    Electronic Commerce | ○ ?관세법? 제2조제19호에 따라 사이버몰 등을 통하여 전자
+    적 방식으로 거래되는 형태
+    ※ Y인 경우에만 전자상거래 전용신고서로 신고 가능
+    11.화물고유식별번호 | AN.. | 35 | C | - 세계관세기구(WCO)의 권고에 따라 수출업체가 개별 화물 | - CKR11SEC001
+    Unique Consignment | 에 대하여 발행하는 고유식별번호(35자리 이내) | 123456781
+    Reference | ○ 외국에서 UCR를 기재하여 제출하지 않는 경우 적재화물
+    목록 제출시 전산에서 수입 UCR 발행체계로 자동 반영
+    12. 송하인 성명/주소 | - House AWB상 물품의 국제운송의뢰인 | S) U-FREIGHT
+    Shipper Name | - 송하인명, 주소, 전화번호, Fax번호를 기재 | AMERICA INC 320,
+    and Address | AN.. | 35 | M | ○송하인 성명 또는 상호 | COREY WAY,
+    AN.. | 105 | M | ○ 송하인 주소(정보가 없는 경우, 국가명/도시명 기재) | SAN FRANCISCO,
+    AN.. | 25 | C | ○ 송하인의 전화번호 또는 FAX번호 | CA, 94000 U.S.A
+    13. 수하인 성명/주소 | - House AWB상 물품의 수취인 | C)HYUNDAI
+    Consignee Name | - 수하인명, 주소, 전화번호, Fax번호, 사업자등록번호를 기재 | ELECTRONICS CO.
+    and Address | ○ 수하인 성명 또는 상호 | LTD SAN 136-1, AMI-RI,
+    AN.. | 35 | M | ○ 수하인 주소 | BUBAL-MYON
+    AN.. | 105 | M | ○ 수하인의 전화번호 또는 FAX번호 | CHON-KUN,
+    AN.. | 25 | C | ○ 수하인의 사업자등록번호 | KYUNGKI-DO, KOREA
+    AN | 10 | C | (031)445-6010
+    5138504631
+    통지처 성명/주소 | - 물품도착 통지처
+    Notify Name | ○맨 앞에 “N)”를 기재한 후 계속하여 내용을 기재
+    and Address | ○Consignee가 “To Order∼”등으로 기재되는 경우는 통지처
+    를 반드시 기재하고, 통지처와 수하인이 동일한 경우는
+    “SAME AS ABOVE”를 기재하고 이하 생략가능
+    - 통지처명, 주소, 전화번호, Fax번호, 사업자등록번호를 기재
+    AN.. | 35 | M | ○ 통지처 성명 또는 상호
+    AN.. | 105 | C | ○ 통지처 주소
+    AN.. | 25 | C | ○ 통지처의 전화번호 또는 FAX번호
+    AN | 10 | C | ○ 통지처의 전화번호 또는 FAX번호
+    항 목 | TYPE | SIZE | 조건 | 작 성 요 령 | 작 성 예
+    14. 품명/HS6단위 | AN.. | 200 | M | - 마스터적재화물목록(항공입항) 작성요령 참조 | - Speakers(ELECTRO
+    Nature of Goods | -VOICE BRAND)
+    AN | 6 | C | - 품명에 대한 HS6단위를 기재 | - 851810
+    15. 포장개수 | N.. | 8 | M | - 마스터적재화물목록(항공입항) 작성요령 참조 | - 1,234,567C/T
+    No. of Pieces
+    16. 총중량(kg) | N.. | 11 | M | - 마스터적재화물목록(항공입항) 작성요령 참조 | - 123,456.745kg
+    Gross Weight
+    17. 적재항 출발일자 | N | 6 | M | - 마스터적재화물목록(항공입항) 작성요령 참조 | - 230101
+    Date of Departure
+    18. 세관기재란 | - | - | - | - 전산처리시 별도 요령에 의함(세관내부시스템)
+    Customs use only
+    ※ 합계 | - 적재화물목록별 주요 관리항목단위 합계
+    Summary | N.. | 4 | M | - M. AWB 총개수
+    N.. | 4 | M | - H. AWB 총개수
+    N.. | 14 | M | - 물품 총중량
+    N.. | 8 | M | - 물품 총포장개수
+    ◎ 제출일시 | N | 10 | M | - 마스터적재화물목록(항공입항) 작성요령 참조 | - 2301251030
+- source_id: KCS-2026-53-FORM6:송하인
+  kind: FORM_GUIDE
+  title: 별지 제6호서식 하우스적재화물목록(항공입항) 기재요령
+  article: 항목 '송하인'
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 7fba838559f6b6948926b67e494435aa5079204b0293b64705833e76486f99fe
+  text_snapshot: |-
+    12. 송하인 성명/주소 | - House AWB상 물품의 국제운송의뢰인 | S) U-FREIGHT
+    Shipper Name | - 송하인명, 주소, 전화번호, Fax번호를 기재 | AMERICA INC 320,
+    and Address | AN.. | 35 | M | ○송하인 성명 또는 상호 | COREY WAY,
+    AN.. | 105 | M | ○ 송하인 주소(정보가 없는 경우, 국가명/도시명 기재) | SAN FRANCISCO,
+    AN.. | 25 | C | ○ 송하인의 전화번호 또는 FAX번호 | CA, 94000 U.S.A
+- source_id: KCS-2026-53-FORM6:수하인
+  kind: FORM_GUIDE
+  title: 별지 제6호서식 하우스적재화물목록(항공입항) 기재요령
+  article: 항목 '수하인'
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: e11f9462dacea67c00319aa56754dffbafec1e17afff71f856673cca0305b98b
+  text_snapshot: |-
+    13. 수하인 성명/주소 | - House AWB상 물품의 수취인 | C)HYUNDAI
+    Consignee Name | - 수하인명, 주소, 전화번호, Fax번호, 사업자등록번호를 기재 | ELECTRONICS CO.
+    and Address | ○ 수하인 성명 또는 상호 | LTD SAN 136-1, AMI-RI,
+    AN.. | 35 | M | ○ 수하인 주소 | BUBAL-MYON
+    AN.. | 105 | M | ○ 수하인의 전화번호 또는 FAX번호 | CHON-KUN,
+    AN.. | 25 | C | ○ 수하인의 사업자등록번호 | KYUNGKI-DO, KOREA
+    AN | 10 | C | (031)445-6010
+    5138504631
+- source_id: KCS-2026-53:art12(3)
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제12조제3항
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 543199033d696bfa16824ab65ccfc77f4bf65d90d54b037dfda2cb43be3dfff0
+  text_snapshot: |-
+    제12조(적재화물목록의 정정신청) ③ 제1항에 따른 적재화물목록정정신청은 다음 각 호의 어느 하나에서 정하는 기간 내에 신청할 수 있다. 다만, B/L양수도 및 B/L 분할ㆍ합병의 경우에는 기간을 제한하지 아니한다.
+    1. 하선결과 보고서 또는 「보세화물관리에 관한 고시」 제5조제2항 및 제9조제4항에 따른 반입물품 이상보고서가 제출된 물품: 보고서 제출일로부터 15일 이내
+    2. 특수저장시설에 장치가 필요한 냉동화물 등을 하선과 동시에 컨테이너적입작업을 하는 경우: 작업완료 다음 날까지(검수 또는 세관 직원의 확인을 받은 협정서를 첨부해야 한다)
+    3. 그 밖의 사유로 적재화물목록을 정정하려는 경우: 선박 입항일로부터 60일 이내
+- source_id: KCS-2026-53:art13(1)4
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제13조제1항제4호
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: de929e9018182d24dd4eb852f78a485eabd0c4d46c0a5256ace3732b2552edb8
+  text_snapshot: |-
+    제13조(적재화물목록 정정생략) ① 적재화물목록상의 물품과 실제 물품이 다음 각 호의 어느 하나에 해당하는 때에는 적재화물목록 정정신청을 생략할 수 있다.
+    4. 포장단위 물품으로서 중량의 과부족이 10% 이내이고 포장상태에 이상이 없는 경우
+- source_id: KCS-2026-53:art2.3
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제2조제3호
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 330a8b3127f81d0b46825b2d1a4c8103250d9c11f349c5128c310ec068d4d599
+  text_snapshot: |-
+    제2조(정의)
+    이 고시에서 사용하는 용어의 뜻은 다음과 같다.
+    3. "적재화물목록 작성책임자"란 다음 각 목의 어느 하나에 해당하는 자를 말한다.
+    가. 마스터적재화물목록은 운항선사 또는 운항항공사. 다만, 공동배선의 경우에는 선박 또는 항공기의 적재공간을 용선한 선사(그 업무를 대행하는 자를 포함하며, 이하 "용선선사"라 한다) 또는 공동운항항공사(그 업무를 대행하는 자를 포함한다. 이하 같다)
+    나. 하우스적재화물목록은 화물운송주선업자(그 업무를 대행하는 자를 포함한다. 이하 같다)
+- source_id: KCS-2026-53:art21(1)
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제21조제1항
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 37d694b28a39bb0107b6217f5d5c6860fc104db673b7daea455ecd80442b205f
+  text_snapshot: 제21조(적재화물목록 제출) ① 법 제135조제2항에 따라 적재화물목록 제출의무자는 항공기가 입항하기 4시간 전까지 제22조에 따른 적재화물목록을 항공기 입항예정지 세관장에게 전자문서로 제출해야 한다. 다만, 근거리 지역(제8조제1항 단서의 지역과 필리핀, 베트남, 캄보디아, 태국, 인도네시아, 말레이시아, 싱가포르, 라오스, 미얀마, 몽골, 카자흐스탄, 괌, 마카오, 사이판을 말한다)의 경우에는 적재항에서 항공기가 출항하기 전까지, 특송화물의 경우에는 항공기가 입항하기 30분 전까지 제출해야 한다.
+- source_id: KCS-2026-53:art22(1)
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제22조제1항
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 48647c303c8c38eea2fe4ca793deb60e02448199964fbe0a3d915404ae2e28fc
+  text_snapshot: |-
+    제22조(적재화물목록서식 및 작성방법) ① 항공입항화물의 적재화물목록 서식은 다음 각 호의 구분에 따른다.
+    1. 마스터적재화물목록: 별지 제5호서식
+    2. 하우스적재화물목록: 별지 제6호서식
+- source_id: KCS-2026-53:art25(3)
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제25조제3항
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: f90a86786b880a7811a67179c9b3ad5969b0015e981d03b80e7b60902d5c4285
+  text_snapshot: |-
+    제25조(적재화물목록의 정정신청) ③ 제1항에 따른 적재화물목록 정정신청은 다음 각 호의 어느 하나에서 정하는 기간 내에 신청할 수 있다. 다만, B/L양수도 및 B/L 분할ㆍ합병의 경우에는 기간을 제한하지 아니한다.
+    1. 하기결과보고서 및 「보세화물 관리에 관한 고시」 제5조제2항 및 제9조제4항에 따른 반입물품 이상보고서가 제출된 물품의 경우에는 보고서 제출일로부터 15일 이내
+    2. 기타의 사유로 적재화물목록을 정정하고자 하는 경우에는 항공기 입항일부터 60일 이내
+- source_id: KCS-2026-53:art26(1)3
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제26조제1항제3호
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: da62cf7bdc529121ca6e208e66a01f1d3dd4cd4461982556883606646dda9f4b
+  text_snapshot: |-
+    제26조(적재화물목록 정정생략) ① 적재화물목록상의 물품과 실제 물품이 다음 각 호의 어느 하나에 해당하는 때에는 적재화물목록 정정신청을 생략할 수 있다.
+    3. 포장단위 물품으로서 중량의 과부족이 10% 이내이고 포장상태에 이상이 없는 경우
+- source_id: KCS-2026-53:art48
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제48조
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: fae341c1d5598c005f47dbb84fcf296b51db4f8ab756ff1531f65210748a2d1e
+  text_snapshot: 제48조(적재화물목록의 작성 및 제출자격) 제8조와 제21조 및 제43조에 따른 적재화물목록의 작성 및 제출은 제46조 및 제47조에 따라 업체부호를 신고한 선사 또는 항공사나 「화물운송주선업자의 등록 및 관리에 관한 고시」에 따라 업체부호를 등록한 화물운송주선업자가 해야 한다.
+- source_id: KCS-2026-53:art49(3)
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제49조제3항
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 707fbea8c5086841bb5d0976abed7e8d8b68f0a0d74d17e87b9ddca793ef6e10
+  text_snapshot: 제49조(운수기관 등의 의무) ③ 적재화물목록 작성책임자로서의 선사, 항공사 등은 법 제135조 및 법 제136조에 따라 적재물품과 부합되게 적재화물목록을 작성하여 세관장에게 제출해야 하며, 화물운송주선업자는 법 제222조에 따라 하우스적재화물목록을 작성하여 제8조, 제21조, 제43조에서 정하는 바에 따라 세관장에게 제출해야 한다.
+- source_id: KCS-2026-53:art5.1
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제5조제1호
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: d2cf7ec18c535643850d6ceb651f681d10aa7f35fdfe22579ed53e93d2bca463
+  text_snapshot: |-
+    제5조(화물관리기준)
+    화물의 입출항, 하선(기) 및 적재관리는 다음 각 호의 기준에 따른다.
+    1. 포장화물: 포장단위
+- source_id: KCS-2026-53:art8(1)
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제8조제1항
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 8536a8c2353f9f3cef22b88de9d6aa741436b4e12dadae91ef9f8a2dbdcf9e89
+  text_snapshot: 제8조(적재화물목록 제출) ① 「관세법」 제135조제2항에 따라 적재화물목록 제출의무자는 적재항에서 화물이 선박에 적재되기 24시간 전까지 제9조에 따른 적재화물목록을 선박 입항예정지 세관장에게 전자문서로 제출해야 한다. 다만, 중국ㆍ일본ㆍ대만ㆍ홍콩ㆍ러시아 극동지역 등(이하 "근거리 지역"이라 한다)의 경우에는 적재항에서 선박이 출항하기 전까지, 벌크화물의 경우에는 선박이 입항하기 4시간 전까지 제출해야 한다.
+- source_id: KCS-2026-53:art9(1)
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 제9조제1항
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: 3b9d0ee056990d5c223be69835349716c9657c0ecfc4e64f6452ea5df3df06ef
+  text_snapshot: |-
+    제9조(적재화물목록서식 및 작성방법) ① 해상 입항화물의 적재화물목록서식은 다음 각 호의 구분에 따른다.
+    1. 마스터적재화물목록: 별지 제1호서식
+    2. 하우스적재화물목록: 별지 제2호서식
+- source_id: KCS-2026-53:header
+  kind: NOTICE
+  title: 보세화물 입출항 하선 하기 및 적재에 관한 고시
+  article: 고시 기본정보
+  issuer: 관세청
+  number: 관세청고시 제2026-53호
+  effective_from: '2026-08-28'
+  url: https://www.law.go.kr/행정규칙/보세화물입출항하선하기및적재에관한고시
+  fetched_at: '2026-12-10T16:42:09+09:00'
+  snapshot_sha256: de4b1fba50b72db9831b8b41ed7a11b25dbbd6f0ca355d8ebdb738ec40811b3e
+  text_snapshot: |-
+    보세화물 입출항 하선 하기 및 적재에 관한 고시
+    관세청고시 제2026-53호
+    발령일자 2026-08-25
+    시행일자 2026-08-28
+    소관 관세청(통관기획과)

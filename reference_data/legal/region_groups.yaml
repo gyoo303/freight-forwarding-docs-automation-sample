@@ -1,0 +1,47 @@
+# 적재화물목록 제출 기한 판정용 지역 그룹(설계 2-3 resolve_region, 규칙 R-DL-SEA-01 / R-DL-AIR-01)
+# 근거 원문은 KCS-2026-53.yaml 의 art8(1), art21(1) text_snapshot. 국가 코드는 ISO 3166-1 alpha-2.
+# 원문에 없는 나라를 넣지 않는다. 판단이 필요한 해석은 note와 지식 카드(DK-RGN-001)로 남긴다.
+source_notice: 관세청고시 제2026-53호
+groups:
+  SEA_NEAR:
+    cite: "KCS-2026-53:art8(1)"
+    meaning: 해상 근거리 지역. 적재항에서 선박이 출항하기 전까지 제출
+    open_ended: true          # 원문이 "중국ㆍ일본ㆍ대만ㆍ홍콩ㆍ러시아 극동지역 등" 으로 '등'이 붙은 열린 목록
+    members:
+      - {country: CN, name: 중국}
+      - {country: JP, name: 일본}
+      - {country: TW, name: 대만}
+      - {country: HK, name: 홍콩}
+      - {country: RU, name: 러시아 극동지역, subdivisions_note: "러시아 전체가 아니라 극동지역만. 원문에 지역 범위 정의 없음 → 극동 항만 목록은 사람이 확인"}
+    note: >-
+      '등'에 포함되는 나라는 원문에 정의돼 있지 않다. 이 시스템은 명시된 5개만 근거리로 보고,
+      그 외(예: 베트남 해상)는 일반 지역(24시간 전)으로 판정한다. 더 엄격한 쪽이라 위반 위험이 없다(DK-RGN-001).
+  AIR_NEAR:
+    cite: "KCS-2026-53:art21(1)"
+    meaning: 항공 근거리 지역. 적재항에서 항공기가 출항하기 전까지 제출
+    open_ended: false
+    includes_group: SEA_NEAR  # 원문 "제8조제1항 단서의 지역과 ..."
+    members:
+      - {country: PH, name: 필리핀}
+      - {country: VN, name: 베트남}
+      - {country: KH, name: 캄보디아}
+      - {country: TH, name: 태국}
+      - {country: ID, name: 인도네시아}
+      - {country: MY, name: 말레이시아}
+      - {country: SG, name: 싱가포르}
+      - {country: LA, name: 라오스}
+      - {country: MM, name: 미얀마}
+      - {country: MN, name: 몽골}
+      - {country: KZ, name: 카자흐스탄}
+      - {country: GU, name: 괌}
+      - {country: MO, name: 마카오}
+      - {country: MP, name: 사이판, subdivisions_note: "사이판은 북마리아나 제도(MP)의 섬. MP 전체가 아니라 사이판만"}
+deadlines:   # 기준 시각(제출 기한). 계산은 compute_submit_deadline
+  SEA:
+    default: {anchor: LOADING, offset_hours: -24}
+    SEA_NEAR: {anchor: DEPARTURE, offset_hours: 0}
+    BULK: {anchor: ARRIVAL, offset_hours: -4}
+  AIR:
+    default: {anchor: ARRIVAL, offset_hours: -4}
+    AIR_NEAR: {anchor: DEPARTURE, offset_hours: 0}
+    EXPRESS: {anchor: ARRIVAL, offset_minutes: -30}   # 특송화물
