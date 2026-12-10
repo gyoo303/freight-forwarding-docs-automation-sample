@@ -16,7 +16,7 @@ from typing import Callable
 
 from .layout import Cell, Page, PdfDoc, below_cell, find_cell, row_cells
 from .locations import awb_header_airport, resolve
-from .party import is_legal_end, is_legal_only, looks_like_address, party_name
+from .party import is_legal_end, is_legal_only, looks_like_address, party_contact, party_name
 from .values import (
     Extracted, ExtractedDoc, flight_date, norm_space, parse_doc_date, to_decimal, to_int,
 )
@@ -170,6 +170,12 @@ def _load_type_from_move(c: Cell | None, line: str | None) -> Extracted:
 
 
 # ── 운송서류 ─────────────────────────────────────────
+def _party(f: dict, key: str, c: Cell | None) -> None:
+    """운송서류 당사자 칸: 상호 + 주소·전화번호(적하목록 12번 칸)."""
+    f[key] = party_name(c)
+    f[f"{key}_address"], f[f"{key}_phone"] = party_contact(c)
+
+
 def parse_hbl_a(doc: PdfDoc) -> ExtractedDoc:
     out = _new(doc, "HBL", "HBL_A")
     f = out.fields
@@ -178,7 +184,7 @@ def parse_hbl_a(doc: PdfDoc) -> ExtractedDoc:
     f["master_no"] = _text(top, _field_line(top, r"MBL NO\.?:\s*(\S+)"))
     f["issuer"] = _issuer(top)
     for key, label in (("shipper", r"Shipper$"), ("consignee", r"Consignee"), ("notify", r"Notify")):
-        f[key] = party_name(find_cell(doc, label))
+        _party(f, key, find_cell(doc, label))
     c = find_cell(doc, r"Ocean vessel")
     f["vessel_or_flight"] = _text(c, _after_label(c))
     _ports(f, doc, find_cell(doc, r"Port of loading"), find_cell(doc, r"Port of discharge"), "SEA")
@@ -203,7 +209,7 @@ def parse_hbl_b(doc: PdfDoc) -> ExtractedDoc:
     issuer_cell = next((x for p in doc.pages for x in p.cells() if any("BILL OF LADING" == ln for ln in x.lines)), None)
     f["issuer"] = _issuer(issuer_cell)
     for key, label in (("shipper", r"\(2\) Shipper"), ("consignee", r"\(3\) Consignee"), ("notify", r"\(4\) Notify")):
-        f[key] = party_name(find_cell(doc, label))
+        _party(f, key, find_cell(doc, label))
     page = doc.pages[0]
     c14 = find_cell(doc, r"\(14\)")
     vessel, pol = _split_value(page, c14, "(15)") if c14 else ("", "")
@@ -300,7 +306,7 @@ def parse_hawb(doc: PdfDoc) -> ExtractedDoc:
     f["master_no"] = Extracted.of(re.sub(r"\s+", "", v) if v else None, acc, q, "공백 제거(999-8765 4321 → 999-87654321)")
     f["notify"] = _text(acc, _field_line(acc, r"NOTIFY:\s*(.+)$"))
     for key, label in (("shipper", r"Shipper's Name"), ("consignee", r"Consignee's Name")):
-        f[key] = party_name(find_cell(doc, label))
+        _party(f, key, find_cell(doc, label))
     f["issuer"] = party_name(find_cell(doc, r"Issuing Carrier's Agent"))
     _ports(f, doc, find_cell(doc, r"Airport of Departure"), find_cell(doc, r"Airport of Destination"), "AIR")
     _air_cross_check(f, doc)

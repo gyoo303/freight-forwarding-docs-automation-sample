@@ -11,7 +11,11 @@ uv sync                 # 의존성 설치(.venv)
 uv run pytest           # 테스트
 uv run manifest check   # 온톨로지·규칙 카탈로그·법령 스냅샷·지식 카드 점검
 uv run manifest eval-extract                              # 샘플 PDF 추출 결과를 정답지와 비교
-uv run manifest run samples/C04_SEA-FCL_CNNGB-KRINC --as-of 2026-12-11   # 법정 규칙 13개 + 지식 카드 판단(JSON)
+uv run manifest run samples/C04_SEA-FCL_CNNGB-KRINC --as-of 2026-12-11   # 판단 + 초안 엑셀·리포트(md, html) → runs/<run_id>/
+uv run manifest confirm runs/<run_id> mrn 26YSLN0418i --by 김담당          # 칸 값 입력(사람)
+uv run manifest override runs/<run_id> R-SGC-01 --reason-code CORRECTED_DOC --comment "정정 B/L 수령" --by 김담당
+uv run manifest approve runs/<run_id> --by 박팀장 --role IMPORT_TEAM_LEAD   # 승인(사람, 위험물 건은 팀장)
+uv run manifest export runs/<run_id>                                       # 제출용 엑셀
 uv run manifest extract samples/C01_SEA-FCL_CNSHA-KRPUS   # 케이스 1건 추출(JSON, 값마다 원문 근거)
 cp .env.example .env    # 참조 데이터 갱신용 API 키(판단 실행에는 필요 없음)
 ```

@@ -1,0 +1,23 @@
+# 7단계 적하목록 칸 상태 기대값(기준일 2026-12-11, 사람 확인 전). C01~C04 PDF 그래프, C05 정답지 그래프.
+# INPUT: 서류에 없는 선사·회사 값(D-2026-12-10-43). CHECK: 판단 결과와 연결되거나 값을 정할 수 없는 칸
+# C05 송하인 주소: 정답지에 주소가 없음(스캔본 OCR은 8단계)
+as_of: "2026-12-11"
+cases:
+  C01:
+    INPUT: [mrn, carrier_code, msn]
+    CHECK: [hs6, gross_kg]          # HS 2종(D-44), 중량 16%(R-WT-01)
+  C02:
+    INPUT: [mrn, carrier_code, msn]
+    CHECK: [hs6, packages, package_code]   # 포장 12 대 14(R-PKG-01), WOODEN CASES 부호 미확정(R-PKG-02)
+  C03:
+    INPUT: [mrn, msn]               # 항공사 부호는 편명에서(XS)
+    CHECK: [hs6]
+  C04:
+    INPUT: [mrn, carrier_code, msn]
+    CHECK: [description, hs6, special_goods_code]   # 품명(R-DESC-01), 위험물(R-SGC-01)
+  C05:
+    INPUT: [mrn, carrier_code, msn]
+    CHECK: [shipper_address]
+shortened:   # 줄여 쓰기(DK-PTY-002)
+  C04: {shipper_name: "NINGBO VOLTRIDE ENERGY TECH CO LTD"}
+  C05: {shipper_name: "SAIGON GARMENT TEXTILE JSC"}

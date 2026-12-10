@@ -27,15 +27,15 @@ def kb(ont):
 # ── 컴파일 ───────────────────────────────────────────
 def test_twelve_cards_compile(kb):
     status = [c.status for c in kb.ordered()]
-    assert len(kb.cards) == 14
-    assert (status.count("active"), status.count("experimental"), status.count("draft")) == (11, 2, 1)
+    assert len(kb.cards) == 15   # 7단계 DK-PTY-002(줄여 쓰기 약어표) 추가
+    assert (status.count("active"), status.count("experimental"), status.count("draft")) == (12, 2, 1)
 
 
 def test_example_approvers_are_warned_not_rejected(kb):
     # 결정 D-2026-12-10-15: 예시 승인자는 통과시키되 경고
     example = [w for w in kb.warnings if "예시" in w.message]
     practice = [w for w in kb.warnings if "관행 코드" in w.message]   # DK-LOC-001: CNSHA·CNNGB는 공식 목록상 공항
-    assert len(example) == 11 and len(practice) == 2 and len(kb.warnings) == 13
+    assert len(example) == 12 and len(practice) == 2 and len(kb.warnings) == 14
 
 
 def test_knowledge_hash_is_stable(ont, kb):

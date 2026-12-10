@@ -321,7 +321,8 @@ def check_field_spec(ctx: RuleContext) -> list[RuleFinding]:
     form = "FORM2" if ctx.mode == "SEA" else "FORM6"
     vals = spec_values(ctx)
     out: list[RuleFinding] = []
-    for it in field_specs()[form]["items"]:
+    items = [c for c in field_specs()[form]["columns"] if c.get("field")]
+    for it in items:
         v = vals[it["field"]]
         label = f"별지 {form[-1]}호 {it['item_no']}. {it['name']}"
         if v is None or (isinstance(v, str) and not v.strip()):
@@ -332,10 +333,13 @@ def check_field_spec(ctx: RuleContext) -> list[RuleFinding]:
             continue
         n = C.spec_length(v, it["type"])
         if n > it["size"]:
-            out.append(ctx.finding("R-SPEC-01", "VIOLATION", f"{label}: {n}자로 {it['type']}{it['size']}자를 넘음('{v}'). 적하목록 기재 시 줄여 써야 함(규칙은 7단계)",
+            out.append(ctx.finding("R-SPEC-01", "VIOLATION", f"{label}: {n}자로 {it['type']}{it['size']}자를 넘음('{v}'). 적하목록 기재 시 줄여 써야 함(줄여 쓰기는 출력 단계, DK-PTY-002)",
+                                   severity="INFO"))
+        elif n > it.get("size_table", n):
+            out.append(ctx.finding("R-SPEC-01", "VIOLATION", f"{label}: {n}자로 표의 SIZE {it['size_table']}자를 넘음(작성요령 본문은 {it['size']}자리 이내, D-2026-12-10-45)",
                                    severity="INFO"))
     if not out:
-        out.append(ctx.finding("R-SPEC-01", "SATISFIED", f"별지 {form[-1]}호 검사 칸 {len(field_specs()[form]['items'])}개: 필수 값 있음, 자릿수 이내"))
+        out.append(ctx.finding("R-SPEC-01", "SATISFIED", f"별지 {form[-1]}호 검사 칸 {len(items)}개: 필수 값 있음, 자릿수 이내"))
     return out
 
 

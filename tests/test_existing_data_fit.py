@@ -77,7 +77,7 @@ def test_knowledge_cards_fit_domainknowledge_and_refine_real_rules(ont):
             assert rid in rules, f"{d['id']}가 없는 규칙 {rid}를 보강함"
             g.link("REFINES", dk, rules[rid])
         count += 1
-    assert count == 14
+    assert count == 15
 
 
 def test_reference_codes_fit(ont):

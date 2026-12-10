@@ -29,7 +29,7 @@ _KEYS_REQUIRED = ["id", "title", "type", "status", "relation_to_law", "refines",
 _KEYS_ALLOWED = set(_KEYS_REQUIRED) | {"when", "then", "data", "approved_by", "approved_at", "effective_to", "source"}
 _THEN_KEYS = {"check": {"severity", "message"}, "policy": {"require_role", "require_checklist", "message"}}
 _SCOPE_KEYS = {"mode", "load_type", "direction", "partner_id", "pol_country"}
-_ALIAS_TARGETS = {"package_type_code", "party_legal_form", "location_code"}
+_ALIAS_TARGETS = {"package_type_code", "party_legal_form", "location_code", "name_abbreviation"}
 EXAMPLE_MARK = "(예시)"
 
 
@@ -293,6 +293,10 @@ def compile_knowledge(
                         bad(r, "data", f"관세청 포장종류 부호에 없는 값: {canon}(reference_data/codes/package_types.csv)")
                     if target == "location_code":
                         _check_location(r, d, str(canon), variants, bad, warnings)
+                    if target == "name_abbreviation":
+                        longer = [v for v in variants if len(norm_token(v)) <= len(norm_token(str(canon)))]
+                        if longer:
+                            bad(r, "data", f"{canon}: 약어가 원래 표기보다 짧지 않음 {longer}(줄여 쓰기 카드)")
         if typ == "vocabulary":
             words = data.get("words")
             if not isinstance(words, list) or not words or not all(isinstance(w, str) for w in words):

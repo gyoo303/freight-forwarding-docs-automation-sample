@@ -210,7 +210,7 @@ def test_spec_quotes_exist_in_snapshot():
     recs = load_legal_records()
     for form, spec in field_specs().items():
         text = recs[spec["cite"]].text
-        for it in spec["items"]:
+        for it in spec["columns"]:
             assert it["quote"] in text, (form, it["quote"])
 
 

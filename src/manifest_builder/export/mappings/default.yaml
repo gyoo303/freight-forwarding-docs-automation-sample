@@ -1,0 +1,20 @@
+# 엑셀 열 배치(설계 3-4). 기본값은 별지 서식 항목 순서 그대로.
+# 회사 시스템의 열 순서·이름이 다르면 이 파일을 복사해 <system>.yaml로 만들고 columns 순서와 headers만 바꾼다(코드 수정 없음).
+# columns: reference_data/legal/manifest_field_specs.yaml의 key. 필수(M) 칸을 빼면 검사에서 거부한다.
+# headers: key → 열 제목. 없으면 "항목번호. 칸 이름"
+name: default
+FORM2:
+  columns: [mrn, carrier_code, forwarder_name, forwarder_code, vessel_name, arrival_date, msn, hsn, cargo_class, cargo_attr,
+            house_no, ecommerce, ucr,
+            consignee_name, consignee_address, consignee_phone, consignee_brn,
+            notify_name, notify_address, notify_phone,
+            shipper_name, shipper_address, shipper_phone,
+            container_no, container_type, seal_no, description, hs6, packages, package_code, gross_kg, measurement_cbm,
+            special_goods_code, loaded_on, coload_code]
+  headers: {}
+FORM6:
+  columns: [mrn, carrier_code, forwarder_name, forwarder_code, flight_no, arrival_date, msn, hsn, cargo_class, house_no, ecommerce, ucr,
+            shipper_name, shipper_address, shipper_phone,
+            consignee_name, consignee_address, consignee_phone, notify_name, notify_address,
+            description, hs6, packages, gross_kg, loaded_on]
+  headers: {}

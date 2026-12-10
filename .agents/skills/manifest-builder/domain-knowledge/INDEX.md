@@ -28,6 +28,7 @@
 | DK-DG-001 | 리튬배터리 품목인데 운송서류에 위험물 표기 없음 | check | active | R-SGC-01 | dangerous_goods.md | C04 |
 | DK-DG-002 | 위험물 건은 수입팀장 승인 + 서류 확인 필수 | policy | active | - | dangerous_goods.md | C04 |
 | DK-PTY-001 | 법인격 표기 통일 | alias | active | R-PARTY-01 | parties.md | C03 |
+| DK-PTY-002 | 상호·주소 줄여 쓰기 약어표 | alias | active | R-SPEC-01 | parties.md | C04, C05(적하목록 출력) |
 | DK-PRT-001 | MINGHAI 양식 A 읽는 위치 | parser_hint | experimental | - | partners.md | C01, C04 |
 | DK-PRT-002 | ELBE LCL 포장수량 불일치 시 분할선적 먼저 확인 | note | active | R-PKG-01 | partners.md | C02 |
 | DK-RGN-001 | 베트남 등 동남아 해상 입항은 일반 지역으로 처리 | note | active | R-DL-SEA-01 | region.md | C05 |

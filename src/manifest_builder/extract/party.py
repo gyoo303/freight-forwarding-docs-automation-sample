@@ -95,3 +95,32 @@ def party_name(c: Cell | None, start: int = 1) -> Extracted:
     if len(name) > MANIFEST_NAME_MAX:
         note = (note + "; " if note else "") + f"{len(name)}자: 적하목록 상호 칸(35자)보다 김"
     return Extracted.of(name, c, name, note)
+
+
+_PHONE = re.compile(r"^(TEL|PHONE|FAX)\s*[:.]?\s*(.+)$", re.I)
+_CONTACT_STOP = re.compile(r"^(TEL|PHONE|FAX|EMAIL|E-MAIL|ATTN|CONTACT|TAX ID|VAT|USCI)\b", re.I)
+
+
+def party_contact(c: Cell | None, start: int = 1) -> tuple[Extracted, Extracted]:
+    """상호 다음 줄부터 주소(연락처 줄 전까지)와 전화번호(TEL 줄)를 읽는다(별지 제2호 12. 송하인 주소 필수, v1.0).
+    상호를 판단하지 못했거나 SAME AS·TO ORDER 칸이면 주소는 읽지 않는다."""
+    if c is None:
+        return Extracted.unknown("당사자 칸 없음"), Extracted.unknown("당사자 칸 없음")
+    lines = c.lines[start:]
+    n, _ = decide_name_lines(lines)
+    if n is None:
+        return Extracted.unknown("상호 줄을 정하지 못해 주소 판단 불가"), Extracted.unknown("상호 줄을 정하지 못함")
+    if lines and _PASS_THROUGH.match(lines[0]):
+        return Extracted.absent(f"'{lines[0]}' 칸: 주소 없음"), Extracted.absent("연락처 없음")
+    rest = lines[n:]
+    addr: list[str] = []
+    for ln in rest:
+        if _CONTACT_STOP.match(ln):
+            break
+        addr.append(ln)
+    tel = next((m for ln in rest if (m := _PHONE.match(ln))), None)
+    a = Extracted.of(norm_space(" ".join(addr)) or None, c, "\n".join(addr), "" if addr else "주소 줄 없음")
+    p = Extracted.of(tel.group(2).strip() if tel else None, c, tel.group(0) if tel else "", "" if tel else "전화번호 줄 없음")
+    if not tel:
+        p = Extracted.absent("전화번호 줄 없음")
+    return a, p

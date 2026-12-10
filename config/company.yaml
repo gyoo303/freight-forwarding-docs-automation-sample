@@ -1,0 +1,4 @@
+# 우리 회사(국내 화물운송주선업자) 정보. 별지 제2호·제6호 3. 국내화물운송주선업자명 칸에 들어간다.
+# 샘플용 가상 회사. 실제 도입 시 회사 상호(25자 이내)와 세관 등록 영문부호(4자리)로 바꾼다.
+forwarder_name: HANBIT GLOBAL LOGISTICS   # AN..25
+forwarder_code: HBGL                      # AN 4

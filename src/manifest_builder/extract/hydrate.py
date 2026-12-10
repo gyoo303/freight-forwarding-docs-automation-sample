@@ -101,7 +101,9 @@ def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None =
 
     for role in ("shipper", "consignee", "notify"):
         if td.value(role):
-            g.link("PARTY_ROLE", tdoc, g.new("Party", party_id=f"{tdoc.key}/{role}", name=td.value(role)), role=role)
+            party = g.new("Party", party_id=f"{tdoc.key}/{role}", name=td.value(role),
+                          address=td.value(f"{role}_address"), phone=td.value(f"{role}_phone"))
+            g.link("PARTY_ROLE", tdoc, party, role=role)
 
     for c in td.containers:
         no = c["no"].value

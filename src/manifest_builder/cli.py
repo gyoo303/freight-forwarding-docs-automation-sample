@@ -3,7 +3,8 @@
 - `manifest check`  온톨로지·규칙 카탈로그·법령 스냅샷·지식 카드 점검
 - `manifest extract <케이스 폴더>`  텍스트 PDF 양식 파서로 값 추출(근거 포함)
 - `manifest eval-extract [samples]`  추출 결과를 정답지와 비교
-- `manifest run <케이스 폴더> [--as-of YYYY-MM-DD]`  법정 규칙 13개 + 지식 카드 판단 결과(JSON)
+- `manifest run <케이스 폴더> [--as-of YYYY-MM-DD]`  판단 + 적하목록 초안 엑셀·리포트(runs/<run_id>/)
+- `manifest confirm|override|approve|export <실행 폴더> ...`  사람 확인·승인·제출용 출력(Action)
 """
 
 from __future__ import annotations
@@ -88,30 +89,67 @@ def _extract(case_dir: str) -> int:
     return 1 if ext.errors else 0
 
 
-def _run(case_dir: str, as_of: str | None) -> int:
+def _run(case_dir: str, as_of: str | None, as_json: bool, runs_dir: str | None) -> int:
     import json
     from datetime import date
     from pathlib import Path
 
-    from .extract.hydrate import build_graph
-    from .extract.pipeline import extract_case
-    from .knowledge.compiler import KnowledgeError, compile_knowledge
-    from .rules.engine import run_validation
+    from .actions.workflow import RUNS_DIR, ActionError, run_case
+    from .knowledge.compiler import KnowledgeError
 
     try:
-        kb = compile_knowledge()
-    except KnowledgeError as exc:
+        cr = run_case(Path(case_dir), date.fromisoformat(as_of) if as_of else date.today(), Path(runs_dir) if runs_dir else RUNS_DIR)
+    except (ActionError, KnowledgeError) as exc:
         print(exc, file=sys.stderr)
         return 1
-    d = Path(case_dir)
-    ext = extract_case(d)
-    if ext.transport is None:
-        print(f"{d.name}: 운송서류를 읽지 못함" + (f"(스캔본 {len(ext.needs_ocr)}개, OCR 필요 8단계)" if ext.needs_ocr else ""), file=sys.stderr)
+    if as_json:
+        out = cr.result.to_dict()
+        out["result_hash"] = cr.result.result_hash
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+        return 0
+    _print_run(cr)
+    return 0
+
+
+def _print_run(cr) -> None:  # type: ignore[no-untyped-def]
+    from .actions.workflow import approval_blockers
+
+    res, e = cr.result, cr.entry
+    print(f"{cr.run_dir}")
+    print(f"상태: {cr.state['status']}  종합 심각도: {res.overall_severity}  판단 결과 해시: {res.result_hash[:12]}  적하목록 값 해시: {e.content_hash[:12]}")
+    for f in res.findings:
+        if f.is_issue:
+            ov = cr.state["overrides"].get(f.source)
+            print(f"  [{f.outcome} {f.severity}] {f.source}: {f.message}" + (f"  → {ov['status']}({ov['by']})" if ov else ""))
+    todo = e.by_status("INPUT", "CHECK")
+    print(f"입력·확인 필요 칸 {len(todo)}개: " + ", ".join(f"{c.key}({c.status})" for c in todo))
+    blockers = approval_blockers(cr, None)
+    print("승인 가능" if not blockers else f"승인 전 처리할 것 {len(blockers)}가지(manifest approve가 거부 사유를 보여줌)")
+    print("결과물: report.md, report.html, manifest_draft.xlsx, findings.json, trace.json, action_log.jsonl")
+
+
+def _action(args) -> int:  # type: ignore[no-untyped-def]
+    from pathlib import Path
+
+    from .actions import workflow as W
+    from .knowledge.compiler import KnowledgeError
+
+    d = Path(args.run_dir)
+    try:
+        if args.cmd == "confirm":
+            cr = W.confirm_field(d, args.key, args.value, args.by, args.reason or "")
+        elif args.cmd == "override":
+            cr = W.override_finding(d, args.source, args.reason_code, args.comment, args.by, args.dismiss)
+        elif args.cmd == "approve":
+            cr = W.approve(d, args.by, args.role)
+        else:
+            path = W.export(d)
+            print(f"제출용 출력: {path}")
+            return 0
+    except (W.ActionError, KnowledgeError) as exc:
+        print(exc, file=sys.stderr)
         return 1
-    res = run_validation(build_graph(d, ext), kb, date.fromisoformat(as_of) if as_of else date.today())
-    out = res.to_dict()
-    out["result_hash"] = res.result_hash
-    print(json.dumps(out, ensure_ascii=False, indent=2))
+    _print_run(cr)
     return 0
 
 
@@ -146,14 +184,37 @@ def main(argv: list[str] | None = None) -> int:
     pe.add_argument("case_dir")
     pv = sub.add_parser("eval-extract", help="추출 결과를 정답지와 비교")
     pv.add_argument("root", nargs="?", default="samples")
-    pr = sub.add_parser("run", help="추출 → 그래프 → 법정 규칙 13개 + 지식 카드 판단(JSON)")
+    pr = sub.add_parser("run", help="추출 → 판단 → 적하목록 초안 엑셀·리포트(runs/<run_id>/)")
     pr.add_argument("case_dir")
     pr.add_argument("--as-of", help="기준일 YYYY-MM-DD(기한 판정·카드 유효기간). 없으면 오늘")
+    pr.add_argument("--json", action="store_true", help="판단 결과 JSON도 출력")
+    pr.add_argument("--runs-dir", help="실행 폴더 위치(기본 runs/)")
+    pc = sub.add_parser("confirm", help="ConfirmField(사람): 적하목록 칸 값 입력·확정")
+    pc.add_argument("run_dir")
+    pc.add_argument("key")
+    pc.add_argument("value")
+    pc.add_argument("--by", required=True)
+    pc.add_argument("--reason")
+    po = sub.add_parser("override", help="OverrideFinding(사람): 판단 결과를 위험 감수·오탐 처리")
+    po.add_argument("run_dir")
+    po.add_argument("source", help="규칙·카드 ID(예: R-WT-01)")
+    po.add_argument("--reason-code", required=True)
+    po.add_argument("--comment", required=True)
+    po.add_argument("--by", required=True)
+    po.add_argument("--dismiss", action="store_true", help="오탐(DISMISSED). 없으면 위험 감수(ACCEPTED_RISK)")
+    pa = sub.add_parser("approve", help="ApproveManifest(사람)")
+    pa.add_argument("run_dir")
+    pa.add_argument("--by", required=True)
+    pa.add_argument("--role", required=True, help="IMPORT_STAFF | IMPORT_TEAM_LEAD")
+    px = sub.add_parser("export", help="ExportManifest: 승인된 건을 제출용 엑셀로")
+    px.add_argument("run_dir")
     args = parser.parse_args(argv)
     if args.cmd == "check":
         return _check()
     if args.cmd == "run":
-        return _run(args.case_dir, args.as_of)
+        return _run(args.case_dir, args.as_of, args.json, args.runs_dir)
+    if args.cmd in ("confirm", "override", "approve", "export"):
+        return _action(args)
     if args.cmd == "extract":
         return _extract(args.case_dir)
     if args.cmd == "eval-extract":

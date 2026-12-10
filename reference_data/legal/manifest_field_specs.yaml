@@ -1,27 +1,76 @@
-# 하우스 적하목록 서식 칸 규격(R-SPEC-01, 설계 2-3 check_field_spec). 6단계에서 서류 값으로 검사하는 칸만.
-# 근거: 관세청고시 제2026-53호 별지 제2호(해상)·제6호(항공) 기재요령. quote는 스냅샷 원문에 그대로 있어야 한다(테스트로 확인).
-# field: 판단에 쓰는 값(rules/impl.py SPEC_VALUES). type: A 영문, N 숫자, AN 영숫자. '..'은 가변 길이(최대 size)
-# 날짜 칸(YYMMDD)은 출력 단계에서 형식을 바꾸므로 6단계에서는 값이 있는지만 본다(date: true)
-# 길이 초과는 INFO(기재 시 줄여 써야 함). 줄이는 규칙과 최종 값 검사는 7단계(D-2026-12-10-36)
+# 하우스 적하목록 서식 칸 규격(설계 2-3 check_field_spec, 3-4 Exporter). 별지 제2호(해상)·제6호(항공) 기재요령의 하우스 1건 칸.
+# 근거: 관세청고시 제2026-53호. quote는 스냅샷 원문에 그대로 있어야 한다(tests/test_rules.py).
+# key: 적하목록 값 이름(export/entry.py). field: 6단계 R-SPEC-01이 서류 값으로 미리 검사하는 칸(D-2026-12-10-36)
+# type: A 영문, N 숫자, AN 영숫자, '..'은 가변 길이(최대 size). N의 size는 쉼표·소수점 제외 자릿수(기재요령 SIZE 주석)
+# condition: M 필수, C 조건부, O 선택. source: 값이 오는 곳(DOC 서류, DERIVED 서류에서 계산, COMPANY config/company.yaml,
+#   SHIPMENT shipment.yaml(선사 제공 값), AUTO 자동 부여, NONE 서류·설정 어디에도 없음(조건부라 비워 둠))
+# 세관기재란·합계·제출일시는 하우스 1건 칸이 아니라 export/xlsx.py에서 따로 다룬다
 FORM2:
   cite: "KCS-2026-53-FORM2:all"
-  items:
-    - {item_no: "9",  name: 선하증권번호, type: "AN..", size: 16, condition: M, field: house_no, quote: "9. 선하증권번호"}
-    - {item_no: "12", name: 수하인 성명 또는 상호, type: "AN..", size: 35, condition: M, field: consignee_name, quote: "○ 수하인 성명 또는 상호"}
-    - {item_no: "12", name: 통지처 성명 또는 상호, type: "AN..", size: 35, condition: M, field: notify_name, quote: "○ 통지처 성명 또는 상호"}
-    - {item_no: "12", name: 송하인 성명 또는 상호, type: "AN..", size: 35, condition: M, field: shipper_name, quote: "○송하인 성명 또는 상호"}
-    - {item_no: "14", name: 품명/HS6단위, type: "AN..", size: 200, condition: M, field: description, quote: "14.품명/HS6단위"}
-    - {item_no: "15", name: 포장개수, type: "N..", size: 8, condition: M, field: packages, quote: "15. 포장개수"}
-    - {item_no: "16", name: 총중량(kgs), type: "N..", size: 14, condition: M, field: gross_kg, quote: "16.1) 총중량(kgs)"}
-    - {item_no: "17", name: 특수화물코드, type: "AN..", size: 4, condition: M, field: special_goods_code, quote: "17. 특수화물코드"}
-    - {item_no: "18", name: 적재항 출항일자, type: "N", size: 6, condition: M, field: loaded_on, date: true, quote: "18. 적재항 출항일자"}
+  title: 별지 제2호서식 하우스적재화물목록(해상입항)
+  columns:
+    - {key: mrn, item_no: "1", name: 적재화물목록관리번호, type: AN, size: 11, condition: M, source: SHIPMENT, quote: "1.적재화물목록관리번호"}
+    - {key: carrier_code, item_no: "2", name: 선박회사명(부호), type: AN, size: 4, condition: M, source: SHIPMENT, quote: "2. 선박회사명"}
+    - {key: forwarder_name, item_no: "3", name: 국내화물운송주선업자 상호, type: "AN..", size: 25, condition: M, source: COMPANY, quote: "○ 화물운송주선업자(포워더)의 상호 25자리 이내"}
+    - {key: forwarder_code, item_no: "3", name: 국내화물운송주선업자 부호, type: AN, size: 4, condition: C, source: COMPANY, quote: "○ 화물운송주선업자(포워더)의 영문부호 4자리"}
+    - {key: vessel_name, item_no: "4", name: 선박명, type: "AN..", size: 30, condition: M, source: DOC, quote: "4. 선박명"}
+    - {key: arrival_date, item_no: "5", name: 도착항 입항일자, type: N, size: 6, condition: M, source: SHIPMENT, date: true, quote: "5. 도착항 입항일자"}
+    - {key: msn, item_no: "6", name: Master B/L 일련번호, type: N, size: 4, condition: M, source: SHIPMENT, quote: "6. Master B/L 일련번호"}
+    - {key: hsn, item_no: "7", name: House B/L 일련번호, type: N, size: 4, condition: M, source: AUTO, quote: "7. House B/L 일련번호"}
+    - {key: cargo_class, item_no: "8", name: 화물구분, type: A, size: 1, condition: M, source: DERIVED, quote: "8. 화물구분(화물속성)"}
+    - {key: cargo_attr, item_no: "8", name: 화물속성, type: N, size: 1, condition: C, source: NONE, quote: "○ 화물속성(최초 입항지)"}
+    # 9. 표의 SIZE는 16, 작성요령 본문은 "20자리 이내"(D-2026-12-10-45): 20으로 검사하고 16 초과는 INFO
+    - {key: house_no, item_no: "9", name: 선하증권번호, type: "AN..", size: 20, size_table: 16, condition: M, source: DOC, field: house_no, quote: "○20자리 이내로 기재하되, 해외 파트너가 발행한 House단위"}
+    - {key: ecommerce, item_no: "10", name: 전자상거래, type: AN, size: 1, condition: C, source: NONE, quote: "10. 전자상거래"}
+    - {key: ucr, item_no: "11", name: 화물고유식별번호, type: "AN..", size: 35, condition: C, source: NONE, quote: "11.화물고유식별번호"}
+    - {key: consignee_name, item_no: "12", name: 수하인 상호, type: "AN..", size: 35, condition: M, source: DOC, field: consignee_name, shorten: true, quote: "○ 수하인 성명 또는 상호"}
+    - {key: consignee_address, item_no: "12", name: 수하인 주소, type: "AN..", size: 105, condition: C, source: DOC, shorten: true, quote: "○ 수하인 주소"}
+    - {key: consignee_phone, item_no: "12", name: 수하인 전화번호, type: "AN..", size: 25, condition: C, source: DOC, quote: "○ 수하인의 전화번호 또는 Fax번호"}
+    - {key: consignee_brn, item_no: "12", name: 수하인 사업자등록번호, type: AN, size: 10, condition: C, source: NONE, quote: "○ 수하인의 사업자등록번호"}
+    - {key: notify_name, item_no: "12", name: 통지처 상호, type: "AN..", size: 35, condition: M, source: DOC, field: notify_name, shorten: true, quote: "○ 통지처 성명 또는 상호"}
+    - {key: notify_address, item_no: "12", name: 통지처 주소, type: "AN..", size: 105, condition: C, source: DOC, shorten: true, quote: "○ 통지처 주소"}
+    - {key: notify_phone, item_no: "12", name: 통지처 전화번호, type: "AN..", size: 25, condition: C, source: DOC, quote: "○ 통지처의 전화번호 또는 Fax번호"}
+    - {key: shipper_name, item_no: "12", name: 송하인 상호, type: "AN..", size: 35, condition: M, source: DOC, field: shipper_name, shorten: true, quote: "○송하인 성명 또는 상호"}
+    - {key: shipper_address, item_no: "12", name: 송하인 주소, type: "AN..", size: 105, condition: M, source: DOC, shorten: true, quote: "○ 송하인 주소(정보가 없는 경우, 국가명/도시명 기재)"}
+    - {key: shipper_phone, item_no: "12", name: 송하인 전화번호, type: "AN..", size: 25, condition: C, source: DOC, quote: "○ 송하인의 전화번호 또는 Fax번호"}
+    - {key: container_no, item_no: "13", name: 컨테이너번호, type: "AN..", size: 11, condition: C, source: DOC, multi: true, quote: "13. 컨테이너번호/봉인번호"}
+    - {key: container_type, item_no: "13", name: 컨테이너 규격, type: AN, size: 4, condition: C, source: DOC, multi: true, quote: "13. 컨테이너번호/봉인번호"}
+    - {key: seal_no, item_no: "13", name: 봉인번호, type: "AN..", size: 10, condition: C, source: DOC, multi: true, quote: "13. 컨테이너번호/봉인번호"}
+    - {key: description, item_no: "14", name: 품명, type: "AN..", size: 200, condition: M, source: DOC, field: description, shorten: true, quote: "14.품명/HS6단위"}
+    - {key: hs6, item_no: "14", name: HS6단위, type: AN, size: 6, condition: C, source: DERIVED, quote: "14.품명/HS6단위"}
+    - {key: packages, item_no: "15", name: 포장개수, type: "N..", size: 8, condition: M, source: DOC, field: packages, quote: "15. 포장개수"}
+    - {key: package_code, item_no: "15", name: 포장종류, type: A, size: 2, condition: M, source: DERIVED, quote: "15. 포장개수"}
+    - {key: gross_kg, item_no: "16", name: 총중량(kgs), type: "N..", size: 14, decimals: 3, condition: M, source: DOC, field: gross_kg, quote: "16.1) 총중량(kgs)"}
+    - {key: measurement_cbm, item_no: "16", name: 총용적(CBM), type: "N..", size: 12, decimals: 3, condition: M, source: DOC, quote: "2) 총용적(CBM)"}
+    - {key: special_goods_code, item_no: "17", name: 특수화물코드, type: "AN..", size: 4, condition: M, source: DERIVED, field: special_goods_code, quote: "17. 특수화물코드"}
+    - {key: loaded_on, item_no: "18", name: 적재항 출항일자, type: N, size: 6, condition: M, source: DOC, field: loaded_on, date: true, quote: "18. 적재항 출항일자"}
+    - {key: coload_code, item_no: "19", name: 공동혼재화물, type: AN, size: 4, condition: C, source: NONE, quote: "19. 공동혼재화물"}
 FORM6:
   cite: "KCS-2026-53-FORM6:all"
-  items:
-    - {item_no: "9",  name: 항공화물운송장 번호, type: "AN..", size: 20, condition: M, field: house_no, quote: "9. 항공화물운송장 번호"}
-    - {item_no: "12", name: 송하인 성명 또는 상호, type: "AN..", size: 35, condition: M, field: shipper_name, quote: "○송하인 성명 또는 상호"}
-    - {item_no: "13", name: 수하인 성명 또는 상호, type: "AN..", size: 35, condition: M, field: consignee_name, quote: "13. 수하인 성명/주소"}
-    - {item_no: "14", name: 품명/HS6단위, type: "AN..", size: 200, condition: M, field: description, quote: "14. 품명/HS6단위"}
-    - {item_no: "15", name: 포장개수, type: "N..", size: 8, condition: M, field: packages, quote: "15. 포장개수"}
-    - {item_no: "16", name: 총중량(kg), type: "N..", size: 11, condition: M, field: gross_kg, quote: "16. 총중량(kg)"}
-    - {item_no: "17", name: 적재항 출발일자, type: "N", size: 6, condition: M, field: loaded_on, date: true, quote: "17. 적재항 출발일자"}
+  title: 별지 제6호서식 하우스적재화물목록(항공입항)
+  columns:
+    - {key: mrn, item_no: "1", name: 적재화물목록관리번호, type: AN, size: 11, condition: M, source: SHIPMENT, quote: "1. 적재화물목록관리번호"}
+    - {key: carrier_code, item_no: "2", name: 항공사명(부호), type: "AN..", size: 2, condition: M, source: DERIVED, quote: "2. 항공사명"}
+    - {key: forwarder_name, item_no: "3", name: 국내화물운송주선업자 상호, type: "AN..", size: 25, condition: M, source: COMPANY, quote: "○화물운송주선업자(포워더)의 상호 25자 이내"}
+    - {key: forwarder_code, item_no: "3", name: 국내화물운송주선업자 부호, type: AN, size: 4, condition: M, source: COMPANY, quote: "○ 화물운송주선업자(포워더)의 영문부호 4자리"}
+    - {key: flight_no, item_no: "4", name: 항공편명, type: "AN..", size: 7, condition: M, source: DOC, quote: "4. 항공편명"}
+    - {key: arrival_date, item_no: "5", name: 도착항 입항일자, type: N, size: 6, condition: M, source: SHIPMENT, date: true, quote: "5. 도착항 입항일자"}
+    - {key: msn, item_no: "6", name: Master AWB 일련번호, type: N, size: 4, condition: M, source: SHIPMENT, quote: "6. Master AWB 일련번호"}
+    - {key: hsn, item_no: "7", name: House AWB 일련번호, type: N, size: 4, condition: M, source: AUTO, quote: "7. House AWB 일련번호"}
+    - {key: cargo_class, item_no: "8", name: 화물구분, type: A, size: 1, condition: M, source: DERIVED, quote: "8. 화물구분(화물속성)"}
+    - {key: house_no, item_no: "9", name: 항공화물운송장 번호, type: "AN..", size: 20, condition: M, source: DOC, field: house_no, quote: "9. 항공화물운송장 번호"}
+    - {key: ecommerce, item_no: "10", name: 전자상거래, type: AN, size: 1, condition: C, source: NONE, quote: "10. 전자상거래"}
+    - {key: ucr, item_no: "11", name: 화물고유식별번호, type: "AN..", size: 35, condition: C, source: NONE, quote: "11.화물고유식별번호"}
+    - {key: shipper_name, item_no: "12", name: 송하인 상호, type: "AN..", size: 35, condition: M, source: DOC, field: shipper_name, shorten: true, quote: "○송하인 성명 또는 상호"}
+    - {key: shipper_address, item_no: "12", name: 송하인 주소, type: "AN..", size: 105, condition: M, source: DOC, shorten: true, quote: "○ 송하인 주소(정보가 없는 경우, 국가명/도시명 기재)"}
+    - {key: shipper_phone, item_no: "12", name: 송하인 전화번호, type: "AN..", size: 25, condition: C, source: DOC, quote: "○ 송하인의 전화번호 또는 FAX번호"}
+    - {key: consignee_name, item_no: "13", name: 수하인 상호, type: "AN..", size: 35, condition: M, source: DOC, field: consignee_name, shorten: true, quote: "13. 수하인 성명/주소"}
+    - {key: consignee_address, item_no: "13", name: 수하인 주소, type: "AN..", size: 105, condition: M, source: DOC, shorten: true, quote: "○ 수하인 주소"}
+    - {key: consignee_phone, item_no: "13", name: 수하인 전화번호, type: "AN..", size: 25, condition: C, source: DOC, quote: "○ 수하인의 전화번호 또는 FAX번호"}
+    - {key: notify_name, item_no: "13", name: 통지처 상호, type: "AN..", size: 35, condition: M, source: DOC, shorten: true, quote: "○ 통지처 성명 또는 상호"}
+    - {key: notify_address, item_no: "13", name: 통지처 주소, type: "AN..", size: 105, condition: C, source: DOC, shorten: true, quote: "○ 통지처 주소"}
+    - {key: description, item_no: "14", name: 품명, type: "AN..", size: 200, condition: M, source: DOC, field: description, shorten: true, quote: "14. 품명/HS6단위"}
+    - {key: hs6, item_no: "14", name: HS6단위, type: AN, size: 6, condition: C, source: DERIVED, quote: "- 품명에 대한 HS6단위를 기재"}
+    - {key: packages, item_no: "15", name: 포장개수, type: "N..", size: 8, condition: M, source: DOC, field: packages, quote: "15. 포장개수"}
+    - {key: gross_kg, item_no: "16", name: 총중량(kg), type: "N..", size: 11, decimals: 3, condition: M, source: DOC, field: gross_kg, quote: "16. 총중량(kg)"}
+    - {key: loaded_on, item_no: "17", name: 적재항 출발일자, type: N, size: 6, condition: M, source: DOC, field: loaded_on, date: true, quote: "17. 적재항 출발일자"}

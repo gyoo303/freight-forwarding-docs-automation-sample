@@ -1,6 +1,7 @@
 # 수입 하우스 적하목록 자동 작성·검증 스킬: 구조설계 계획서
 
-- 문서 상태: 구현 6단계 완료, v0.9 (2026-12-10)
+- 문서 상태: 구현 7단계 완료, v1.0 (2026-12-10)
+- v1.0 변경(2026-12-10): 구현 7단계(적하목록 칸 값·줄여 쓰기·엑셀·리포트 Markdown/HTML·Action 흐름). 3-4-1 신설, 2-4 ConfirmField 대상을 적하목록 칸으로 확장, 4-1 파일 구조 갱신, 6장 진행 상태. 결정 D-2026-12-10-41~50
 - v0.9 변경(2026-12-10): 구현 6단계(법정 규칙 13개 판단 함수, 실행기, 카드 결과 합치기, `manifest run`). 3-2-2 신설, 2-3 제출 기한 경고 기준을 경과조치 기준으로 변경(5장 같이), 6장 진행 상태. 결정 D-2026-12-10-34~40
 - v0.8 변경(2026-12-10): 항구·공항 표기 해석(3-1-5 신설). 공항 목록을 국토교통부 세계공항 정보로 교체(ICAO 지원), UN/LOCODE 항만·공항 색인, 도시 코드, 국가명 표, 장소 지식 카드(DK-LOC), `Location.icao_code`·`LOADED_IN_COUNTRY` 추가(2-1, 2-2), 5장 UN/LOCODE 항목 갱신
 - v0.7.1 변경(2026-12-10): 두 줄로 접힌 상호 처리(3-1-4)
@@ -191,7 +192,7 @@
 |---|---|---|---|
 | `IngestDocuments` | 에이전트 | 서류 3종 식별 완료, 파일 해시 신규 | Shipment `RECEIVED` |
 | `ProposeExtraction` | 에이전트 | 모든 값이 grounded 또는 `UNKNOWN`(시도 이력 포함), LLM 시도는 값당 최대 2회, 스키마 통과 | `EXTRACTED`, 추출 스냅샷(시도 이력 포함) 저장. `UNKNOWN`이 있으면 SP-EXT-UNGROUNDED INFO Finding |
-| `ConfirmField` | 사람 | 대상 필드가 `UNKNOWN` 또는 OCR 저신뢰 | 값 `CONFIRMED`, 수정 전후 기록 |
+| `ConfirmField` | 사람 | 대상 필드가 `UNKNOWN` 또는 OCR 저신뢰. (v1.0) 적하목록 칸이 입력 필요·확인 필요일 때, 그 밖의 칸은 사유 필수. 승인 전에만 | 값 `CONFIRMED`, 수정 전후 기록 |
 | `RunValidation` | 에이전트 | 규칙셋 신선도 확인 완료, **도메인 지식 컴파일 성공** | Finding 생성, ERROR 있으면 `NEEDS_REVIEW` / 없으면 `VALIDATED` |
 | `OverrideFinding` | 사람 | 사유코드 + 코멘트 필수 | Finding `ACCEPTED_RISK` 또는 `DISMISSED`, 스냅샷 로그 |
 | `ApproveManifest` | 사람 | 미해결 ERROR 0, 근거 없는 필드 0, STALE 규칙 미사용 | `APPROVED` |
@@ -417,6 +418,19 @@ def weight_tolerance(s: Shipment) -> list[Finding]:
 | 감사 이력 | `runs/<run_id>/action_log.jsonl`(append-only), `trace.json`(입력 해시, 규칙셋 버전, 출력 해시) |
 | 파트너 정정요청 | 메일 초안 텍스트 |
 
+#### 3-4-1. 구현 메모 (v1.0, 구현 7단계)
+
+- 흐름: `manifest run <케이스> --as-of` → `runs/<케이스>_<기준일>_<입력 해시 8자>/`에 `manifest_draft.xlsx`(검토용 초안), `report.md`·`report.html`, `findings.json`, `trace.json`, `state.json`, `action_log.jsonl`. 사람 단계는 `manifest confirm`(칸 값 입력) / `override`(판단 결과 위험 감수·오탐, 사유코드 + 코멘트) / `approve`(이름 + 역할) / `export`(제출용 `manifest_<케이스>_<값 해시 8자>.xlsx`).
+- 판단은 Action마다 같은 입력에서 다시 계산한다. 사람 입력만 `state.json`에 쌓인다. 입력 파일(PDF·shipment.yaml·회사 설정·열 배치)이 run 때와 다르거나 규칙·카드가 바뀌어 결과 해시가 다르면 모든 Action 거부. 사람 Action이 있는 실행은 다시 run할 수 없음.
+- 칸 규격: `reference_data/legal/manifest_field_specs.yaml`(별지 제2호 35칸, 제6호 25칸, 원문 인용은 테스트로 확인). 칸 값: `export/entry.py`. 칸 상태 OK / EMPTY(조건부 빈칸) / INPUT(선사·회사 값 입력 필요) / CHECK(판단 결과 연결·값 미정·자릿수 초과) / CONFIRMED / ACCEPTED.
+- 서류에 없는 칸(D-43): 포워더 상호·부호 `config/company.yaml`, MRN·MSN·선사 부호 `shipment.yaml`(없으면 INPUT), House 일련번호 0001 자동, 항공사 부호는 편명 앞 2자리, 화물구분 I(양하항 국내).
+- 값은 서류 그대로(D-46). 위반과 연결된 칸은 CHECK로 표시만 하고, 바꾸는 것은 사람(`confirm`). 통지처 SAME AS CONSIGNEE는 해상은 수하인 내용, 항공은 별지 제6호 작성요령대로 SAME AS ABOVE(D-41). HS 6단위가 품목마다 다르면 빈칸 + CHECK(D-44). B/L 번호는 20자리로 검사, 표의 16자리 초과는 안내만(D-45). 당사자 주소·전화는 양식 파서가 당사자 칸에서 읽음(상호 다음 줄 ~ TEL 줄 전).
+- 줄여 쓰기(D-42): 구두점 정리 → 약어표 카드 DK-PTY-002(`alias`, target `name_abbreviation`, 약어가 원래 표기보다 짧아야 컴파일 통과)를 긴 표기부터 필요한 만큼 → 그래도 넘으면 자르지 않고 CHECK. C04 43자 → 34자, C05 42자 → 26자.
+- 엑셀(`export/xlsx.py`): 시트 3개(별지 칸 + 합계 / 칸별 근거 / 확인 필요), 값은 모두 문자열 셀, 색(노랑 입력 필요, 주황 확인 필요, 파랑 사람 확인), 셀 메모에 사유. 열 순서·제목은 `export/mappings/default.yaml`(필수 칸을 빼면 거부). 파일 바이트는 저장 시각 때문에 달라지므로 동일성은 칸 값 해시(`entry_hash`)로 본다.
+- 리포트(`export/report.py`, D-48): 결론, 사람이 볼 판단 결과(서류 원문 + 법령 원문 500자까지), 기한, 충족 목록, 적용 카드(ID·제목·작성자·상태·쓰인 곳), 담당자 참고, 입력·확인 필요 칸, 바꿔 적은 칸, 못 읽은 값, 해시. 같은 Markdown을 HTML로도 만든다(브라우저로 바로 열기).
+- 승인 조건(D-47): 미해결 ERROR 0, 처리 안 된 경고·판단 불가 0, 입력·확인 필요 칸 0, R-META-01 충족, active policy 카드의 역할(위험물 건 IMPORT_TEAM_LEAD). 설계 2-4의 "미해결 ERROR 0"보다 엄격(경고·판단 불가도 사람이 처리해야 승인). 승인 후 값 변경 불가, 승인한 값 해시와 같을 때만 출력, 같은 내용은 한 번만 출력.
+- 스캔본(C05)은 CLI에서 거부(OCR 8단계). 테스트는 정답지 그래프로 C05 칸 값을 확인.
+
 ### 3-5. 결정론 보장 장치
 
 1. 입력 고정: 파일 SHA-256(`shipment.yaml` 포함), 규칙셋 버전, `as_of` 기준일, 설정 파일 해시, **knowledge_hash(적용된 카드 해시 목록)**를 `trace.json`에 기록. 지식이 바뀌면 결과가 바뀌는 것이 정상이며, 왜 바뀌었는지 추적된다
@@ -515,9 +529,12 @@ src/manifest_builder/
   extract/                  # pdf_text.py, ocr.py, form_parsers/, llm_extract.py, grounding.py(verify_grounding·재실행), snapshot_cache.py
   knowledge/                # card_parser.py, compiler.py(검사·완화 금지), expr.py(허용 조건식 해석기), apply.py
   rules/                    # catalog.yaml(규칙 메타데이터 원본), registry.py, deadline.py, weight.py, package.py, description.py, special_goods.py, identifiers.py, spec.py, meta.py
-  actions/                  # action 정의, 검증, ActionLog
-  export/                   # manifest_xlsx.py, report_md.py, mappings/
-  cli.py                    # manifest run <case_dir> --as-of 2026-12-10 [--eta 2026-12-11]
+  actions/                  # workflow.py: run·confirm·override·approve·export, 사전 조건 검사, ActionLog(v1.0)
+  export/                   # entry.py(칸 값), shorten.py(줄여 쓰기), xlsx.py, report.py(md·html), mappings/default.yaml
+  cli.py                    # manifest run <case_dir> --as-of 2026-12-10 / confirm / override / approve / export
+config/
+  company.yaml              # 우리 회사(포워더) 상호·부호(v1.0, 샘플은 가상 회사)
+runs/                       # 실행 결과(git 제외)
 reference_data/
   legal/                    # 고시 조항 스냅샷 + sha256 + 메타(고시번호, 시행일, URL)
   codes/                    # locations_unlocode.csv, airports.csv, iata_city_codes.csv, country_names.csv, package_types.csv
@@ -597,6 +614,6 @@ docs/
 4. 텍스트 PDF 양식 파서(C01~C04) → 정답지 100% 맞추기 **(완료 2026-12-10, 199/199 일치, 테스트 126개 통과)**. 추가: 두 줄 상호(v0.7.1), 항구·공항 표기 해석(v0.8, 테스트 199개)
 5. LLM 추출 + `verify_grounding` + 1회 재실행(가짜 LLM 응답으로 먼저 테스트)
 6. 규칙 13개 + 카드 적용 → 오류 5/5 탐지, 오탐 0, 케이스별 적용 카드 일치(CQ14) **(완료 2026-12-10, 법정 규칙만으로 5/5, C05 WARN·ERROR 0건, 100회 결과 해시 동일, 테스트 251개 통과)**
-7. Exporter(별지 2/6 엑셀) + 리포트 + ActionLog
+7. Exporter(별지 2/6 엑셀) + 리포트 + ActionLog **(완료 2026-12-10, 리포트 Markdown·HTML, 승인·출력 Action, 테스트 287개 통과)**
 8. 스캔본(C05) OCR 경로
 9. 100회 재현성 테스트, SKILL.md, MAINTENANCE.md
