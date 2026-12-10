@@ -14,6 +14,7 @@ from decimal import Decimal
 from typing import Callable
 
 from .layout import Cell, Page, PdfDoc, below_cell, find_cell, row_cells
+from .party import is_legal_end, is_legal_only, looks_like_address, party_name
 from .values import (
     Extracted, ExtractedDoc, flight_date, norm_space, parse_doc_date, port_code, to_decimal, to_int,
 )
@@ -54,8 +55,14 @@ def _issuer(c: Cell | None) -> Extracted:
     """발행자 칸에서 법인격 표기로 끝나는 첫 줄 = 발행 회사명."""
     if c is None:
         return Extracted.unknown("발행자 칸 없음")
-    for ln in c.lines:
+    for i, ln in enumerate(c.lines):
         if LEGAL_FORM_RX.search(ln) and not ln.upper().startswith(("ISSUED", "NEGOTIABLE")):
+            prev = c.lines[i - 1] if i > 0 else ""
+            # 접힌 상호의 둘째 줄('(SHANGHAI) CO., LTD.' 또는 'CO., LTD.'만)이면 앞줄과 합친다
+            if prev and (ln.startswith("(") or is_legal_only(ln)) \
+                    and not is_legal_end(prev) and not looks_like_address(prev) and not prev.upper().startswith(("ISSUED", "NEGOTIABLE", "BILL OF")):
+                name = norm_space(prev + " " + ln)
+                return Extracted.of(name, c, name, "2줄 결합(발행자명)")
             return Extracted.of(norm_space(ln), c, ln)
     return Extracted.of(None, c, "", "법인격 표기가 있는 회사명 줄을 찾지 못함")
 
@@ -169,8 +176,7 @@ def parse_hbl_a(doc: PdfDoc) -> ExtractedDoc:
     f["master_no"] = _text(top, _field_line(top, r"MBL NO\.?:\s*(\S+)"))
     f["issuer"] = _issuer(top)
     for key, label in (("shipper", r"Shipper$"), ("consignee", r"Consignee"), ("notify", r"Notify")):
-        c = find_cell(doc, label)
-        f[key] = _text(c, _after_label(c))
+        f[key] = party_name(find_cell(doc, label))
     c = find_cell(doc, r"Ocean vessel")
     f["vessel_or_flight"] = _text(c, _after_label(c))
     _ports(f, doc, find_cell(doc, r"Port of loading"), find_cell(doc, r"Port of discharge"), "SEA")
@@ -195,8 +201,7 @@ def parse_hbl_b(doc: PdfDoc) -> ExtractedDoc:
     issuer_cell = next((x for p in doc.pages for x in p.cells() if any("BILL OF LADING" == ln for ln in x.lines)), None)
     f["issuer"] = _issuer(issuer_cell)
     for key, label in (("shipper", r"\(2\) Shipper"), ("consignee", r"\(3\) Consignee"), ("notify", r"\(4\) Notify")):
-        c = find_cell(doc, label)
-        f[key] = _text(c, _after_label(c))
+        f[key] = party_name(find_cell(doc, label))
     page = doc.pages[0]
     c14 = find_cell(doc, r"\(14\)")
     vessel, pol = _split_value(page, c14, "(15)") if c14 else ("", "")
@@ -263,10 +268,8 @@ def parse_hawb(doc: PdfDoc) -> ExtractedDoc:
     f["master_no"] = Extracted.of(re.sub(r"\s+", "", v) if v else None, acc, q, "공백 제거(999-8765 4321 → 999-87654321)")
     f["notify"] = _text(acc, _field_line(acc, r"NOTIFY:\s*(.+)$"))
     for key, label in (("shipper", r"Shipper's Name"), ("consignee", r"Consignee's Name")):
-        c = find_cell(doc, label)
-        f[key] = _text(c, _after_label(c))
-    c = find_cell(doc, r"Issuing Carrier's Agent")
-    f["issuer"] = _text(c, _after_label(c))
+        f[key] = party_name(find_cell(doc, label))
+    f["issuer"] = party_name(find_cell(doc, r"Issuing Carrier's Agent"))
     _ports(f, doc, find_cell(doc, r"Airport of Departure"), find_cell(doc, r"Airport of Destination"), "AIR")
     f["transshipment"] = Extracted.absent("항공 하우스는 환적 칸 대신 Routing 칸. 샘플은 직항")
     c = find_cell(doc, r"Requested Flight/Date")
@@ -298,10 +301,8 @@ def parse_ci(doc: PdfDoc) -> ExtractedDoc:
     f["invoice_no"] = _text(c, _after_label(c))
     d, dq = _after_label(c, 2)
     f["invoice_date"] = Extracted.of(parse_doc_date(d) if d else None, c, dq)
-    c = find_cell(doc, r"① Shipper")
-    f["shipper"] = _text(c, _after_label(c))
-    c = find_cell(doc, r"② For account")
-    f["consignee"] = _text(c, _after_label(c))
+    f["shipper"] = party_name(find_cell(doc, r"① Shipper"))
+    f["consignee"] = party_name(find_cell(doc, r"② For account"))
     rm = find_cell(doc, r"⑪ Remarks")
     f["incoterms"] = _text(rm, _field_line(rm, r"TERMS OF DELIVERY:\s*(.+)$"))
     f["origin"] = _text(rm, _field_line(rm, r"COUNTRY OF ORIGIN:\s*(.+)$"))
@@ -357,8 +358,7 @@ def _under(header: Cell, row: list[Cell | None]) -> Cell | None:
 def parse_pl(doc: PdfDoc) -> ExtractedDoc:
     out = _new(doc, "PL", "PL_KITA")
     f = out.fields
-    c = find_cell(doc, r"② Consignee")
-    f["consignee"] = _text(c, _after_label(c))
+    f["consignee"] = party_name(find_cell(doc, r"② Consignee"))
     total = row_cells(doc, r"TOTAL\s*:") or []
     for key, header in (("packages", r"⑬ Packages"), ("net_weight_kg", r"⑭ Net weight"),
                         ("gross_weight_kg", r"⑮ Gross"), ("measurement_cbm", r"⑯")):
