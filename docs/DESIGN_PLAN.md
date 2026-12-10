@@ -34,12 +34,12 @@
 
 - 범위(In)
   - 수입(입항) 하우스 적하목록: 해상 별지 제2호서식, 항공 별지 제6호서식 항목
-  - 입력: PDF(텍스트형, 스캔형) 3종 서류 세트
+  - 입력: PDF(텍스트형, 스캔형) 3종 서류 세트 + 케이스별 `shipment.yaml`(서류에 없는 운항정보: ETA와 그 출처·확인 시각. 3-1-1 참조)
   - 출력: 적하목록 입력용 엑셀/CSV, 검증 리포트(근거 패키지), 실행 추적 로그
 - 범위(Out)
   - 마스터 적하목록, 출항 적하목록(고시 제43조, 근거리 범위가 다름)
   - 관세청 전자문서 실제 전송(적하목록 제출·정정은 중계사업자 프로그램 경유. 관세청 적하목록 길라잡이 Q9, 현행 여부는 확인 필요)
-  - MRN, MSN, HSN 실번호 부여(선사·세관 시스템 소관. 입력 칸만 두고 "선사 제공 필요"로 표시)
+  - MRN, MSN 실번호 부여(선사·세관 시스템 소관. 입력 칸만 두고 "선사 제공 필요"로 표시). HSN은 포워더가 부여하는 번호이므로 범위 안에 두고 자동 채번(5장 참조)
 
 ### 1-2. 목표 KPI (데모 기준, 정답지로 측정)
 
@@ -86,7 +86,7 @@
 | 서류 | `Document` (추상) → `HouseBL`, `HouseAWB`, `CommercialInvoice`, `PackingList` | doc_id, file_sha256, doc_type, page_count, has_text_layer | CQ10 |
 | 서류 내용 | `LineItem` | description, hs_code, qty, unit, unit_price, packages, package_type, net_kg, gross_kg, cbm | CQ3, CQ4, CQ5 |
 | 당사자 | `Party` | name, normalized_name, address, phone, biz_reg_no, country | CQ8 |
-| 운송 | `Voyage` / `Flight` | vessel_or_flight, voyage_no, on_board_date, eta | CQ1 |
+| 운송 | `Voyage` / `Flight` | vessel_or_flight, voyage_no, on_board_date, eta, eta_source(`PRE_ALERT`/`CARRIER_TRACKING`/`TERMINAL_SCHEDULE`/`MANUAL`), eta_checked_at | CQ1 |
 | 장소 | `Location` (Port/Airport) | un_locode 또는 iata_code, name, country | CQ1, CQ2 |
 | 장소 분류 | `Country`, `RegionGroup` | `RegionGroup`은 **규칙별로 별도 인스턴스**: `NEAR_SEA_INBOUND`(제8조), `NEAR_AIR_INBOUND`(제21조) | CQ2 |
 | 화물 단위 | `Container` | container_no, size_type, seal_no, check_digit_valid | CQ7 |
@@ -97,7 +97,7 @@
 | 규범 | `LegalSource` | source_id, title, issuer, number(예: 관세청고시 제2026-53호), effective_from, article, text_snapshot, snapshot_sha256, url | CQ12 |
 | 규범 | `Rule` | rule_id, cites[LegalSource], scope(mode, direction), severity, status, owner, logic_ref(함수명) | 전체 |
 | 서식 규격 | `ManifestFieldSpec` | form(별지2/별지6), item_no, name, type(A/N/AN), size, condition(M/C/O) | CQ9 |
-| 결과물 | `HouseManifestEntry` | 별지 제2호·제6호 항목 1:1 (MRN, MSN, HSN, B/L No., 수하인, 통지처, 송하인, 컨테이너/봉인, 품명/HS6, 포장개수, 총중량, 총용적, 특수화물코드, 적재항 출항일자 등) | 출력 |
+| 결과물 | `HouseManifestEntry` | 별지 제2호·제6호 항목 1:1 (MRN, MSN(선사 제공), HSN(Master B/L별 4자리 자동 채번), B/L No., 수하인, 통지처, 송하인, 컨테이너/봉인, 품명/HS6, 포장개수, 총중량, 총용적, 특수화물코드, 적재항 출항일자 등) | 출력 |
 | 결과물 | `FieldValue` | field, value, status(EXTRACTED/DERIVED/CONFIRMED/UNKNOWN), evidence[] | CQ10 |
 | 결과물 | `Finding` | finding_id, rule_id, severity(ERROR/WARN/INFO), message, evidence[], suggested_action | CQ3~CQ13 |
 | 결과물 | `Deadline` | kind(SUBMIT/CORRECT), due_at, basis_rule, is_estimate | CQ1, CQ11 |
@@ -128,7 +128,7 @@
 | `extract_document(doc)` | **아니오(유일한 비결정 구간)** | PDF → FieldValue[] + Evidence[]. 스냅샷 캐시로 재실행 시 결정론 확보 | - |
 | `normalize_party(name)` | 예 | 대문자화, 구두점·공백 정규화, 법인격 표기 통일(CO., LTD 등) | R-PARTY-01 |
 | `resolve_region(location, rule_scope)` | 예 | 적재항 → 해당 규칙의 RegionGroup 소속 여부 | R-DL-SEA-01, R-DL-AIR-01 |
-| `compute_submit_deadline(shipment)` | 예 | 기한 + 근거 + `is_estimate`(적재 시각 미상 시 on-board date 기준 추정) | R-DL-SEA-01, R-DL-AIR-01 |
+| `compute_submit_deadline(shipment)` | 예 | 기한 2종 + 근거: ① 고시 본문 기준(on-board date 기준 추정, `is_estimate`) ② 경과조치 기준(`Voyage.eta` 기준, 선사 스케줄 또는 Pre-alert에서 입력. ETA 없으면 "ETA 필요" 표시). 이른 쪽을 경고 기준으로 사용(5장 "적재 시각" 참조) | R-DL-SEA-01, R-DL-AIR-01 |
 | `check_weight_tolerance(bl, pl)` | 예 | 차이율, 10% 초과 여부 | R-WT-01 |
 | `check_package_consistency(bl, pl, marks)` | 예 | 개수 일치, 화인 번호범위(예: 1-14)와 대조 | R-PKG-01 |
 | `select_manifest_package_unit(lines)` | 예 | 포장종류 2종 이상이면 총중량 큰 쪽 | R-PKG-02 |
@@ -173,9 +173,32 @@
 | 스캔 PDF | OCR(Tesseract 또는 VLM) → 동일 파이프라인. 신뢰도 낮은 필드는 `UNKNOWN` | 동일 |
 | 법령·고시 원문 | 국가법령정보센터(행정규칙 본문, 별표·별지 첨부 PDF) 수집 → 조항 단위로 잘라 스냅샷 + SHA-256 저장 | LegalSource |
 | 서식 기재요령 | 별지 제2호·제6호(+제1호 참조 항목) 기재요령을 표로 정리 | ManifestFieldSpec |
-| 참조 코드 | UN/LOCODE(사용 항만 subset), 국가-근거리 그룹(고시 원문에서 생성), IMDG Class 목록, 관세청 포장종류 부호(출처 확보 필요) | Location, RegionGroup, PackageType, DangerousGoods |
+| 참조 코드 | UN/LOCODE(사용 항만 subset), 국가-근거리 그룹(고시 원문에서 생성), IMDG Class 목록, 관세청 포장종류 부호(CLIP 통계부호 "포장종류코드", `reference_data/codes/package_types.csv`) | Location, RegionGroup, PackageType, DangerousGoods |
 | 회사 설정 | 포워더 상호·영문부호 4자리, 기본 하역장소 등 | Party(deconsolidator) |
+| 운항 일정(ETA) | 케이스 폴더의 `shipment.yaml`을 읽음(사람이 Pre-alert 메일 본문이나 선사 조회 결과를 옮겨 적음). 파일·값이 없으면 `UNKNOWN` → 경과조치 기준 기한은 "ETA 필요"로 표시. PDF에서 추출하지 않음(서류에 ETA가 없는 경우가 대부분) | Voyage/Flight(eta, eta_source, eta_checked_at) |
+| (선택, 2차) 선사 스케줄 API | DCSA Commercial Schedules(Vessel schedule)·Track & Trace 규격 API로 ETA 자동 갱신. 선사별 계약·인증 필요 | Voyage(eta 갱신) |
 | (선택) UNI-PASS Open API | 화물통관진행정보: B/L 번호로 입항 후 진행상태 대조. API 키 필요 | Shipment 보강 |
+
+#### 3-1-1. ETA 입력 방식
+
+실무 조사(2026-12-10) 결과, 포워더는 ETA를 한 번에 확정하지 않고 단계별로 갱신한다.
+
+| 단계 | 출처 | 특징 |
+|---|---|---|
+| 1. 최초 | 해외 파트너의 Pre-alert 메일 본문(ETD/ETA, 선명/항차, B/L 번호). 서류는 첨부 | 출항 직후 수신. 적하목록 기한 계산의 기본값 |
+| 2. 갱신 | 선사 홈페이지 트래킹(B/L·컨테이너 번호), 통합 조회 서비스(Tradlinx, KTNET 화물추적), 선사 API/EDI | ETA는 선사가 계속 수정하는 예측값 |
+| 3. 직전 확정 | 터미널·항만 일정(BTS24, 국가물류통합정보센터 선박운송스케줄, 해수부 Port-MIS) | 입항 1~2일 전에야 확정되므로 기한 계산보다는 사후 확인용 |
+
+```yaml
+# samples/<case_dir>/shipment.yaml
+eta: 2026-12-11T08:00+09:00     # 시각을 모르면 날짜만(2026-12-11)
+eta_source: PRE_ALERT           # PRE_ALERT | CARRIER_TRACKING | TERMINAL_SCHEDULE | MANUAL
+eta_checked_at: 2026-12-08T17:30+09:00
+```
+
+- ETA가 바뀌면 사람이 `shipment.yaml`을 고치고 다시 실행한다. 파일 해시가 바뀌므로 `trace.json`에서 어떤 ETA로 계산했는지 추적된다(3-5).
+- 기한 리포트에는 ETA 값과 함께 `eta_source`, `eta_checked_at`을 근거로 표시한다.
+- 참고 출처: Maersk 한국 수입화물 조회 가이드, Hapag-Lloyd 입항일(ETA) 조회 안내, DCSA Commercial Schedules·Track & Trace 표준, 해양수산부 선박운항정보 OpenAPI(data.go.kr 15006353).
 
 추출 우선순위: **양식 파서(결정론) → LLM(구조화 출력, 근거 텍스트 필수) → UNKNOWN**. LLM이 근거 텍스트를 원문에서 찾지 못하면 값은 버린다(원문 문자열 포함 여부를 코드로 검사).
 
@@ -224,7 +247,7 @@ def weight_tolerance(s: Shipment) -> list[Finding]:
 
 ### 3-5. 결정론 보장 장치
 
-1. 입력 고정: 파일 SHA-256, 규칙셋 버전, `as_of` 기준일, 설정 파일 해시를 `trace.json`에 기록
+1. 입력 고정: 파일 SHA-256(`shipment.yaml` 포함), 규칙셋 버전, `as_of` 기준일, 설정 파일 해시를 `trace.json`에 기록
 2. 추출 고정: 첫 실행의 추출 결과를 스냅샷으로 저장, 이후 같은 키면 재사용(LLM 재호출 없음)
 3. 판단 고정: 순수 함수, Decimal, 정렬된 반복, 현재 시각 미사용
 4. 출력 고정: JSON 정규화(키 정렬) 후 SHA-256 → 100회 반복 테스트로 증명
@@ -251,10 +274,13 @@ src/manifest_builder/
   rules/                    # deadline.py, weight.py, package.py, description.py, special_goods.py, identifiers.py, spec.py, meta.py
   actions/                  # action 정의, 검증, ActionLog
   export/                   # manifest_xlsx.py, report_md.py, mappings/
-  cli.py                    # manifest run <case_dir> --as-of 2026-12-10
+  cli.py                    # manifest run <case_dir> --as-of 2026-12-10 [--eta 2026-12-11]
 reference_data/
   legal/                    # 고시 조항 스냅샷 + sha256 + 메타(고시번호, 시행일, URL)
   codes/                    # un_locode_subset.csv, region_groups.yaml, imdg_classes.yaml, package_types.csv
+samples/<case_dir>/
+  *.pdf                     # Pre-alert 첨부 서류(HBL/HAWB, CI, PL)
+  shipment.yaml             # ETA·출처·확인 시각(3-1-1). --eta 옵션이 있으면 옵션 값 우선
 tests/
   test_answer_keys.py       # samples/_answer_key.json 대비 정확도·탐지·오탐
   test_repro.py             # 100회 실행 해시 동일성
@@ -293,12 +319,12 @@ docs/
 
 | 항목 | 현재 가정 | 확인 방법 |
 |---|---|---|
-| 해상 근거리 범위의 "등" | 제8조제1항 단서는 "중국ㆍ일본ㆍ대만ㆍ홍콩ㆍ러시아 극동지역 등"으로 열린 목록 → 명시 국가만 근거리로 판정하고, 그 외 아시아 국가(예: 베트남 해상)는 일반 기한 적용 + "해석 확인 필요" INFO Finding | 관세청 질의 또는 실무자 확인 |
-| 적재 시각 | 서류에는 on-board 날짜만 있어 "적재 24시간 전"은 정확히 계산 불가 → 날짜 기준 추정치 + `is_estimate=true` | 실무에서는 선사 스케줄 데이터로 보완 |
+| 해상 근거리 범위의 "등" | 제8조제1항 단서는 "중국ㆍ일본ㆍ대만ㆍ홍콩ㆍ러시아 극동지역 등"으로 열린 목록 → 명시 국가만 근거리로 판정하고, 그 외 아시아 국가(예: 베트남 해상)는 일반 기한 적용 + "해석 확인 필요" INFO Finding. **근거(2026-12-10 확인):** "등"의 범위를 해석한 관세청 질의회신은 찾지 못함. 다만 관세청 자료는 입항 근거리를 5개 지역으로만 열거함(관세청 「기초부터 알고 보는 적하목록 정정 Q&A」 2015, 부산본부세관 「해상화물 적하목록 가이드」 2020). 출항 근거리는 제43조제3항제1호가 베트남 등 7개국을 별도로 추가하고, 2020 가이드도 출항 근거리를 "입항보다 범위가 넓음"으로 설명함 → 현재 가정(베트남 해상 입항 = 일반 지역) 유지 | 관세청 질의 또는 실무자 확인 |
+| 적재 시각 | 서류에는 on-board 날짜만 있어 "적재 24시간 전"은 정확히 계산 불가 → 날짜 기준 추정치 + `is_estimate=true`. **확인 결과(2026-12-10):** 현행 고시(제2026-53호)에도 부칙 <제2011-7호> 제2조제1항이 남아 있음: 해상 입항 적재화물목록 제출시기(제8조제1항)는 "관세청장이 별도로 지정하는 날"부터 적용하고, 그 전에는 **선박 입항 24시간 전(근거리는 선박 입항 시까지)** 제출. 부산본부세관 가이드(2020)도 "선적 24시간전 제출제도는 유예 중", "원거리 입항 24시간 전 / 근거리 입항 전"으로 안내함. 2020년 이후 적용일 지정 공고는 찾지 못함 → 기한을 두 기준으로 산출: ① 고시 본문 기준(on-board 날짜 추정, `is_estimate=true`) ② 경과조치 기준(ETA 기준, 실무 기한 후보). ETA는 선사 스케줄 또는 Pre-alert에서 받는 입력값으로 추가(케이스별 `shipment.yaml`, 3-1-1 참조) | 관세청(125)에 유예 지속 여부 확인. 확인 전까지는 두 기한을 모두 표시하고 이른 쪽을 경고 기준으로 사용 |
 | 기한 시간대 | 적재항 현지시각 기준으로 표시하고 KST 병기 | 실무자 확인 |
-| 관세청 포장종류 부호표 | 미확보 | 관세청 통계부호표 출처 확인 후 `package_types.csv` 작성 |
-| 포워더 영문부호 4자리 | 설정값으로 받음 | 지원 회사 정보 |
-| MRN/MSN/HSN | 서류에 없음 → "선사 제공 필요" 칸 | 선사 데이터 연동 시 채움 |
+| 관세청 포장종류 부호표 | **확보(2026-12-10).** 출처: 관세법령정보포털 CLIP > 편의기능 > 통계부호조회 > "포장종류코드"(34건, 2자리 영문, https://unipass.customs.go.kr/clip/hsinfosrch/openULS0201013Q.do). 근거: 별지 제2호서식 기재요령 "포장개수" = "관세청 통계부호표상의 포장종류 부호(A2)", 「무역통계 작성ㆍ교부 및 과세정보 제공 등에 관한 고시」 제5조(공개된 무역통계부호 사용 의무). 34건으로 `reference_data/codes/package_types.csv` 작성 완료. **주의:** 팔레트(PX/PL) 부호가 목록에 없음 → PALLET 표기 서류의 매핑 규칙 미정 | 팔레트 매핑(예: GT 또는 내포장 단위)은 실무자 확인. 부호표 변경 여부는 정기적으로 CLIP에서 재확인 |
+| 포워더 영문부호 4자리 | 설정값으로 받음. 근거: 「화물운송주선업자의 등록 및 관리에 관한 고시」 별지 제1호서식(등록부호 = 영문 4자리, 중복 불가), 고시 제48조(업체부호를 등록한 화물운송주선업자만 작성ㆍ제출 가능) | 지원 회사 정보. 설정값은 공공데이터포털 "관세청_화물운송주선업자부호 업체명" OpenAPI로 등록 여부 검증 가능 |
+| MRN/MSN/HSN | **MRN·MSN:** 선사 소관(MRN = 연도 2 + 선사부호 4 + 일련번호 4 + 입출항구분 1, MSN = 선사가 부여한 Master B/L 일련번호 4자리) → "선사 제공 필요" 칸 유지. **HSN: 수정.** 별지 제2호서식 기재요령상 "화물운송주선업자(포워더)가 부여한 House B/L 단위의 4자리 일련번호"(0001~9999)이므로 선사 제공 대상이 아님 → Master B/L별로 시스템이 자동 채번. 화물관리번호 = MRN + MSN + HSN | MRN/MSN은 선사 데이터 연동 시 채움. HSN 채번 규칙(MSN별 순번, 재사용 금지 범위)은 실무자 확인 |
 | 중계사업자 경유 제출 | 2020년 길라잡이 기준 | 현행 여부 확인 |
 | LLM 사용 범위 | 텍스트 PDF는 양식 파서만으로 처리 목표, LLM은 스캔·비정형 보조 | 1차 구현 후 정확도로 판단 |
 
