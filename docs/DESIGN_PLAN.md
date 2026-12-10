@@ -397,6 +397,7 @@ src/manifest_builder/
 reference_data/
   legal/                    # 고시 조항 스냅샷 + sha256 + 메타(고시번호, 시행일, URL)
   codes/                    # un_locode_subset.csv, region_groups.yaml, imdg_classes.yaml, package_types.csv
+  raw/                      # 내려받은 원본(git 제외, SOURCE.md만 커밋). 예: raw/unlocode/2025-1/ → codes/un_locode_subset.csv 생성
 samples/<case_dir>/
   *.pdf                     # Pre-alert 첨부 서류(HBL/HAWB, CI, PL)
   shipment.yaml             # ETA·출처·확인 시각(3-1-1). --eta 옵션이 있으면 옵션 값 우선

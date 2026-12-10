@@ -43,6 +43,11 @@ npm-debug.log*
 *.key
 *_api_key.txt
 
+# ── Reference data originals (subset만 커밋) ───
+reference_data/raw/**
+!reference_data/raw/**/
+!reference_data/raw/**/SOURCE.md
+
 # ── Project outputs (DESIGN_PLAN 3-4, 3-5) ─────
 runs/
 .cache/
