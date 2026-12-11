@@ -27,6 +27,9 @@ module-name = "manifest_builder"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# repro100(100번 재현성 검사, 수 분 걸림)은 기본 제외. 돌리려면: uv run pytest -m repro100
+addopts = "-m 'not repro100'"
+markers = ["repro100: 케이스 10개 × 100번 재현성 검사(기본 제외, -m repro100)"]
 
 [build-system]
 requires = ["uv_build>=0.12.10,<0.13.0"]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -11,7 +12,8 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-KNOWLEDGE_DIR = ROOT / ".agents" / "skills" / "manifest-builder" / "domain-knowledge"
+# MANIFEST_KNOWLEDGE: 지식 카드 폴더 바꿔치기(재현성 민감도 검사용, manifest repro). 기본은 저장소의 카드
+KNOWLEDGE_DIR = Path(os.environ.get("MANIFEST_KNOWLEDGE") or ROOT / ".agents" / "skills" / "manifest-builder" / "domain-knowledge")
 
 _HEADING = re.compile(r"^## (?P<id>\S+)\s+(?P<title>.+?)\s*$")
 

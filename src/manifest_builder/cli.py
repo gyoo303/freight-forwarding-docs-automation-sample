@@ -4,6 +4,7 @@
 - `manifest extract <케이스 폴더>`  텍스트 PDF 양식 파서로 값 추출(근거 포함)
 - `manifest eval-extract [samples]`  추출 결과를 정답지와 비교
 - `manifest run <케이스 폴더> [--as-of YYYY-MM-DD]`  판단 + 적하목록 초안 엑셀·리포트(runs/<run_id>/)
+- `manifest repro [--n 100 --procs 10]`  재현성 검사(같은 입력 N번 → 같은 해시, 입력을 바꾸면 해시가 바뀌는지도 확인)
 - `manifest confirm|override|approve|export <실행 폴더> ...`  사람 확인·승인·제출용 출력(Action)
 """
 
@@ -245,6 +246,13 @@ def main(argv: list[str] | None = None) -> int:
     pr.add_argument("--as-of", help="기준일 YYYY-MM-DD(기한 판정·카드 유효기간). 없으면 오늘")
     pr.add_argument("--json", action="store_true", help="판단 결과 JSON도 출력")
     pr.add_argument("--runs-dir", help="실행 폴더 위치(기본 runs/)")
+    pp = sub.add_parser("repro", help="재현성 검사(P3): 케이스마다 N번 실행해 결과 해시·산출 파일이 모두 같은지 확인")
+    pp.add_argument("--n", type=int, default=100, help="케이스당 총 실행 횟수(기본 100)")
+    pp.add_argument("--procs", type=int, default=10, help="프로세스 수(각각 다른 PYTHONHASHSEED, n은 procs로 나누어 떨어져야 함)")
+    pp.add_argument("--as-of", default="2026-12-11", help="기준일 YYYY-MM-DD")
+    pp.add_argument("--cases", nargs="+", help="케이스 폴더(기본: samples 5개 + tests/fixtures/scanned 5개)")
+    pp.add_argument("--out", help="요약 JSON 저장 경로")
+    pp.add_argument("--no-sensitivity", action="store_true", help="민감도 검사(입력을 바꾸면 해시가 바뀌는지) 생략")
     pc = sub.add_parser("confirm", help="ConfirmField(사람): 적하목록 칸 값 입력·확정")
     pc.add_argument("run_dir")
     pc.add_argument("key")
@@ -278,6 +286,10 @@ def main(argv: list[str] | None = None) -> int:
         return _reading_tasks(args.case_dir, args.out)
     if args.cmd == "submit-reading":
         return _submit_reading(args.pdf, args.reading_json, args.reader)
+    if args.cmd == "repro":
+        from .repro import cmd_repro
+
+        return cmd_repro(args.n, args.procs, args.as_of, args.cases, args.out, not args.no_sensitivity)
     if args.cmd == "run":
         return _run(args.case_dir, args.as_of, args.json, args.runs_dir)
     if args.cmd in ("confirm", "override", "approve", "export"):

@@ -9,6 +9,7 @@
 ```bash
 uv sync                 # 의존성 설치(.venv)
 uv run pytest           # 테스트
+uv run manifest repro --n 100 --procs 10 --out runs/repro/repro_100.json   # 재현성 검사(P3): 케이스 10개 × 100번 해시 동일 + 입력을 바꾸면 해시가 바뀌는지(민감도)
 uv run manifest check   # 온톨로지·규칙 카탈로그·법령 스냅샷·지식 카드 점검
 uv run manifest eval-extract                              # 샘플 PDF 추출 결과를 정답지와 비교
 uv run manifest run samples/C04_SEA-FCL_CNNGB-KRINC --as-of 2026-12-11   # 판단 + 초안 엑셀·리포트(md, html) → runs/<run_id>/

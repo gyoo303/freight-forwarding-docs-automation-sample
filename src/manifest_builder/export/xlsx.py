@@ -2,11 +2,15 @@
 
 - 값은 모두 문자열 셀(앞자리 0, 소수 셋째 자리 보존)
 - 승인 전은 "검토용 초안(제출 불가)" 표시, 승인 후 내보내기만 "제출용"
-- 파일 바이트는 저장 시각 때문에 매번 다르므로 동일성은 ManifestEntry.content_hash로 본다
+- 파일 바이트도 같은 입력이면 항상 같다(P3): 문서 속성 created/modified는 기준일로 고정한다(openpyxl은 저장 때
+  modified를 현재 시각으로 덮어쓰므로 저장 후 core.xml을 고쳐 쓴다). zip 항목 수정 시각도 고정값으로 다시 쓴다. 내용 동일성은 ManifestEntry.content_hash로도 본다
 """
 
 from __future__ import annotations
 
+import io
+import re
+import zipfile
 from datetime import datetime
 from functools import lru_cache
 from pathlib import Path
@@ -122,8 +126,27 @@ def write_xlsx(e: ManifestEntry, res: ValidationResult, path: Path, *, final: bo
     if evidence:
         _evidence_sheet(wb, evidence, image_root or path.parent, bold, wrap)
     path.parent.mkdir(parents=True, exist_ok=True)
-    wb.save(path)
+    buf = io.BytesIO()
+    wb.save(buf)
+    path.write_bytes(_fixed_zip(buf.getvalue()))
     return path
+
+
+def _fixed_zip(data: bytes) -> bytes:
+    """zip 항목 수정 시각을 고정(1980-01-01)하고 항목 순서·압축 방식을 고정해 바이트를 결정적으로 만든다."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(io.BytesIO(data)) as src, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
+        for info in src.infolist():
+            zi = zipfile.ZipInfo(info.filename, date_time=(1980, 1, 1, 0, 0, 0))
+            zi.compress_type, zi.external_attr = zipfile.ZIP_DEFLATED, 0o600 << 16
+            body = src.read(info.filename)
+            if info.filename == "docProps/core.xml":      # openpyxl이 저장 때 modified를 현재 시각으로 덮어씀 → created와 같게
+                t = re.search(rb"<dcterms:created[^>]*>([^<]*)<", body)
+                if t:
+                    created = t.group(1)
+                    body = re.sub(rb"(<dcterms:modified[^>]*>)[^<]*(<)", lambda m, c=created: m.group(1) + c + m.group(2), body)
+            dst.writestr(zi, body)
+    return out.getvalue()
 
 
 def _evidence_sheet(wb: Workbook, rows: list[dict[str, Any]], root: Path, bold: Font, wrap: Alignment) -> None:
