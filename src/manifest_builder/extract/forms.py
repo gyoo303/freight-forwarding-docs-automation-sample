@@ -26,6 +26,11 @@ LEGAL_FORM_RX = re.compile(r"\b(CO\.?,?\s*LTD\.?|GMBH|INC\.?|LIMITED|LTD\.?|JSC|
 # 운송서류 품명란에서 품명이 아닌 줄(운임 조건, 운송 형태, 적재 표시, 컨테이너 요약)
 _DESC_STOP = re.compile(r'^"?FREIGHT (COLLECT|PREPAID)"?$|^(CY|CFS)/(CY|CFS)$|^(SHIPPED|LADEN) ON BOARD|^DIMS\b', re.I)
 _DESC_SKIP_HEAD = re.compile(r"^\d+\s+X\s+", re.I)
+# CI·PL(KITA형) 칸 라벨 앞 동그라미 번호(①→NFKC '1'). 스캔본 OCR은 번호를 빠뜨리거나 잘못 읽기도 해서 번호는 없어도 되게 한다.
+# 값이 아니라 칸을 찾는 표지라 틀린 값이 생기지 않는다(라벨 글자는 그대로 맞아야 함, D-2026-12-10-54)
+TOTAL_RX = r"TOTAL\s*:?\s*$"     # 합계 행 첫 칸. 스캔본은 ':'를 놓치기도 함(D-2026-12-10-54)
+NO_TS_RX = re.compile(r"N/?A|NIL|NONE|-+", re.I)
+_N = r"(?:\d{1,2}\s*)?"
 DG_RX = re.compile(r"\bUN\s?\d{4}\b|\bCLASS\s?[1-9](\.\d)?\b|\bIMDG\b|\bDANGEROUS GOODS\b", re.I)
 
 
@@ -70,19 +75,40 @@ def _issuer(c: Cell | None) -> Extracted:
 
 
 def _split_value(page: Page, c: Cell, right_label: str) -> tuple[str, str]:
-    """한 칸에 라벨 두 개가 나란히 있는 경우(예: '(14) 선박 (15) 적재항') 오른쪽 라벨의 x 좌표로 값 줄을 나눈다."""
+    """한 칸에 라벨 두 개가 나란히 있는 경우(예: '(14) 선박 (15) 적재항') 값 줄을 두 라벨로 나눈다.
+
+    값 줄의 단어를 큰 간격(글자 높이의 1.5배 초과)으로 덩어리 짓고, 덩어리 시작 x가 어느 라벨 시작에 더 가까운지로 나눈다.
+    (스캔본은 값이 오른쪽 라벨보다 약간 왼쪽에서 시작하기도 해서, 라벨 사이 한 점으로 자르면 틀린다)
+    """
     words = page.words(c.bbox)
     label_word = next((w for w in words if w["text"] == right_label), None)
     if label_word is None:
         return "", ""
     same_line = [w for w in words if abs(w["top"] - label_word["top"]) < 2]
     label_bottom = max(w["bottom"] for w in same_line)
-    before = [w["x1"] for w in same_line if w["x1"] <= label_word["x0"]]
-    cut = (max(before) + label_word["x0"]) / 2 if before else label_word["x0"] - 1  # 왼쪽 라벨 끝과 오른쪽 라벨 시작의 가운데
-    vals = [w for w in words if w["top"] > label_bottom + 0.5]
-    left = " ".join(w["text"] for w in vals if w["x0"] < cut)
-    right = " ".join(w["text"] for w in vals if w["x0"] >= cut)
-    return left, right
+    left_x0 = min(w["x0"] for w in same_line)
+    vals = sorted((w for w in words if w["top"] > label_bottom + 0.5), key=lambda w: (round(w["top"]), w["x0"]))
+    rows: list[list[dict]] = []
+    for w in vals:
+        if rows and abs(w["top"] - rows[-1][0]["top"]) < 3:
+            rows[-1].append(w)
+        else:
+            rows.append([w])
+    left, right = [], []
+    for r in rows:
+        r.sort(key=lambda w: w["x0"])
+        groups: list[list[dict]] = [[r[0]]]
+        for w in r[1:]:
+            prev = groups[-1][-1]
+            gap_limit = (prev["bottom"] - prev["top"]) * 1.5
+            if w["x0"] - prev["x1"] > gap_limit:
+                groups.append([w])
+            else:
+                groups[-1].append(w)
+        for g in groups:
+            x0 = g[0]["x0"]
+            (right if abs(x0 - label_word["x0"]) < abs(x0 - left_x0) else left).extend(x["text"] for x in g)
+    return " ".join(left), " ".join(right)
 
 
 def _goods(doc: PdfDoc, header: str) -> Cell | None:
@@ -220,7 +246,9 @@ def parse_hbl_b(doc: PdfDoc) -> ExtractedDoc:
     f["port_of_discharge"] = _port(pod, c16, "SEA")
     ct = find_cell(doc, r"\(11\) Transshipment")
     names = ct.lines[1:] if ct else []
-    if not names:
+    if len(names) == 1 and NO_TS_RX.fullmatch(names[0]):     # 'N/A' = 환적 없음(D-2026-12-10-55)
+        f["transshipment"] = Extracted.of([], ct, names[0], "환적 없음 표기", status="EXTRACTED")
+    elif not names:
         f["transshipment"] = Extracted.of([], ct, "", status="EXTRACTED") if ct else Extracted.unknown("환적 칸 없음")
     else:
         rs = [resolve(n, "SEA") for n in names]
@@ -336,16 +364,16 @@ def parse_hawb(doc: PdfDoc) -> ExtractedDoc:
 def parse_ci(doc: PdfDoc) -> ExtractedDoc:
     out = _new(doc, "CI", "CI_KITA")
     f = out.fields
-    c = find_cell(doc, r"⑧ No\. & date of invoice")
+    c = find_cell(doc, rf"{_N}No\. & date of invoice")
     f["invoice_no"] = _text(c, _after_label(c))
     d, dq = _after_label(c, 2)
     f["invoice_date"] = Extracted.of(parse_doc_date(d) if d else None, c, dq)
-    f["shipper"] = party_name(find_cell(doc, r"① Shipper"))
-    f["consignee"] = party_name(find_cell(doc, r"② For account"))
-    rm = find_cell(doc, r"⑪ Remarks")
+    f["shipper"] = party_name(find_cell(doc, rf"{_N}Shipper"))
+    f["consignee"] = party_name(find_cell(doc, rf"{_N}For account"))
+    rm = find_cell(doc, rf"{_N}Remarks")
     f["incoterms"] = _text(rm, _field_line(rm, r"TERMS OF DELIVERY:\s*(.+)$"))
     f["origin"] = _text(rm, _field_line(rm, r"COUNTRY OF ORIGIN:\s*(.+)$"))
-    total = row_cells(doc, r"TOTAL\s*:")
+    total = row_cells(doc, TOTAL_RX)
     last = next((x for x in reversed(total or []) if x is not None), None)
     tm = re.fullmatch(r"([A-Z]{3})\s+([\d,]+\.\d{2})", " ".join(last.lines)) if last else None
     f["currency"] = Extracted.of(tm.group(1) if tm else None, last, " ".join(last.lines) if last else "")
@@ -355,7 +383,7 @@ def parse_ci(doc: PdfDoc) -> ExtractedDoc:
 
 
 def _ci_items(doc: PdfDoc, incoterms: str | None) -> list[dict[str, Extracted]]:
-    dc, qc, pc, ac = (_goods(doc, h) for h in (r"⑬ Description", r"⑭ Quantity", r"⑮ Unit price", r"⑯ Amount"))
+    dc, qc, pc, ac = (_goods(doc, h) for h in (rf"{_N}Description", rf"{_N}Quantity", rf"{_N}Unit price", rf"{_N}Amount"))
     if dc is None:
         return []
     lines = list(dc.lines)
@@ -397,17 +425,17 @@ def _under(header: Cell, row: list[Cell | None]) -> Cell | None:
 def parse_pl(doc: PdfDoc) -> ExtractedDoc:
     out = _new(doc, "PL", "PL_KITA")
     f = out.fields
-    f["consignee"] = party_name(find_cell(doc, r"② Consignee"))
-    total = row_cells(doc, r"TOTAL\s*:") or []
-    for key, header in (("packages", r"⑬ Packages"), ("net_weight_kg", r"⑭ Net weight"),
-                        ("gross_weight_kg", r"⑮ Gross"), ("measurement_cbm", r"⑯")):
+    f["consignee"] = party_name(find_cell(doc, rf"{_N}Consignee"))
+    total = row_cells(doc, TOTAL_RX) or []
+    for key, header in (("packages", rf"{_N}Packages"), ("net_weight_kg", rf"{_N}Net weight"),
+                        ("gross_weight_kg", rf"{_N}Gross"), ("measurement_cbm", rf"{_N}Measurement")):
         hit = below_cell(doc, header)
         cell = _under(hit[0], total) if hit else None
         if key == "packages":
             f["packages"], f["package_unit"] = _qty_unit(cell)
         else:
             f[key] = _measure(cell, "KGS|CBM")
-    mk = _goods(doc, r"10 Shipping marks")
+    mk = _goods(doc, rf"{_N}Shipping marks")
     marks = " ".join(mk.lines) if mk and mk.lines else None
     f["marks"] = Extracted.of(marks, mk, marks or "", "" if marks else "화인 칸 없음")   # 포장개수 대조용(R-PKG-01, D-2026-12-10-38)
     return out

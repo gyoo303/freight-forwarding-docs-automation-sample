@@ -84,7 +84,8 @@ def compare_case(case_dir: Path, ext: CaseExtraction) -> list[Check]:
     out.append(_cmp("transport_doc.eta", t.get("eta"), None, tdt))
     got_c = td.containers if td else []
     exp_c = t.get("containers") or []
-    out.append(Check("transport_doc.containers[count]", len(exp_c), len(got_c), "MATCH" if len(exp_c) == len(got_c) else "MISMATCH"))
+    out.append(Check("transport_doc.containers[count]", len(exp_c), len(got_c) if td else None,
+                     "MISSING" if not td else "MATCH" if len(exp_c) == len(got_c) else "MISMATCH"))
     for i, ec in enumerate(exp_c):
         gc = got_c[i] if i < len(got_c) else {}
         for k in ("no", "seal", "type"):
@@ -93,7 +94,8 @@ def compare_case(case_dir: Path, ext: CaseExtraction) -> list[Check]:
     for k, f in CI_FIELDS.items():
         out.append(_cmp(f"commercial_invoice.{k}", c[k], ci.fields.get(f) if ci else None, "CI"))
     items = ci.items if ci else []
-    out.append(Check("commercial_invoice.items[count]", len(c["items"]), len(items), "MATCH" if len(c["items"]) == len(items) else "MISMATCH"))
+    out.append(Check("commercial_invoice.items[count]", len(c["items"]), len(items) if ci else None,
+                     "MISSING" if not ci else "MATCH" if len(c["items"]) == len(items) else "MISMATCH"))
     for i, ei in enumerate(c["items"]):
         gi = items[i] if i < len(items) else {}
         for k, f in CI_ITEM.items():

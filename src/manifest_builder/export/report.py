@@ -62,6 +62,9 @@ def render_markdown(g: OntologyGraph, res: ValidationResult, kb: KnowledgeBase, 
     L.append(f"- 기준일: {res.as_of.isoformat()}  ·  상태: {STATE_KO.get(state, state)}  ·  종합 심각도: **{res.overall_severity}**")
     L.append(f"- 운송서류: {e.info.get('transport_doc', '')} House {e.cell('house_no').value or '?'} / Master {e.info.get('master_no', '?')}"
              f"  ·  {e.info.get('port_of_loading', '?')} → {e.info.get('port_of_discharge', '?')}")
+    if e.info.get("ocr_docs"):
+        L.append(f"- 스캔본 글자 인식(OCR): {e.info['ocr_docs']}. 이 서류에서 읽은 값은 출처에 '(OCR)'로 표시. "
+                 "숫자 형식·신뢰도·서류 간 대조를 통과한 값만 쓰고, 통과 못 한 값은 확인 불가로 두었습니다")
     L.append("")
     L.append("## 결론")
     L.append("")

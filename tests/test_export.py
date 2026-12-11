@@ -27,7 +27,7 @@ from .conftest import CASE_DIRS, build_case_graph
 EXP = yaml.safe_load((Path(__file__).parent / "expected" / "manifest_entries.yaml").read_text(encoding="utf-8"))
 AS_OF = date.fromisoformat(EXP["as_of"])
 DIRS = {d.name[:3]: d for d in CASE_DIRS}
-PDF_CASES = ["C01", "C02", "C03", "C04"]
+PDF_CASES = ["C01", "C02", "C03", "C04", "C05"]
 
 
 @pytest.fixture(scope="module")
@@ -272,6 +272,13 @@ def test_shipment_yaml_values_fill_input_cells(tmp_path):
     assert cr.entry.cell("mrn").value == "26PORS0001i"
 
 
-def test_scanned_case_is_refused(tmp_path):
-    with pytest.raises(W.ActionError, match="OCR"):
-        W.run_case(DIRS["C05"], AS_OF, tmp_path / "runs")
+def test_scanned_case_runs_with_ocr_marks(built, kb, tmp_path):
+    """8단계: 스캔본 C05도 끝까지 돈다. OCR로 읽은 값은 출처에 '(OCR)' 표시(계획 E), 승인 조건에는 넣지 않음."""
+    g, res, e = built["C05"]
+    assert e.info["ocr_docs"] == "HBL, CI, PL"
+    assert e.cell("house_no").origin.startswith("HBL(OCR)") and e.cell("house_no").value == "MLLSGN2612-0314"
+    assert [f for f in res.findings if f.severity in ("WARN", "ERROR")] == []
+    md = render_markdown(g, res, kb, e, state="NEEDS_REVIEW", trace={})
+    assert "스캔본 글자 인식(OCR): HBL, CI, PL" in md
+    run = W.run_case(DIRS["C05"], AS_OF, tmp_path / "runs")
+    assert run.entry.cell("gross_kg").value == "4580.000"

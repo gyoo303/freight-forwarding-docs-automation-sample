@@ -142,6 +142,11 @@ def build_entry(g: OntologyGraph, res: ValidationResult, kb: KnowledgeBase, ship
         return g.target(td, "PARTY_ROLE", role=role) if td is not None else None
 
     dn = ctx.doc_name(td)
+    # 스캔본에서 글자 인식(OCR)으로 읽은 서류는 출처에 표시(8단계 계획 E, D-2026-12-10-56). 승인 조건에는 넣지 않는다
+    docs = [d for d in (td, ctx.ci, ctx.pl) if d is not None]
+    ocr_docs = [ctx.doc_name(d) for d in docs if getattr(d, "has_text_layer", True) is False]
+    if ctx.doc_name(td) in ocr_docs:
+        dn = f"{dn}(OCR)"
     # 1~8 운항·관리 정보
     raw["mrn"] = (ship.get("mrn"), "shipment.yaml mrn(선사 제공)", "", "")
     raw["msn"] = (ship.get("msn"), "shipment.yaml msn(선사 제공)", "", "")
@@ -197,7 +202,7 @@ def build_entry(g: OntologyGraph, res: ValidationResult, kb: KnowledgeBase, ship
     hs = sorted({re.sub(r"\D", "", li.hs_code or "")[:6] for li in ctx.lines() if li.hs_code})  # type: ignore[attr-defined]
     hs = [h for h in hs if len(h) == 6]
     if len(hs) == 1:
-        raw["hs6"] = (hs[0], "CI 품목 HS 6단위(모두 같음)", "", "")
+        raw["hs6"] = (hs[0], "CI" + ("(OCR)" if "CI" in ocr_docs else "") + " 품목 HS 6단위(모두 같음)", "", "")
     else:
         raw["hs6"] = (None, "CI 품목 HS", "", f"CI 품목 HS 6단위가 {len(hs)}종({', '.join(hs)}): 조건부 칸이라 비워 두고 확인 필요(D-2026-12-10-44)" if hs else "")
     # 15~16 수량
@@ -284,7 +289,8 @@ def build_entry(g: OntologyGraph, res: ValidationResult, kb: KnowledgeBase, ship
     info = {"master_no": str(getattr(td, "master_no", "") or ""), "transport_doc": dn,
             "voyage_no": str(getattr(conv, "voyage_no", "") or "") if form == "FORM2" else "",
             "port_of_loading": getattr(g.target(ctx.shipment, "LOADED_AT"), "un_locode", None) or getattr(g.target(ctx.shipment, "LOADED_AT"), "iata_code", None) or "",
-            "port_of_discharge": getattr(pod, "un_locode", None) or getattr(pod, "iata_code", None) or ""}
+            "port_of_discharge": getattr(pod, "un_locode", None) or getattr(pod, "iata_code", None) or "",
+            "ocr_docs": ", ".join(ocr_docs)}
     return ManifestEntry(ctx.shipment.key, form, spec["title"], out, {k: v for k, v in info.items() if v})
 
 

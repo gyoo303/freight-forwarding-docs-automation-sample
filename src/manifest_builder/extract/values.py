@@ -51,6 +51,7 @@ class ExtractedDoc:
     file_name: str
     file_sha256: str
     has_text_layer: bool
+    ocr: str = ""                       # 스캔본이면 인식 엔진(예: 'rapidocr 3.10.1 PP-OCRv6_small'). 텍스트 PDF는 빈 문자열
     fields: dict[str, Extracted] = field(default_factory=dict)
     items: list[dict[str, Extracted]] = field(default_factory=list)      # CI 품목
     containers: list[dict[str, Extracted]] = field(default_factory=list)
@@ -120,7 +121,7 @@ def verify_grounding(quote: str, value: Any, page_text: str) -> str | None:
     q, page = _gnorm(quote), _gnorm(page_text)
     if not q or q not in page:
         return "QUOTE_NOT_FOUND"
-    if value is None or isinstance(value, bool):
+    if value is None or isinstance(value, bool) or value == []:   # [] = '없음' 표기(예: 환적 N/A). 인용만 확인
         return None
     if isinstance(value, (int, Decimal)):
         nums = {to_decimal(n) for n in re.findall(r"\d[\d,]*(?:\.\d+)?", q)}

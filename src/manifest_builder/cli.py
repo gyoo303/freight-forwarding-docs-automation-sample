@@ -163,12 +163,16 @@ def _eval_extract(root: str) -> int:
     for d in sorted(p for p in Path(root).iterdir() if (p / "_answer_key.json").exists()):
         ext = extract_case(d)
         if ext.needs_ocr and not ext.docs:
-            print(f"{d.name}: 스캔본 {len(ext.needs_ocr)}개, OCR 필요(8단계)")
+            print(f"{d.name}: 스캔본 {len(ext.needs_ocr)}개를 읽지 못함(OCR 엔진 없음·캐시 없음)")
+            for e in ext.errors:
+                print(f"  - {e}")
+            bad += 1
             continue
         checks = compare_case(d, ext)
         s = summarize(checks)
         total = s["MATCH"] + s["MISMATCH"] + s["MISSING"]
-        print(f"{d.name}: 일치 {s['MATCH']}/{total}, 서류에 없음 {s['NOT_ON_DOC']}")
+        ocr = f", OCR 서류 {len(ext.ocr_docs)}개" if ext.ocr_docs else ""
+        print(f"{d.name}: 일치 {s['MATCH']}/{total}, 틀림 {s['MISMATCH']}, 확인 불가 {s['MISSING']}, 서류에 없음 {s['NOT_ON_DOC']}{ocr}")
         for c in checks:
             if c.status in ("MISMATCH", "MISSING"):
                 bad += 1

@@ -19,6 +19,10 @@ from manifest_builder.knowledge.compiler import compile_knowledge
 from .conftest import CASE_DIRS
 
 TEXT_CASES = [d for d in CASE_DIRS if d.name[:3] in ("C01", "C02", "C03", "C04")]
+SCAN_CASE = next(d for d in CASE_DIRS if d.name[:3] == "C05")
+DEGRADED = Path(__file__).parent / "fixtures" / "ocr_degraded" / "C05_SEA-FCL_VNCLI-KRPUS_DEGRADED"
+# C05 원본 스캔에서 확인 불가로 남는 값(틀린 값 아님): CI 품명 '100%' 단어 OCR 점수 0.8926 < 0.90
+C05_EXPECTED_MISSING = {"commercial_invoice.items[0].desc", "commercial_invoice.items[1].desc"}
 EXPECTED_HITS = yaml.safe_load((Path(__file__).parent / "expected" / "knowledge_hits.yaml").read_text(encoding="utf-8"))
 
 
@@ -36,9 +40,22 @@ def test_not_on_doc_list_is_closed():
                                ("HAWB", "transport_doc.measurement_cbm"), ("*", "dangerous_goods")}
 
 
-def test_scanned_case_needs_ocr(extractions):
+def test_scanned_case_read_by_ocr(extractions):
+    """8단계 기준(계획 F): C05 정답지 대비 틀린 값 0개. 확인 불가는 허용하되 목록을 고정한다."""
     c05 = extractions["C05"]
-    assert len(c05.needs_ocr) == 3 and not c05.docs and not c05.errors
+    assert not c05.needs_ocr and not c05.errors and len(c05.ocr_docs) == 3
+    assert all(d.ocr == "rapidocr 3.10.1 PP-OCRv6_small" and not d.has_text_layer for d in c05.docs.values())
+    checks = compare_case(SCAN_CASE, c05)
+    assert [c for c in checks if c.status == "MISMATCH"] == []
+    assert {c.path for c in checks if c.status == "MISSING"} == C05_EXPECTED_MISSING
+
+
+def test_degraded_scan_gives_unknown_not_wrong():
+    """계획 F: 기울기·저해상도·흐림·잡티를 준 변형본. 틀린 값 대신 확인 불가가 나와야 한다."""
+    ext = extract_case(DEGRADED)
+    checks = compare_case(DEGRADED, ext)
+    assert [c for c in checks if c.status == "MISMATCH"] == []
+    assert sum(c.status == "MISSING" for c in checks) > 0
 
 
 def test_every_value_is_grounded(extractions):
@@ -47,6 +64,9 @@ def test_every_value_is_grounded(extractions):
             values = list(doc.fields.items()) + [(k, v) for it in doc.items for k, v in it.items()] + \
                      [(k, v) for c in doc.containers for k, v in c.items()]
             for k, v in values:
+                if doc.ocr and v.status == "UNKNOWN":       # OCR 안전장치가 버린 값은 사유가 있어야 함
+                    assert v.note.startswith("[OCR]"), (cid, doc.doc_type, k, v)
+                    continue
                 assert v.status in ("EXTRACTED", "DERIVED", "ABSENT"), (cid, doc.doc_type, k, v)
                 if v.status in ("EXTRACTED", "DERIVED"):
                     assert v.quote and v.page == 1, (cid, doc.doc_type, k)

@@ -21,7 +21,7 @@ from .conftest import CASE_DIRS, build_case_graph
 
 EXP = yaml.safe_load((Path(__file__).parent / "expected" / "findings.yaml").read_text(encoding="utf-8"))
 AS_OF = date.fromisoformat(EXP["as_of"])
-PDF_CASES = ["C01", "C02", "C03", "C04"]          # 텍스트 PDF. C05는 스캔본(정답지 그래프)
+PDF_CASES = ["C01", "C02", "C03", "C04", "C05"]   # 모두 서류 PDF 추출 그래프(C05는 스캔본 OCR, 8단계)
 DIRS = {d.name[:3]: d for d in CASE_DIRS}
 
 
@@ -37,7 +37,7 @@ def reg(ont):
 
 @pytest.fixture(scope="module")
 def results(ont, kb, reg, extractions):
-    """케이스별 판단 결과: C01~C04는 PDF 추출 그래프, C05는 정답지 그래프."""
+    """케이스별 판단 결과: 서류 PDF 추출 그래프(C05는 OCR)."""
     out = {}
     for c, d in DIRS.items():
         g = build_graph(d, extractions[c]) if c in PDF_CASES else build_case_graph(ont, d)
@@ -78,7 +78,7 @@ def test_no_false_alarm_on_clean_case(results):
 def test_answer_key_graph_gives_same_result(ont, kb, reg, results, case):
     """PDF 그래프와 정답지 그래프의 판단 결과가 같다(정답지에 칸이 없는 정보는 제외)."""
     ak = run_validation(build_case_graph(ont, DIRS[case]), kb, AS_OF, reg)
-    omit = set(EXP["answer_key_omits"].get(case, []))
+    omit = set(EXP["answer_key_omits"].get(case, [])) | set(EXP["ocr_unknown"].get(case, []))
     pdf = {k: v for k, v in _issues(results[case]).items() if k not in omit}
     assert _issues(ak) == pdf
 
@@ -150,7 +150,9 @@ def test_cards_cannot_lower_law_findings(results):
 
 def test_dg_policy_requires_review(results):
     assert results["C04"].needs_review and any(a["dk_id"] == "DK-DG-002" and a["enforce"] for a in results["C04"].approvals)
-    assert not results["C05"].needs_review
+    # C05: CI 품명이 OCR 확인 불가 → 리튬 카드(DK-DG-001) 판단 불가, 승인 조건(DK-DG-002)은 값이 불확실하면 보수적으로 건다
+    assert results["C05"].needs_review
+    assert sorted(r.split()[0] for r in results["C05"].review_reasons) == ["DK-DG-001", "DK-DG-002"]
 
 
 def test_record_findings_into_graph(ont, kb, reg, extractions):

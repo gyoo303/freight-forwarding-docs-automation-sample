@@ -1,6 +1,8 @@
 """케이스 폴더 → 서류별 추출 결과(설계 3-1-2의 '양식 파서' 단계).
 
-- 텍스트 레이어가 없는 스캔본은 파싱하지 않고 OCR 필요로 표시(8단계)
+- 텍스트 레이어가 없는 스캔본은 글자 인식(OCR) 후 같은 양식 파서로 읽는다(8단계, extract/ocr.py)
+  OCR 값에는 안전장치(숫자 형식·신뢰도·서류 간 대조, extract/ocr_checks.py)를 더 건다
+  OCR 엔진을 쓸 수 없고 캐시도 없으면 needs_ocr로 남긴다
 - 양식 파서 값도 근거 검사를 통과해야 EXTRACTED로 남는다. 실패하면 UNKNOWN + 사유
 """
 
@@ -9,8 +11,10 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
+from . import ocr as ocr_engine
 from .forms import UnknownForm, parse_document
-from .layout import EXTRACTOR_ID, EXTRACTOR_VERSION, PdfDoc, load_pdf
+from .layout import EXTRACTOR_ID, EXTRACTOR_VERSION, PdfDoc, load_pdf, load_scanned
+from .ocr_checks import apply_doc_checks, cross_check
 from .values import Extracted, ExtractedDoc, verify_grounding
 
 DOC_TYPES = ("HBL", "HAWB", "CI", "PL")
@@ -20,7 +24,8 @@ DOC_TYPES = ("HBL", "HAWB", "CI", "PL")
 class CaseExtraction:
     case_id: str
     docs: dict[str, ExtractedDoc] = field(default_factory=dict)
-    needs_ocr: list[str] = field(default_factory=list)       # 파일명
+    needs_ocr: list[str] = field(default_factory=list)       # 파일명(OCR을 못 한 스캔본)
+    ocr_docs: list[str] = field(default_factory=list)        # 파일명(OCR로 읽은 스캔본)
     errors: list[str] = field(default_factory=list)
     extractor: str = f"{EXTRACTOR_ID}/{EXTRACTOR_VERSION}"
 
@@ -58,8 +63,13 @@ def extract_case(case_dir: Path) -> CaseExtraction:
             continue
         pdf = load_pdf(pdf_path)
         if not pdf.has_text_layer:
-            out.needs_ocr.append(pdf_path.name)
-            continue
+            try:
+                pdf = load_scanned(pdf_path, pdf.sha256, ocr_engine.recognize(pdf_path, pdf.sha256))
+            except ocr_engine.OcrUnavailable as exc:
+                out.needs_ocr.append(pdf_path.name)
+                out.errors.append(f"{pdf_path.name}: {exc}")
+                continue
+            out.ocr_docs.append(pdf_path.name)
         try:
             doc = parse_document(pdf)
         except UnknownForm as exc:
@@ -68,5 +78,10 @@ def extract_case(case_dir: Path) -> CaseExtraction:
         if doc.doc_type != dtype:
             out.errors.append(f"{pdf_path.name}: 파일명({dtype})과 양식({doc.form_id})이 다름")
             continue
-        out.docs[dtype] = ground_all(doc, _source_text(pdf))
+        doc = ground_all(doc, _source_text(pdf))
+        if pdf.ocr is not None:
+            doc.ocr = f"{pdf.ocr['engine']} {pdf.ocr['engine_version']} {pdf.ocr['model']}"
+            doc = apply_doc_checks(doc, pdf.ocr)
+        out.docs[dtype] = doc
+    cross_check(out.docs)
     return out
