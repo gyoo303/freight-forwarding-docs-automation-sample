@@ -223,8 +223,8 @@ def _eval_extract(root: str) -> int:
         checks = compare_case(d, ext)
         s = summarize(checks)
         total = s["MATCH"] + s["MISMATCH"] + s["MISSING"]
-        ocr = f", AI 판독 서류 {len(ext.read_docs)}개" if ext.read_docs else ""
-        print(f"{d.name}: 일치 {s['MATCH']}/{total}, 틀림 {s['MISMATCH']}, 확인 불가 {s['MISSING']}, 서류에 없음 {s['NOT_ON_DOC']}{ocr}")
+        rd = f", AI 판독 서류 {len(ext.read_docs)}개" if ext.read_docs else ""
+        print(f"{d.name}: 일치 {s['MATCH']}/{total}, 틀림 {s['MISMATCH']}, 확인 불가 {s['MISSING']}, 서류에 없음 {s["NOT_ON_DOC"]}{rd}")
         for c in checks:
             if c.status in ("MISMATCH", "MISSING"):
                 bad += 1
