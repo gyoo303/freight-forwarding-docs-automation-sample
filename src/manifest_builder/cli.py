@@ -125,7 +125,12 @@ def _print_run(cr) -> None:  # type: ignore[no-untyped-def]
     todo = e.by_status("INPUT", "CHECK")
     print(f"입력·확인 필요 칸 {len(todo)}개: " + ", ".join(f"{c.key}({c.status})" for c in todo))
     blockers = approval_blockers(cr, None)
-    print("승인 가능" if not blockers else f"승인 전 처리할 것 {len(blockers)}가지(manifest approve가 거부 사유를 보여줌)")
+    if blockers:
+        print(f"승인 전 처리할 것 {len(blockers)}가지:")
+        for b in blockers:
+            print(f"  - {b}")
+    else:
+        print("승인 가능")
     print("결과물: report.md, report.html, manifest_draft.xlsx, findings.json, trace.json, action_log.jsonl")
 
 
@@ -277,6 +282,16 @@ def main(argv: list[str] | None = None) -> int:
     ps.add_argument("pdf")
     ps.add_argument("reading_json")
     ps.add_argument("--reader", required=True, help="판독한 모델 이름(예: claude-opus-5-5)")
+    pin = sub.add_parser("intake", help="새 건 서류를 케이스 폴더로 정리(내용으로 서류 종류 판별, 이름 규칙, 원본 보관, shipment.yaml)")
+    pin.add_argument("inputs", nargs="+", help="PDF 파일 또는 폴더(폴더는 바로 아래 파일만)")
+    pin.add_argument("--case", required=True, help="케이스 번호 3자리(예: C06)")
+    pin.add_argument("--label", help="폴더 이름 뒤 설명(예: SEA-FCL_CNSHA-KRPUS)")
+    pin.add_argument("--type", action="append", default=[], metavar="파일=종류", help="스캔본 등 내용으로 못 정한 서류의 종류(HBL|HAWB|CI|PL). 여러 번 가능")
+    pin.add_argument("--eta", help="입항 예정일 YYYY-MM-DD")
+    pin.add_argument("--eta-source", help="PRE_ALERT | CARRIER_TRACKING | TERMINAL_SCHEDULE | MANUAL(기본)")
+    pin.add_argument("--by", help="정리한 사람·에이전트 이름(intake.json에 기록)")
+    pin.add_argument("--inbox", help="케이스 폴더를 만들 위치(기본 inbox/, MANIFEST_INBOX)")
+    pin.add_argument("--dry-run", action="store_true", help="판별 결과만 보여 주고 만들지 않음")
     px = sub.add_parser("export", help="ExportManifest: 승인된 건을 제출용 엑셀로")
     px.add_argument("run_dir")
     args = parser.parse_args(argv)
@@ -286,6 +301,10 @@ def main(argv: list[str] | None = None) -> int:
         return _reading_tasks(args.case_dir, args.out)
     if args.cmd == "submit-reading":
         return _submit_reading(args.pdf, args.reading_json, args.reader)
+    if args.cmd == "intake":
+        from .intake import cmd_intake
+
+        return cmd_intake(args)
     if args.cmd == "repro":
         from .repro import cmd_repro
 

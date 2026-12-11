@@ -12,6 +12,9 @@ uv run pytest           # 테스트
 uv run manifest repro --n 100 --procs 10 --out runs/repro/repro_100.json   # 재현성 검사(P3): 케이스 10개 × 100번 해시 동일 + 입력을 바꾸면 해시가 바뀌는지(민감도)
 uv run manifest check   # 온톨로지·규칙 카탈로그·법령 스냅샷·지식 카드 점검
 uv run manifest eval-extract                              # 샘플 PDF 추출 결과를 정답지와 비교
+uv run manifest intake ~/Downloads/prealert --case C06 --eta 2026-12-20 --eta-source PRE_ALERT   # 받은 서류 → inbox/C06/(내용으로 종류 판별, 원본 보관). 스캔본은 --type 파일=종류
+uv run manifest reading-tasks inbox/C06   # 스캔본·처음 보는 양식: 판독용 페이지 이미지·작업 목록
+uv run manifest submit-reading inbox/C06/C06_CI_SCAN0002.pdf answer.json --reader <모델>   # 에이전트 판독 저장
 uv run manifest run samples/C04_SEA-FCL_CNNGB-KRINC --as-of 2026-12-11   # 판단 + 초안 엑셀·리포트(md, html) → runs/<run_id>/
 uv run manifest confirm runs/<run_id> mrn 26YSLN0418i --by 김담당          # 칸 값 입력(사람)
 uv run manifest override runs/<run_id> R-SGC-01 --reason-code CORRECTED_DOC --comment "정정 B/L 수령" --by 김담당
@@ -23,4 +26,5 @@ cp .env.example .env    # 참조 데이터 갱신용 API 키(판단 실행에는
 
 - 온톨로지 정의: `src/manifest_builder/ontology/*.yaml`
 - 법정 규칙 카탈로그: `src/manifest_builder/rules/catalog.yaml`
+- 에이전트 작업 절차: `.agents/skills/manifest-builder/SKILL.md` (참고 문서는 `uv run python -m manifest_builder.skill_refs`로 생성)
 - 설계: `docs/DESIGN_PLAN.md`

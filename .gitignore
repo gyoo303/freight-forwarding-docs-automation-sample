@@ -52,6 +52,8 @@ reference_data/raw/**
 
 # ── Project outputs (DESIGN_PLAN 3-4, 3-5) ─────
 runs/
+# 실제 입력 서류(manifest intake, 3-1-7). 회사 서류는 저장소에 올리지 않는다
+inbox/
 .cache/
 *.log
 
