@@ -52,11 +52,11 @@ class ActionError(Exception):
 
 
 class ReadingNeeded(ActionError):
-    """스캔본·처음 보는 양식인데 저장된 판독이 없음 → 에이전트 판독 후 다시 run(3-1-6)."""
+    """스캔본·처음 보는 양식이거나 양식 파서가 필수 값을 못 읽었는데(보충 판독, D-2026-12-10-77) 저장된 판독이 없음 → 에이전트 판독 후 다시 run(3-1-6)."""
 
     def __init__(self, case_dir: Path, tasks: list[ReadingTask]):
         self.case_dir, self.tasks = case_dir, tasks
-        lines = [f"{case_dir.name}: 판독이 필요한 서류 {len(tasks)}개(스캔본·처음 보는 양식). 판단을 시작하지 않았습니다"]
+        lines = [f"{case_dir.name}: 판독이 필요한 서류 {len(tasks)}개(스캔본·처음 보는 양식·보충 판독). 판단을 시작하지 않았습니다"]
         lines += [f"  - {t.file} ({t.doc_type}, {t.reason})" for t in tasks]
         lines.append(f"  → manifest reading-tasks {case_dir} 로 페이지 이미지를 만들고, 판독 후 manifest submit-reading 으로 제출")
         super().__init__("\n".join(lines))

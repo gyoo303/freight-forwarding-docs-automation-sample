@@ -94,6 +94,21 @@ class ManifestEntry:
         return hashlib.sha256(json.dumps(self.to_dict(), ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+# 적하목록 칸 → 운송서류 값(보충 판독 출처 표시용). {role}은 칸 키 앞부분(consignee/shipper/notify)
+_SUPP_SOURCE = {"house_no": "house_no", "vessel_name": "vessel_or_flight", "flight_no": "vessel_or_flight",
+                "consignee_name": "{role}", "shipper_name": "{role}", "notify_name": "{role}",
+                "description": "description_head", "packages": "packages", "package_code": "package_unit",
+                "gross_kg": "gross_weight_kg", "measurement_cbm": "measurement_cbm", "loaded_on": "on_board_date"}
+
+
+def _ai_field(g: OntologyGraph, doc: Any, fieldname: str) -> bool:
+    for fv in g.targets(doc, "HAS_FIELD"):
+        if fv.field == fieldname:  # type: ignore[attr-defined]
+            ev = g.target(fv, "SUPPORTED_BY")
+            return ev is not None and ev.extractor_id == "agent_reading"  # type: ignore[attr-defined]
+    return False
+
+
 def load_company(path: Path = COMPANY_YAML) -> dict[str, str]:
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
 
@@ -222,6 +237,29 @@ def build_entry(g: OntologyGraph, res: ValidationResult, kb: KnowledgeBase, ship
     raw["loaded_on"] = (_yymmdd(ctx.loaded_on()), f"{dn} 적재일(on board)" if form == "FORM2" else f"{dn} 운항일",
                         q(td, "on_board_date"), "")
 
+    # 보충 판독으로 채운 서류 값은 출처에 '(AI 보충 판독)' 표시(D-2026-12-10-77). 서류 전체를 판독한 경우는 위 '(AI 판독)'
+    supp: list[str] = []
+    for key, fname in _SUPP_SOURCE.items():
+        if key in raw and td is not None and not getattr(td, "reader", None) and _ai_field(g, td, fname.format(role=key.split("_")[0])):
+            v, src, quote, note = raw[key]
+            raw[key] = (v, f"{src}(AI 보충 판독)", quote, note)
+    for d in docs:
+        if getattr(d, "reader", None):
+            continue
+        for fv in g.targets(d, "HAS_FIELD"):
+            ev = g.target(fv, "SUPPORTED_BY")
+            if ev is not None and ev.extractor_id == "agent_reading":  # type: ignore[attr-defined]
+                supp.append(f"{ctx.doc_name(d)} {fv.field}")  # type: ignore[attr-defined]
+    supp_readers = sorted({str(ev.extractor_version).split(" ", 2)[-1] for d in docs if not getattr(d, "reader", None)
+                           for fv in g.targets(d, "HAS_FIELD") if (ev := g.target(fv, "SUPPORTED_BY")) is not None
+                           and ev.extractor_id == "agent_reading"})  # type: ignore[attr-defined]
+    disagree = []
+    for d in docs:
+        for fv in g.targets(d, "HAS_FIELD"):
+            att = sorted(g.targets(fv, "HAS_ATTEMPT"), key=lambda a: a.attempt_no)  # type: ignore[attr-defined]
+            if len(att) == 2 and att[0].grounded:  # type: ignore[attr-defined]
+                disagree.append(f"{ctx.doc_name(d)} {fv.field}: 파서 '{att[0].quote}' / 판독 '{att[1].quote}'")  # type: ignore[attr-defined]
+
     # 판단 결과 → 칸
     linked: dict[str, list[str]] = {}
     for f in res.findings:
@@ -291,7 +329,9 @@ def build_entry(g: OntologyGraph, res: ValidationResult, kb: KnowledgeBase, ship
             "voyage_no": str(getattr(conv, "voyage_no", "") or "") if form == "FORM2" else "",
             "port_of_loading": getattr(g.target(ctx.shipment, "LOADED_AT"), "un_locode", None) or getattr(g.target(ctx.shipment, "LOADED_AT"), "iata_code", None) or "",
             "port_of_discharge": getattr(pod, "un_locode", None) or getattr(pod, "iata_code", None) or "",
-            "read_docs": ", ".join(read_docs), "readers": ", ".join(readers)}
+            "read_docs": ", ".join(read_docs), "readers": ", ".join(readers),
+            "supplemented": ", ".join(sorted(supp)), "supplement_readers": ", ".join(supp_readers),
+            "disagreements": " | ".join(sorted(disagree))}
     return ManifestEntry(ctx.shipment.key, form, spec["title"], out, {k: v for k, v in info.items() if v})
 
 

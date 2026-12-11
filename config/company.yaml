@@ -2,3 +2,7 @@
 # 샘플용 가상 회사. 실제 도입 시 회사 상호(25자 이내)와 세관 등록 영문부호(4자리)로 바꾼다.
 forwarder_name: HANBIT GLOBAL LOGISTICS   # AN..25
 forwarder_code: HBGL                      # AN 4
+
+# 보충 판독(D-2026-12-10-77): 텍스트 PDF에서 양식 파서가 필수 값을 못 읽으면 에이전트 판독으로 채운다.
+# false면 끄고 그 칸은 확인 불가로 둔다(페이지 이미지를 판독 모델 회사로 보내지 않음, D-2026-12-10-60)
+supplement_reading: true

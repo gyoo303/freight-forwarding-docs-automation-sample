@@ -1,0 +1,91 @@
+{
+  "case_id": "C08",
+  "title": "SEA FCL / 요코하마 -> 부산 / 수취식 B/L + 이미지 선적도장(보충 판독 시험)",
+  "mode": "SEA",
+  "load_type": "FCL",
+  "transport_doc": {
+    "type": "HBL",
+    "form": "B",
+    "house_no": "SOLYOK2612-0094",
+    "master_no": "PORS2612YOK0359",
+    "shipper": "HAMADA PRECISION MACHINERY CO., LTD.",
+    "consignee": "DONGBANG MACHINE TOOLS CO., LTD.",
+    "notify": "SAME AS CONSIGNEE",
+    "vessel_or_flight": "PAN KANTO 2649W",
+    "port_of_loading": "JPYOK",
+    "port_of_discharge": "KRPUS",
+    "on_board_date": "2026-12-10",
+    "eta": "2026-12-13",
+    "packages": 120,
+    "package_unit": "PACKAGES",
+    "gross_weight_kg": 9912,
+    "measurement_cbm": 60,
+    "containers": [
+      {
+        "no": "TCKU7152881",
+        "seal": "JP4410391",
+        "type": "40'HC"
+      },
+      {
+        "no": "SKLU4488359",
+        "seal": "JP4410392",
+        "type": "40'HC"
+      }
+    ],
+    "description": "CNC LATHE SPINDLE UNIT, BALL SCREW ASSEMBLY, LINEAR GUIDE RAIL AND BLOCK SET HS CODE: 8466.93 / 8483.40 / 8482.10 INVOICE NO. HPM-26-1150",
+    "dangerous_goods_declared": false
+  },
+  "commercial_invoice": {
+    "no": "HPM-26-1150",
+    "date": "2026-12-05",
+    "incoterms": "FOB YOKOHAMA",
+    "currency": "USD",
+    "total_amount": 154200,
+    "consignee": "DONGBANG MACHINE TOOLS CO., LTD.",
+    "origin": "JAPAN",
+    "items": [
+      {
+        "desc": "CNC LATHE SPINDLE UNIT HP-S200 (BT40)",
+        "hs": "8466.93",
+        "qty": 12,
+        "unit": "SETS",
+        "unit_price": 6850,
+        "amount": 82200
+      },
+      {
+        "desc": "BALL SCREW ASSEMBLY 40MM X 1200MM",
+        "hs": "8483.40",
+        "qty": 48,
+        "unit": "PCS",
+        "unit_price": 920,
+        "amount": 44160
+      },
+      {
+        "desc": "LINEAR GUIDE RAIL AND BLOCK SET 35MM",
+        "hs": "8482.10",
+        "qty": 192,
+        "unit": "SETS",
+        "unit_price": 145,
+        "amount": 27840
+      }
+    ]
+  },
+  "packing_list": {
+    "packages": 120,
+    "package_unit": "PACKAGES",
+    "net_weight_kg": 8928,
+    "gross_weight_kg": 9912,
+    "measurement_cbm": 60
+  },
+  "dangerous_goods": null,
+  "injected_errors": [
+    {
+      "field": "on_board_date",
+      "docs": [
+        "HBL"
+      ],
+      "hbl": "SHIPPED ON BOARD DEC 10. 2026 (이미지 도장, 텍스트 레이어 없음)",
+      "note": "오류 아님. 수취식 B/L(발행 12-09) + 선적 도장 이미지. 양식 파서는 적재일을 못 읽음 -> 보충 판독으로 채워야 함(D-2026-12-10-77)"
+    }
+  ]
+}

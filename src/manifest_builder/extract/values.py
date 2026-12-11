@@ -55,6 +55,8 @@ class ExtractedDoc:
     fields: dict[str, Extracted] = field(default_factory=dict)
     items: list[dict[str, Extracted]] = field(default_factory=list)      # CI 품목
     containers: list[dict[str, Extracted]] = field(default_factory=list)
+    supplement: dict[str, str] = field(default_factory=dict)       # 보충 판독으로 채운 칸 → 판독자(D-2026-12-10-77)
+    disagreements: dict[str, tuple[str, str, str]] = field(default_factory=dict)   # 칸 → (파서 값, 판독 값, 판독자)
 
     def value(self, name: str) -> Any:
         f = self.fields.get(name)

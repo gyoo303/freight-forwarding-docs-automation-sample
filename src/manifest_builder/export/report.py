@@ -66,6 +66,11 @@ def render_markdown(g: OntologyGraph, res: ValidationResult, kb: KnowledgeBase, 
         L.append(f"- AI 판독({e.info.get('readers', '')}): {e.info['read_docs']}. 스캔본·처음 보는 양식이라 에이전트가 페이지를 읽었고, "
                  "이 서류에서 읽은 값은 출처에 '(AI 판독)'으로 표시. 숫자 형식이 맞지 않거나 판독 불가로 답한 값은 확인 불가로 두었습니다. "
                  "아래 '판독 근거' 표의 이미지로 원본과 대조하세요")
+    if e.info.get("supplemented"):
+        L.append(f"- AI 보충 판독({e.info.get('supplement_readers', '')}): {e.info['supplemented']}. 텍스트 PDF 양식 파서가 못 읽은 필수 값만 "
+                 "에이전트 판독으로 채웠습니다(출처 '(AI 보충 판독)'). 아래 '판독 근거' 이미지로 원본과 대조하세요. 양식 파서 개선 대상")
+    if e.info.get("disagreements"):
+        L.append(f"- 파서·판독 불일치(파서 값 사용): {e.info['disagreements']}. 어느 쪽이 맞는지 원본으로 확인하세요(양식 파서 점검 대상)")
     L.append("")
     L.append("## 결론")
     L.append("")

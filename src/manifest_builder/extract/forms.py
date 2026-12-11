@@ -258,10 +258,11 @@ def parse_hbl_b(doc: PdfDoc) -> ExtractedDoc:
         f["transshipment"] = x if ok else replace(x, candidates=tuple(c for r in rs if not r.code for c in r.candidates))
     desc_cell = _goods(doc, r"\(20\)")
     obd = None
-    if desc_cell:
-        for i, ln in enumerate(desc_cell.lines):
-            if ln.upper().startswith("SHIPPED ON BOARD") and i + 1 < len(desc_cell.lines):
-                obd = (parse_doc_date(desc_cell.lines[i + 1]), desc_cell.lines[i + 1])
+    if desc_cell:      # 선적 도장(기울어진 글자 줄)을 먼저, 없으면 본문 줄에서 찾는다(D-2026-12-10-78)
+        for lines in (list(desc_cell.stamps), desc_cell.lines):
+            for i, ln in enumerate(lines):
+                if ln.upper().startswith("SHIPPED ON BOARD") and i + 1 < len(lines) and obd is None:
+                    obd = (parse_doc_date(lines[i + 1]), lines[i + 1])
     f["on_board_date"] = Extracted.of(obd[0] if obd else None, desc_cell, obd[1] if obd else "", "" if obd else "SHIPPED ON BOARD 표시 없음")
     _goods_fields(out, doc, r"\(18\)", r"\(19\)", r"\(20\)", r"\(21\)", r"\(22\)", "HBL_B")
     c = find_cell(doc, r"\(10\) Type of move")

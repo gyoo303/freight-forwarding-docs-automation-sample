@@ -1,0 +1,392 @@
+{
+ "doc_type": "HBL",
+ "file": "C08_HBL_SOLYOK2612-0094-HBL.pdf",
+ "key": "e9639ff2670937a3-r1",
+ "read_at": "2026-12-11T21:04:14+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [
+   {
+    "container_no": {
+     "bbox": [
+      95,
+      433,
+      179,
+      441
+     ],
+     "status": "READ",
+     "text": "TCKU7152881"
+    },
+    "seal_no": {
+     "bbox": [
+      129,
+      443,
+      202,
+      452
+     ],
+     "status": "READ",
+     "text": "JP4410391"
+    },
+    "size_type": {
+     "bbox": [
+      95,
+      454,
+      133,
+      463
+     ],
+     "status": "READ",
+     "text": "40'HC"
+    }
+   },
+   {
+    "container_no": {
+     "bbox": [
+      95,
+      465,
+      179,
+      473
+     ],
+     "status": "READ",
+     "text": "SKLU4488359"
+    },
+    "seal_no": {
+     "bbox": [
+      129,
+      475,
+      202,
+      484
+     ],
+     "status": "READ",
+     "text": "JP4410392"
+    },
+    "size_type": {
+     "bbox": [
+      95,
+      486,
+      133,
+      495
+     ],
+     "status": "READ",
+     "text": "40'HC"
+    }
+   }
+  ],
+  "doc_type": "BILL_OF_LADING",
+  "fields": {
+   "bl_no": {
+    "bbox": [
+     509,
+     54,
+     646,
+     65
+    ],
+    "status": "READ",
+    "text": "SOLYOK2612-0094"
+   },
+   "consignee_address": {
+    "bbox": [
+     95,
+     131,
+     429,
+     154
+    ],
+    "status": "READ",
+    "text": "57, SEONGSAN-RO 101BEON-GIL, SEONGSAN-GU\nCHANGWON-SI, GYEONGSANGNAM-DO 51567, KOREA"
+   },
+   "consignee_name": {
+    "bbox": [
+     95,
+     118,
+     348,
+     127
+    ],
+    "status": "READ",
+    "text": "DONGBANG MACHINE TOOLS CO., LTD."
+   },
+   "consignee_phone": {
+    "bbox": [
+     135,
+     158,
+     254,
+     168
+    ],
+    "status": "READ",
+    "text": "+82-55-280-0000"
+   },
+   "goods_description": {
+    "bbox": [
+     385,
+     433,
+     660,
+     517
+    ],
+    "status": "READ",
+    "text": "2 X CONTAINER S.T.C.\nCNC LATHE SPINDLE UNIT, BALL SCREW\nASSEMBLY,\nLINEAR GUIDE RAIL AND BLOCK SET\nHS CODE: 8466.93 / 8483.40 / 8482.10\nINVOICE NO. HPM-26-1150\nFREIGHT COLLECT"
+   },
+   "gross_weight": {
+    "bbox": [
+     746,
+     433,
+     814,
+     441
+    ],
+    "status": "READ",
+    "text": "9,912.000"
+   },
+   "gross_weight_unit": {
+    "bbox": [
+     791,
+     443,
+     814,
+     452
+    ],
+    "status": "READ",
+    "text": "KGS"
+   },
+   "issue_date": {
+    "bbox": [
+     707,
+     718,
+     803,
+     727
+    ],
+    "status": "READ",
+    "text": "DEC 09. 2026"
+   },
+   "issue_place": {
+    "bbox": [
+     707,
+     705,
+     771,
+     714
+    ],
+    "status": "READ",
+    "text": "YOKOHAMA"
+   },
+   "issuer_name": {
+    "bbox": [
+     514,
+     129,
+     687,
+     137
+    ],
+    "status": "READ",
+    "text": "SAKURA OCEAN LOGISTICS CO., LTD."
+   },
+   "marks": {
+    "bbox": [
+     95,
+     508,
+     195,
+     559
+    ],
+    "status": "READ",
+    "text": "DONGBANG\nCHANGWON\nP/NO. 1-24\nC/NO. 1-96\nMADE IN JAPAN"
+   },
+   "master_bl_no": {
+    "bbox": [
+     716,
+     54,
+     834,
+     65
+    ],
+    "status": "READ",
+    "text": "PORS2612YOK0359"
+   },
+   "measurement": {
+    "bbox": [
+     860,
+     433,
+     906,
+     441
+    ],
+    "status": "READ",
+    "text": "60.000"
+   },
+   "measurement_unit": {
+    "bbox": [
+     882,
+     443,
+     906,
+     452
+    ],
+    "status": "READ",
+    "text": "CBM"
+   },
+   "notify_address": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "notify_party": {
+    "bbox": [
+     95,
+     206,
+     230,
+     215
+    ],
+    "status": "READ",
+    "text": "SAME AS CONSIGNEE"
+   },
+   "notify_phone": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "on_board_date": {
+    "bbox": [
+     452,
+     537,
+     555,
+     554
+    ],
+    "status": "READ",
+    "text": "DEC 10. 2026"
+   },
+   "packages_count": {
+    "bbox": [
+     346,
+     433,
+     368,
+     441
+    ],
+    "status": "READ",
+    "text": "120"
+   },
+   "packages_unit": {
+    "bbox": [
+     307,
+     443,
+     368,
+     452
+    ],
+    "status": "READ",
+    "text": "PACKAGES"
+   },
+   "place_of_delivery": {
+    "bbox": [
+     214,
+     355,
+     278,
+     365
+    ],
+    "status": "READ",
+    "text": "BUSAN CY"
+   },
+   "place_of_receipt": {
+    "bbox": [
+     261,
+     260,
+     349,
+     270
+    ],
+    "status": "READ",
+    "text": "YOKOHAMA CY"
+   },
+   "port_of_discharge": {
+    "bbox": [
+     95,
+     355,
+     191,
+     365
+    ],
+    "status": "READ",
+    "text": "BUSAN, KOREA"
+   },
+   "port_of_loading": {
+    "bbox": [
+     246,
+     308,
+     365,
+     317
+    ],
+    "status": "READ",
+    "text": "YOKOHAMA, JAPAN"
+   },
+   "shipper_address": {
+    "bbox": [
+     95,
+     68,
+     379,
+     91
+    ],
+    "status": "READ",
+    "text": "2-14-8 SHINYOKOHAMA, KOHOKU-KU\nYOKOHAMA, KANAGAWA 222-0033, JAPAN"
+   },
+   "shipper_name": {
+    "bbox": [
+     95,
+     55,
+     379,
+     64
+    ],
+    "status": "READ",
+    "text": "HAMADA PRECISION MACHINERY CO., LTD."
+   },
+   "shipper_phone": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "transshipment": {
+    "bbox": [
+     716,
+     355,
+     739,
+     365
+    ],
+    "status": "READ",
+    "text": "N/A"
+   },
+   "type_of_move": {
+    "bbox": [
+     509,
+     355,
+     548,
+     365
+    ],
+    "status": "READ",
+    "text": "CY/CY"
+   },
+   "vessel_voyage": {
+    "bbox": [
+     95,
+     308,
+     214,
+     317
+    ],
+    "status": "READ",
+    "text": "PAN KANTO 2649W"
+   }
+  },
+  "items": [],
+  "reader_notes": "on_board_date taken from blue SHIPPED ON BOARD stamp (DEC 10. 2026); issue date in box 26 is DEC 09. 2026. Delivery agent (HANBIT GLOBAL LOGISTICS) not mapped to any key.",
+  "title_text": {
+   "bbox": [
+    625,
+    168,
+    788,
+    182
+   ],
+   "status": "READ",
+   "text": "BILL OF LADING"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "e9639ff2670937a35b166017c7beae92339552f6fa2eacdb7cc38cfed55da11c"
+}

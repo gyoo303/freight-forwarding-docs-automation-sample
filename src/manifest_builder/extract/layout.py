@@ -20,7 +20,7 @@ import pdfplumber
 logging.getLogger("pdfminer").setLevel(logging.ERROR)
 
 EXTRACTOR_ID = "form_parser"
-EXTRACTOR_VERSION = "0.1.0"
+EXTRACTOR_VERSION = "0.2.0"     # 0.2.0: 기울어진 글자(도장)를 칸 본문과 분리(D-2026-12-10-78)
 
 
 def nfkc(s: str) -> str:
@@ -32,10 +32,46 @@ class Cell:
     page: int
     bbox: tuple[Decimal, Decimal, Decimal, Decimal]
     text: str
+    stamps: tuple[str, ...] = ()    # 칸 안의 기울어진 글자(도장) 줄. 본문(text)과 섞지 않는다(D-2026-12-10-78)
 
     @property
     def lines(self) -> list[str]:
         return [ln.strip() for ln in self.text.splitlines() if ln.strip()]
+
+
+def _rotated(ch: dict) -> bool:
+    """글자 변환 행렬에 회전 성분이 있으면 기울어진 글자(도장·스탬프)."""
+    m = ch.get("matrix") or (1, 0, 0, 1, 0, 0)
+    return abs(m[1]) > 1e-3 or abs(m[2]) > 1e-3
+
+
+def _rotated_lines(chars: list[dict]) -> list[str]:
+    """기울어진 글자를 글자 방향 기준으로 줄 묶음(위 → 아래, 왼쪽 → 오른쪽)."""
+    rows: list[list[tuple[float, float, dict]]] = []
+    for ch in chars:
+        a, b = ch["matrix"][0], ch["matrix"][1]
+        norm = (a * a + b * b) ** 0.5 or 1.0
+        x, y = ch["matrix"][4], ch["matrix"][5]                 # 글자 원점(PDF 좌표, y 위쪽)
+        t, n = (a * x + b * y) / norm, (-b * x + a * y) / norm   # 글자 방향 / 수직 방향
+        tol = max(float(ch.get("size") or 8) * 0.5, 1.0)
+        for r in rows:
+            if abs(r[0][1] - n) <= tol:
+                r.append((t, n, ch))
+                break
+        else:
+            rows.append([(t, n, ch)])
+    out = []
+    for r in sorted(rows, key=lambda r: -r[0][1]):
+        r.sort(key=lambda z: z[0])
+        s, prev = "", None
+        for t, _, ch in r:
+            if prev is not None and t - prev > float(ch.get("size") or 8) * 0.9 and not s.endswith(" ") and ch["text"] != " ":
+                s += " "
+            s += ch["text"]
+            prev = t
+        if s.strip():
+            out.append(nfkc(re.sub(r"\s+", " ", s).strip()))
+    return out
 
 
 @dataclass
@@ -82,10 +118,14 @@ def _d(x: float) -> Decimal:
 
 
 def load_pdf(path: Path) -> PdfDoc:
+    """칸 본문은 똑바른 글자만 읽는다. 기울어진 글자(도장)가 본문 줄과 겹치면 한 줄로 섞이기 때문(C07 'FREIGHT SCHOILPLPEECDT ON BOARD').
+    도장 글자는 칸별 stamps 줄과 페이지 텍스트 끝에 따로 붙인다(근거 검사 원문에 포함)."""
     raw = path.read_bytes()
     pdf = pdfplumber.open(path)
     pages = []
     for i, pg in enumerate(pdf.pages, start=1):
+        rot = [c for c in pg.chars if _rotated(c)]
+        body = pg.filter(lambda o: o.get("object_type") != "char" or not _rotated(o)) if rot else pg
         tables = []
         for t in pg.find_tables():
             rows = []
@@ -95,11 +135,15 @@ def load_pdf(path: Path) -> PdfDoc:
                     if bb is None:
                         row.append(None)
                         continue
-                    txt = nfkc(pg.within_bbox(bb).extract_text() or "")
-                    row.append(Cell(i, tuple(_d(v) for v in bb), txt))  # type: ignore[arg-type]
+                    txt = nfkc(body.within_bbox(bb).extract_text() or "")
+                    inside = [c for c in rot if bb[0] <= (c["x0"] + c["x1"]) / 2 <= bb[2] and bb[1] <= (c["top"] + c["bottom"]) / 2 <= bb[3]]
+                    row.append(Cell(i, tuple(_d(v) for v in bb), txt, tuple(_rotated_lines(inside))))  # type: ignore[arg-type]
                 rows.append(row)
             tables.append(rows)
-        pages.append(Page(i, _d(pg.width), _d(pg.height), nfkc(pg.extract_text() or ""), tables, pg))
+        text = nfkc(body.extract_text() or "")
+        if rot:
+            text += "\n" + "\n".join(_rotated_lines(rot))
+        pages.append(Page(i, _d(pg.width), _d(pg.height), text, tables, body))
     return PdfDoc(path, hashlib.sha256(raw).hexdigest(), pages)
 
 

@@ -1,0 +1,4 @@
+# C07 운항 정보(설계 3-1-1). manifest intake가 작성
+eta: 2026-12-13
+eta_source: PRE_ALERT          # PRE_ALERT | CARRIER_TRACKING | TERMINAL_SCHEDULE | MANUAL
+eta_checked_at: null

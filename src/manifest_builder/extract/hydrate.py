@@ -19,7 +19,12 @@ _TD_PROPS = ["house_no", "master_no", "packages", "package_unit", "gross_kg", "d
 _FIELD_ALIAS = {"gross_kg": "gross_weight_kg"}
 
 
-def _fv(g: OntologyGraph, owner: OntologyObject, name: str, x: Extracted, doc_id: str, reader: str = "") -> None:
+def _fv(g: OntologyGraph, owner: OntologyObject, name: str, x: Extracted, doc_id: str, reader: str = "",
+        d: ExtractedDoc | None = None) -> None:
+    """d를 주면 보충 판독(D-2026-12-10-77)을 반영: 판독으로 채운 칸은 근거 추출기를 agent_reading으로,
+    시도 이력(ExtractionAttempt)에 1차 양식 파서(실패)·2차 판독을 남긴다. 파서·판독 불일치 칸은 2차 판독을 근거 없는 시도로 남긴다."""
+    sup = d.supplement.get(name) if d is not None and not reader else None
+    reader = reader or sup or ""
     status = {"EXTRACTED": "EXTRACTED", "DERIVED": "DERIVED"}.get(x.status, "UNKNOWN")
     value = x.value if not hasattr(x.value, "isoformat") else x.value.isoformat()
     fv = g.new("FieldValue", field_value_id=f"{owner.node_id}.{name}", field=name, value=value, status=status)
@@ -29,6 +34,18 @@ def _fv(g: OntologyGraph, owner: OntologyObject, name: str, x: Extracted, doc_id
                    bbox=[str(v) for v in x.bbox] if x.bbox else None,
                    extractor_id="agent_reading" if reader else EXTRACTOR_ID, extractor_version=reader or EXTRACTOR_VERSION)
         g.link("SUPPORTED_BY", fv, ev)
+    if d is None:
+        return
+    dis = d.disagreements.get(name)
+    if sup or dis:
+        a1 = g.new("ExtractionAttempt", attempt_id=f"{fv.key}@1", attempt_no=1, method="FORM_PARSER",
+                   model_id=f"{EXTRACTOR_ID}/{EXTRACTOR_VERSION}", quote=dis[0] if dis else None, page=x.page if dis else None,
+                   grounded=bool(dis))
+        g.link("HAS_ATTEMPT", fv, a1)
+        a2 = g.new("ExtractionAttempt", attempt_id=f"{fv.key}@2", attempt_no=2, method="LLM",
+                   model_id=(sup or dis[2]).split(" ", 2)[-1], prompt_version=" ".join((sup or dis[2]).split(" ", 2)[:2]),
+                   quote=x.quote if sup else dis[1], page=x.page, grounded=bool(sup))
+        g.link("HAS_ATTEMPT", fv, a2)
 
 
 def _country(g: OntologyGraph, cc: str) -> OntologyObject:
@@ -94,7 +111,7 @@ def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None =
     g.link("HAS_DOCUMENT", s, tdoc)
     g.link("CARRIED_BY", s, conv)
     for name, x in sorted(td.fields.items()):
-        _fv(g, tdoc, name, x, tdoc.key, td.reader)
+        _fv(g, tdoc, name, x, tdoc.key, td.reader, td)
 
     pid = resolve_partner(td.value("issuer"))
     if pid:
@@ -132,7 +149,7 @@ def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None =
                    origin_country=ci.value("origin"))
         g.link("HAS_DOCUMENT", s, cio)
         for name, x in sorted(ci.fields.items()):
-            _fv(g, cio, name, x, cio.key, ci.reader)
+            _fv(g, cio, name, x, cio.key, ci.reader, ci)
         if ci.value("consignee"):
             g.link("PARTY_ROLE", cio, g.new("Party", party_id=f"{cio.key}/consignee", name=ci.value("consignee")), role="consignee")
         for i, it in enumerate(ci.items, start=1):
@@ -151,5 +168,5 @@ def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None =
                    marks=pl.value("marks"), **dec)
         g.link("HAS_DOCUMENT", s, plo)
         for name, x in sorted(pl.fields.items()):
-            _fv(g, plo, name, x, plo.key, pl.reader)
+            _fv(g, plo, name, x, plo.key, pl.reader, pl)
     return g

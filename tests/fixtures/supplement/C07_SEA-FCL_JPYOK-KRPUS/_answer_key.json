@@ -1,0 +1,113 @@
+{
+  "case_id": "C07",
+  "title": "SEA FCL / 요코하마 -> 부산 / 신규 파트너 / 컨테이너 체크디짓 오류 + 수하인 상호 불일치 + 혼합 포장",
+  "mode": "SEA",
+  "load_type": "FCL",
+  "transport_doc": {
+    "type": "HBL",
+    "form": "B",
+    "house_no": "SOLYOK2612-0089",
+    "master_no": "PORS2612YOK0352",
+    "shipper": "HAMADA PRECISION MACHINERY CO., LTD.",
+    "consignee": "DONGBANG MACHINERY CO., LTD.",
+    "notify": "SAME AS CONSIGNEE",
+    "vessel_or_flight": "PAN KANTO 2649W",
+    "port_of_loading": "JPYOK",
+    "port_of_discharge": "KRPUS",
+    "on_board_date": "2026-12-10",
+    "eta": "2026-12-13",
+    "packages": 120,
+    "package_unit": "PACKAGES",
+    "gross_weight_kg": 9912,
+    "measurement_cbm": 60,
+    "containers": [
+      {
+        "no": "TCKU7152032",
+        "seal": "JP4410273",
+        "type": "40'HC"
+      },
+      {
+        "no": "SKLU4488012",
+        "seal": "JP4410274",
+        "type": "40'HC"
+      }
+    ],
+    "description": "MACHINE TOOL PARTS (CNC LATHE SPINDLE UNIT, BALL SCREW ASSEMBLY,  LINEAR GUIDE SET) HS CODE: 8466.93 / 8483.40 / 8482.10 INVOICE NO. HPM-26-1142",
+    "dangerous_goods_declared": false
+  },
+  "commercial_invoice": {
+    "no": "HPM-26-1142",
+    "date": "2026-12-04",
+    "incoterms": "FOB YOKOHAMA",
+    "currency": "USD",
+    "total_amount": 154200,
+    "consignee": "DONGBANG MACHINE TOOLS CO., LTD.",
+    "origin": "JAPAN",
+    "items": [
+      {
+        "desc": "CNC LATHE SPINDLE UNIT HP-S200 (BT40)",
+        "hs": "8466.93",
+        "qty": 12,
+        "unit": "SETS",
+        "unit_price": 6850,
+        "amount": 82200
+      },
+      {
+        "desc": "BALL SCREW ASSEMBLY 40MM X 1200MM",
+        "hs": "8483.40",
+        "qty": 48,
+        "unit": "PCS",
+        "unit_price": 920,
+        "amount": 44160
+      },
+      {
+        "desc": "LINEAR GUIDE RAIL AND BLOCK SET 35MM",
+        "hs": "8482.10",
+        "qty": 192,
+        "unit": "SETS",
+        "unit_price": 145,
+        "amount": 27840
+      }
+    ]
+  },
+  "packing_list": {
+    "packages": 120,
+    "package_unit": "PACKAGES",
+    "net_weight_kg": 8928,
+    "gross_weight_kg": 9912,
+    "measurement_cbm": 60
+  },
+  "dangerous_goods": null,
+  "injected_errors": [
+    {
+      "field": "container_no",
+      "docs": [
+        "HBL"
+      ],
+      "hbl": "SKLU4488012",
+      "expected": "SKLU4488019",
+      "note": "ISO 6346 체크디짓 오류. 선사·파트너에 컨테이너 번호 확인 필요"
+    },
+    {
+      "field": "consignee_name",
+      "docs": [
+        "HBL",
+        "CI",
+        "PL"
+      ],
+      "hbl": "DONGBANG MACHINERY CO., LTD.",
+      "ci": "DONGBANG MACHINE TOOLS CO., LTD.",
+      "note": "상호 자체가 다름(정규화 후에도 불일치). 수하인 확인 필요"
+    },
+    {
+      "field": "package_unit",
+      "docs": [
+        "HBL",
+        "PL"
+      ],
+      "hbl": "120 PACKAGES",
+      "pl": "24 PALLETS + 96 CTNS",
+      "note": "오류 아님. 포장 2종 -> 총중량 많은 PALLETS 기준 포장단위 선택 확인(R-PKG-02, DK-PKG-002 draft라 매핑 없음 가능)"
+    }
+  ]
+}

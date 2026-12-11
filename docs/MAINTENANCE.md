@@ -30,6 +30,7 @@ uv sync                                                    # 의존성
 |---|---|---|
 | `MANIFEST_INBOX` | `intake`가 케이스 폴더를 만드는 곳 | `inbox/`(git 제외) |
 | `MANIFEST_READINGS` | 에이전트 판독 저장 위치 | `readings/`(커밋) |
+| `MANIFEST_SUPPLEMENT_READING` | 보충 판독 켜기·끄기(`0`/`false`면 끔, `config/company.yaml supplement_reading`보다 우선) | 켜짐 |
 | `MANIFEST_KNOWLEDGE` | 지식 카드 폴더(시험용 복사본) | `.agents/skills/manifest-builder/domain-knowledge/` |
 | `.env`의 API 키 | 참조 데이터 갱신(법제처 `LAW_OPEN_API_OC`, UNI-PASS) | 판단 실행에는 필요 없음. 이름은 `.env.example` |
 
@@ -93,6 +94,12 @@ UN/LOCODE 원본은 라이선스상 git에서 제외(`SOURCE.md`만 커밋), 국
 2. `src/manifest_builder/extract/reading.py`의 `READING_VERSION`을 같은 번호로. 키 목록을 바꿨으면 같은 파일의 `KEYS`와 값 변환(`to_doc`)도
 3. 이전 버전 판독은 더 이상 쓰이지 않는다(`readings/<해시>-r<버전>.json`). **샘플·시험 세트 판독을 모두 다시 한다**: 케이스마다 `manifest reading-tasks <케이스>` → 서류 1장당 판독 에이전트 1개(이미지와 지침만, 서류 종류·다른 서류 주지 않음) → `manifest submit-reading`
 4. `eval-extract`(텍스트·스캔 세트) 틀림 0 확인 → 0장 체크리스트 → 새 판독 파일 커밋. 이전 버전 판독 파일은 지워도 된다(과거 실행 재현이 필요하면 남김)
+
+### 보충 판독이 자주 나올 때 (양식 파서 고치기)
+리포트 머리에 `AI 보충 판독` 줄이나 `파서·판독 불일치` 줄이 나오면 양식 파서가 그 양식의 값을 놓친 것이다(D-2026-12-10-77). 판독으로 채워졌어도 그대로 두지 않는다.
+1. 그 서류로 `forms.py` 파서를 고친다(예: D-2026-12-10-78 도장 겹침). 파서가 값을 읽으면 보충 판독은 더 이상 요청되지 않는다(저장된 판독은 남아도 쓰이지 않음)
+2. 같은 모양의 시험 PDF를 `tests/fixtures/`에 넣고 테스트 추가 → `eval-extract` 틀림 0 확인
+3. 대상 칸 목록 `pipeline.SUPPLEMENT_FIELDS`를 바꾸면 결정 기록에 남긴다(대상 칸 이름은 파서 출력 키와 같아야 함, `test_supplement_fields_exist_in_parser_output`)
 
 ### 판독 모델 바꾸기 (재측정)
 지침은 그대로, 판독 모델만 바꿀 때. 기존 판독을 덮어쓰지 않도록 빈 폴더에서 측정한다.
