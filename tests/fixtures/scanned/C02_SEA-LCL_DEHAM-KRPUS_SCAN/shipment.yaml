@@ -1,0 +1,5 @@
+# C02 운항 정보 (설계 문서 3-1-1)
+# 샘플용: ETA는 _answer_key.json의 transport_doc.eta 값을 옮겨 적음 (시각 미상, 날짜만)
+eta: 2027-01-08
+eta_source: MANUAL          # PRE_ALERT | CARRIER_TRACKING | TERMINAL_SCHEDULE | MANUAL
+eta_checked_at: null        # 샘플이라 확인 시각 없음

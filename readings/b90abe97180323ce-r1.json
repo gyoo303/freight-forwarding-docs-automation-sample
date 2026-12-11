@@ -1,0 +1,589 @@
+{
+ "doc_type": "PL",
+ "file": "C01_PL_MD-2612-0417_SCAN.pdf",
+ "key": "b90abe97180323ce-r1",
+ "read_at": "2026-12-11T10:10:05+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [
+   {
+    "container_no": {
+     "bbox": [
+      570,
+      248,
+      654,
+      258
+     ],
+     "status": "READ",
+     "text": "HGLU4812069"
+    },
+    "seal_no": {
+     "bbox": [
+      570,
+      261,
+      641,
+      272
+     ],
+     "status": "READ",
+     "text": "CN7731205"
+    },
+    "size_type": {
+     "bbox": [
+      680,
+      248,
+      720,
+      258
+     ],
+     "status": "READ",
+     "text": "40'HC"
+    }
+   }
+  ],
+  "doc_type": "PACKING_LIST",
+  "fields": {
+   "consignee_name": {
+    "bbox": [
+     91,
+     159,
+     273,
+     170
+    ],
+    "status": "READ",
+    "text": "DAON INTERIOR CO., LTD."
+   },
+   "container_no": {
+    "bbox": [
+     570,
+     248,
+     654,
+     258
+    ],
+    "status": "READ",
+    "text": "HGLU4812069"
+   },
+   "departure_date": {
+    "bbox": [
+     91,
+     224,
+     188,
+     236
+    ],
+    "status": "READ",
+    "text": "DEC 08. 2026"
+   },
+   "invoice_date": {
+    "bbox": [
+     520,
+     105,
+     616,
+     116
+    ],
+    "status": "READ",
+    "text": "DEC 03. 2026"
+   },
+   "invoice_no": {
+    "bbox": [
+     520,
+     92,
+     616,
+     102
+    ],
+    "status": "READ",
+    "text": "MD-2612-0417"
+   },
+   "marks": {
+    "bbox": [
+     94,
+     418,
+     192,
+     461
+    ],
+    "status": "READ",
+    "text": "DAON\nSEOUL\nC/NO. 1-186\nMADE IN CHINA"
+   },
+   "seal_no": {
+    "bbox": [
+     570,
+     261,
+     641,
+     272
+    ],
+    "status": "READ",
+    "text": "CN7731205"
+   },
+   "shipper_name": {
+    "bbox": [
+     91,
+     94,
+     368,
+     105
+    ],
+    "status": "READ",
+    "text": "SHANGHAI MINGDA FURNITURE CO., LTD."
+   },
+   "total_gross_weight": {
+    "bbox": [
+     757,
+     714,
+     824,
+     724
+    ],
+    "status": "READ",
+    "text": "6,260.000"
+   },
+   "total_measurement": {
+    "bbox": [
+     863,
+     712,
+     908,
+     722
+    ],
+    "status": "READ",
+    "text": "59.900"
+   },
+   "total_net_weight": {
+    "bbox": [
+     673,
+     714,
+     741,
+     724
+    ],
+    "status": "READ",
+    "text": "5,430.000"
+   },
+   "total_packages": {
+    "bbox": [
+     634,
+     714,
+     658,
+     724
+    ],
+    "status": "READ",
+    "text": "186"
+   },
+   "total_packages_unit": {
+    "bbox": [
+     627,
+     726,
+     658,
+     736
+    ],
+    "status": "READ",
+    "text": "CTNS"
+   },
+   "total_quantity": {
+    "bbox": [
+     507,
+     716,
+     529,
+     726
+    ],
+    "status": "READ",
+    "text": "266"
+   },
+   "total_quantity_unit": {
+    "bbox": [
+     534,
+     716,
+     558,
+     726
+    ],
+    "status": "READ",
+    "text": "PCS"
+   },
+   "vessel": {
+    "bbox": [
+     93,
+     281,
+     236,
+     292
+    ],
+    "status": "READ",
+    "text": "PAN ORIENT V.2612E"
+   }
+  },
+  "items": [
+   {
+    "description": {
+     "bbox": [
+      218,
+      416,
+      382,
+      438
+     ],
+     "status": "READ",
+     "text": "SOLID OAK DINING TABLE\n1800X900MM"
+    },
+    "gross_weight": {
+     "bbox": [
+      754,
+      414,
+      821,
+      424
+     ],
+     "status": "READ",
+     "text": "1,840.000"
+    },
+    "measurement": {
+     "bbox": [
+      859,
+      413,
+      905,
+      423
+     ],
+     "status": "READ",
+     "text": "20.000"
+    },
+    "net_weight": {
+     "bbox": [
+      670,
+      414,
+      738,
+      424
+     ],
+     "status": "READ",
+     "text": "1,600.000"
+    },
+    "packages": {
+     "bbox": [
+      638,
+      415,
+      655,
+      425
+     ],
+     "status": "READ",
+     "text": "40"
+    },
+    "packages_unit": {
+     "bbox": [
+      623,
+      425,
+      655,
+      436
+     ],
+     "status": "READ",
+     "text": "CTNS"
+    },
+    "pkg_no": {
+     "bbox": [
+      430,
+      416,
+      463,
+      426
+     ],
+     "status": "READ",
+     "text": "1-40"
+    },
+    "quantity": {
+     "bbox": [
+      529,
+      415,
+      555,
+      425
+     ],
+     "status": "READ",
+     "text": "40"
+    },
+    "quantity_unit": {
+     "bbox": [
+      531,
+      425,
+      555,
+      436
+     ],
+     "status": "READ",
+     "text": "PCS"
+    }
+   },
+   {
+    "description": {
+     "bbox": [
+      218,
+      469,
+      375,
+      490
+     ],
+     "status": "READ",
+     "text": "OAK DINING CHAIR WITH\nFABRIC SEAT"
+    },
+    "gross_weight": {
+     "bbox": [
+      754,
+      467,
+      821,
+      477
+     ],
+     "status": "READ",
+     "text": "1,520.000"
+    },
+    "measurement": {
+     "bbox": [
+      859,
+      466,
+      905,
+      476
+     ],
+     "status": "READ",
+     "text": "19.200"
+    },
+    "net_weight": {
+     "bbox": [
+      670,
+      467,
+      738,
+      477
+     ],
+     "status": "READ",
+     "text": "1,280.000"
+    },
+    "packages": {
+     "bbox": [
+      638,
+      468,
+      655,
+      478
+     ],
+     "status": "READ",
+     "text": "80"
+    },
+    "packages_unit": {
+     "bbox": [
+      623,
+      478,
+      655,
+      489
+     ],
+     "status": "READ",
+     "text": "CTNS"
+    },
+    "pkg_no": {
+     "bbox": [
+      425,
+      469,
+      471,
+      479
+     ],
+     "status": "READ",
+     "text": "41-120"
+    },
+    "quantity": {
+     "bbox": [
+      523,
+      468,
+      555,
+      478
+     ],
+     "status": "READ",
+     "text": "160"
+    },
+    "quantity_unit": {
+     "bbox": [
+      531,
+      478,
+      555,
+      489
+     ],
+     "status": "READ",
+     "text": "PCS"
+    }
+   },
+   {
+    "description": {
+     "bbox": [
+      218,
+      499,
+      390,
+      521
+     ],
+     "status": "READ",
+     "text": "OAK SIDEBOARD 1600MM (3\nDRAWERS)"
+    },
+    "gross_weight": {
+     "bbox": [
+      754,
+      497,
+      821,
+      507
+     ],
+     "status": "READ",
+     "text": "1,860.000"
+    },
+    "measurement": {
+     "bbox": [
+      859,
+      496,
+      905,
+      506
+     ],
+     "status": "READ",
+     "text": "13.500"
+    },
+    "net_weight": {
+     "bbox": [
+      670,
+      497,
+      738,
+      507
+     ],
+     "status": "READ",
+     "text": "1,650.000"
+    },
+    "packages": {
+     "bbox": [
+      638,
+      498,
+      655,
+      508
+     ],
+     "status": "READ",
+     "text": "30"
+    },
+    "packages_unit": {
+     "bbox": [
+      623,
+      508,
+      655,
+      519
+     ],
+     "status": "READ",
+     "text": "CTNS"
+    },
+    "pkg_no": {
+     "bbox": [
+      432,
+      499,
+      463,
+      520
+     ],
+     "status": "READ",
+     "text": "121-\n150"
+    },
+    "quantity": {
+     "bbox": [
+      529,
+      498,
+      555,
+      508
+     ],
+     "status": "READ",
+     "text": "30"
+    },
+    "quantity_unit": {
+     "bbox": [
+      531,
+      508,
+      555,
+      519
+     ],
+     "status": "READ",
+     "text": "PCS"
+    }
+   },
+   {
+    "description": {
+     "bbox": [
+      218,
+      530,
+      339,
+      551
+     ],
+     "status": "READ",
+     "text": "OAK COFFEE TABLE\n1100X600MM"
+    },
+    "gross_weight": {
+     "bbox": [
+      754,
+      528,
+      821,
+      538
+     ],
+     "status": "READ",
+     "text": "1,040.000"
+    },
+    "measurement": {
+     "bbox": [
+      867,
+      527,
+      905,
+      537
+     ],
+     "status": "READ",
+     "text": "7.200"
+    },
+    "net_weight": {
+     "bbox": [
+      685,
+      528,
+      738,
+      538
+     ],
+     "status": "READ",
+     "text": "900.000"
+    },
+    "packages": {
+     "bbox": [
+      638,
+      529,
+      655,
+      539
+     ],
+     "status": "READ",
+     "text": "36"
+    },
+    "packages_unit": {
+     "bbox": [
+      623,
+      539,
+      655,
+      550
+     ],
+     "status": "READ",
+     "text": "CTNS"
+    },
+    "pkg_no": {
+     "bbox": [
+      432,
+      530,
+      463,
+      550
+     ],
+     "status": "READ",
+     "text": "151-\n186"
+    },
+    "quantity": {
+     "bbox": [
+      529,
+      529,
+      555,
+      539
+     ],
+     "status": "READ",
+     "text": "36"
+    },
+    "quantity_unit": {
+     "bbox": [
+      531,
+      539,
+      555,
+      550
+     ],
+     "status": "READ",
+     "text": "PCS"
+    }
+   }
+  ],
+  "reader_notes": "Clear scan; container/seal/size taken from Other references box; PKG NO. 121-150 and 151-186 wrap onto two lines, kept as shown.",
+  "title_text": {
+   "bbox": [
+    383,
+    35,
+    605,
+    56
+   ],
+   "status": "READ",
+   "text": "PACKING LIST"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "b90abe97180323ce290cd11dfc814ec02e9a83bd455242a728f7fa2e669a2c29"
+}

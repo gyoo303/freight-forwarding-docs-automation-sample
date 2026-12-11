@@ -1,6 +1,5 @@
 # 6단계 판단 결과 기대값(기준일 2026-12-11). ValidationResult.issues(): 사람이 볼 결과(VIOLATION WARN·ERROR와 INFO 위반, UNDETERMINED)
-# C01~C05: 서류 PDF → 추출 → 그래프. C05는 스캔본 OCR(8단계)
-# C05 DK-DG-001 판단 불가: CI 품명이 OCR 신뢰도 기준(0.90) 미달로 확인 불가 → 리튬 품명 조건을 판단 못함(INFO)
+# C01~C05: 서류 PDF → 추출 → 그래프. C05는 스캔본(에이전트 판독, 3-1-6). tests/fixtures/scanned 스캔본도 같은 기대값
 # answer_key_omits: 정답지에 없는 정보 때문에 정답지 그래프에서는 안 나오는 결과(C02 환적항은 정답지에 칸이 없음)
 as_of: "2026-12-11"
 planted:   # 샘플에 심은 오류 → 잡아야 하는 법정 규칙(설계 4-1). 카드 탐지도 인정하지만 법정 규칙만으로 5/5
@@ -26,10 +25,7 @@ cases:
     R-SGC-01: [[VIOLATION, ERROR]]
     R-SPEC-01: [[VIOLATION, INFO]]
   C05:
-    DK-DG-001: [[UNDETERMINED, INFO]]
     R-SPEC-01: [[VIOLATION, INFO]]
-ocr_unknown:   # 스캔본 OCR에서 확인 불가로 남은 값 때문에 PDF 그래프에서만 나오는 결과(정답지 그래프에는 값이 다 있음)
-  C05: [DK-DG-001]
 answer_key_omits:
   C02: [R-DL-SEA-01]
 deadlines:   # 경고 기준 제출 기한(D-2026-12-10-35)

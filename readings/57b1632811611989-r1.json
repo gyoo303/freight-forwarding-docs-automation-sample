@@ -1,0 +1,405 @@
+{
+ "doc_type": "PL",
+ "file": "C02_PL_NT-INV-26-1187_SCAN.pdf",
+ "key": "57b1632811611989-r1",
+ "read_at": "2026-12-11T10:10:06+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [
+   {
+    "container_no": {
+     "bbox": [
+      570,
+      248,
+      658,
+      258
+     ],
+     "status": "READ",
+     "text": "ECSU2077145"
+    },
+    "seal_no": {
+     "bbox": [
+      570,
+      262,
+      643,
+      272
+     ],
+     "status": "READ",
+     "text": "DE0418832"
+    },
+    "size_type": {
+     "bbox": [
+      673,
+      248,
+      722,
+      258
+     ],
+     "status": "READ",
+     "text": "40'HC"
+    }
+   }
+  ],
+  "doc_type": "PACKING_LIST",
+  "fields": {
+   "consignee_name": {
+    "bbox": [
+     92,
+     158,
+     322,
+     168
+    ],
+    "status": "READ",
+    "text": "KUMSUNG ENGINEERING CO., LTD."
+   },
+   "container_no": {
+    "bbox": [
+     570,
+     248,
+     658,
+     258
+    ],
+    "status": "READ",
+    "text": "ECSU2077145"
+   },
+   "departure_date": {
+    "bbox": [
+     92,
+     224,
+     189,
+     234
+    ],
+    "status": "READ",
+    "text": "NOV 28. 2026"
+   },
+   "invoice_date": {
+    "bbox": [
+     521,
+     106,
+     618,
+     116
+    ],
+    "status": "READ",
+    "text": "NOV 20. 2026"
+   },
+   "invoice_no": {
+    "bbox": [
+     521,
+     92,
+     633,
+     102
+    ],
+    "status": "READ",
+    "text": "NT-INV-26-1187"
+   },
+   "marks": {
+    "bbox": [
+     94,
+     418,
+     192,
+     469
+    ],
+    "status": "READ",
+    "text": "KUMSUNG\nINCHEON\nCASE NO. 1-14\nMADE IN\nGERMANY"
+   },
+   "seal_no": {
+    "bbox": [
+     570,
+     262,
+     643,
+     272
+    ],
+    "status": "READ",
+    "text": "DE0418832"
+   },
+   "shipper_name": {
+    "bbox": [
+     91,
+     94,
+     251,
+     104
+    ],
+    "status": "READ",
+    "text": "NORDTECH PUMPEN GMBH"
+   },
+   "total_gross_weight": {
+    "bbox": [
+     755,
+     685,
+     823,
+     695
+    ],
+    "status": "READ",
+    "text": "1,432.000"
+   },
+   "total_measurement": {
+    "bbox": [
+     869,
+     685,
+     907,
+     695
+    ],
+    "status": "READ",
+    "text": "6.060"
+   },
+   "total_net_weight": {
+    "bbox": [
+     672,
+     685,
+     740,
+     695
+    ],
+    "status": "READ",
+    "text": "1,200.000"
+   },
+   "total_packages": {
+    "bbox": [
+     641,
+     686,
+     657,
+     696
+    ],
+    "status": "READ",
+    "text": "14"
+   },
+   "total_packages_unit": {
+    "bbox": [
+     610,
+     696,
+     657,
+     718
+    ],
+    "status": "READ",
+    "text": "WOODEN\nCASES"
+   },
+   "total_quantity": {
+    "bbox": [
+     505,
+     686,
+     521,
+     707
+    ],
+    "status": "READ",
+    "text": "8\n120"
+   },
+   "total_quantity_unit": {
+    "bbox": [
+     519,
+     686,
+     558,
+     707
+    ],
+    "status": "READ",
+    "text": "SETS\nPCS"
+   },
+   "vessel": {
+    "bbox": [
+     93,
+     280,
+     252,
+     290
+    ],
+    "status": "READ",
+    "text": "NORDIC BRIDGE V.047E"
+   }
+  },
+  "items": [
+   {
+    "description": {
+     "bbox": [
+      218,
+      416,
+      396,
+      436
+     ],
+     "status": "READ",
+     "text": "CENTRIFUGAL PUMP NTP-80,\nSTAINLESS STEEL, 7.5KW"
+    },
+    "gross_weight": {
+     "bbox": [
+      753,
+      414,
+      821,
+      424
+     ],
+     "status": "READ",
+     "text": "1,120.000"
+    },
+    "measurement": {
+     "bbox": [
+      867,
+      414,
+      905,
+      424
+     ],
+     "status": "READ",
+     "text": "4.800"
+    },
+    "net_weight": {
+     "bbox": [
+      685,
+      414,
+      738,
+      424
+     ],
+     "status": "READ",
+     "text": "960.000"
+    },
+    "packages": {
+     "bbox": [
+      646,
+      415,
+      655,
+      425
+     ],
+     "status": "READ",
+     "text": "8"
+    },
+    "packages_unit": {
+     "bbox": [
+      608,
+      426,
+      655,
+      446
+     ],
+     "status": "READ",
+     "text": "WOODEN\nCASES"
+    },
+    "pkg_no": {
+     "bbox": [
+      436,
+      416,
+      460,
+      425
+     ],
+     "status": "READ",
+     "text": "1-8"
+    },
+    "quantity": {
+     "bbox": [
+      546,
+      415,
+      555,
+      425
+     ],
+     "status": "READ",
+     "text": "8"
+    },
+    "quantity_unit": {
+     "bbox": [
+      526,
+      426,
+      555,
+      435
+     ],
+     "status": "READ",
+     "text": "SETS"
+    }
+   },
+   {
+    "description": {
+     "bbox": [
+      218,
+      479,
+      375,
+      522
+     ],
+     "status": "READ",
+     "text": "SPARE PARTS FOR\nCENTRIFUGAL PUMP\n(IMPELLER, MECHANICAL\nSEAL)"
+    },
+    "gross_weight": {
+     "bbox": [
+      768,
+      478,
+      821,
+      488
+     ],
+     "status": "READ",
+     "text": "312.000"
+    },
+    "measurement": {
+     "bbox": [
+      867,
+      478,
+      905,
+      487
+     ],
+     "status": "READ",
+     "text": "1.260"
+    },
+    "net_weight": {
+     "bbox": [
+      685,
+      478,
+      738,
+      488
+     ],
+     "status": "READ",
+     "text": "240.000"
+    },
+    "packages": {
+     "bbox": [
+      646,
+      479,
+      655,
+      488
+     ],
+     "status": "READ",
+     "text": "6"
+    },
+    "packages_unit": {
+     "bbox": [
+      608,
+      490,
+      655,
+      510
+     ],
+     "status": "READ",
+     "text": "WOODEN\nCASES"
+    },
+    "pkg_no": {
+     "bbox": [
+      432,
+      479,
+      463,
+      488
+     ],
+     "status": "READ",
+     "text": "9-14"
+    },
+    "quantity": {
+     "bbox": [
+      532,
+      479,
+      555,
+      488
+     ],
+     "status": "READ",
+     "text": "120"
+    },
+    "quantity_unit": {
+     "bbox": [
+      533,
+      490,
+      555,
+      499
+     ],
+     "status": "READ",
+     "text": "PCS"
+    }
+   }
+  ],
+  "reader_notes": "All text clear; container/seal taken from Other references box (CNTR/SEAL labels removed), size_type 40'HC with (CONSOL) excluded; no unreadable fields.",
+  "title_text": {
+   "bbox": [
+    385,
+    35,
+    606,
+    55
+   ],
+   "status": "READ",
+   "text": "PACKING LIST"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "57b163281161198913b369f5ae4ad2e9f01c67fb1be70c87ce83ca021cb4a773"
+}

@@ -1,0 +1,247 @@
+{
+ "doc_type": "HAWB",
+ "file": "C03_HAWB_MACF26120071_SCAN.pdf",
+ "key": "c762afe7b0f9139b-r1",
+ "read_at": "2026-12-11T10:10:06+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [],
+  "doc_type": "AIR_WAYBILL",
+  "fields": {
+   "airport_of_departure": {
+    "bbox": [
+     86,
+     303,
+     198,
+     313
+    ],
+    "status": "READ",
+    "text": "FRANKFURT (FRA)"
+   },
+   "airport_of_destination": {
+    "bbox": [
+     87,
+     372,
+     229,
+     382
+    ],
+    "status": "READ",
+    "text": "SEOUL INCHEON (ICN)"
+   },
+   "awb_no": {
+    "bbox": [
+     74,
+     31,
+     278,
+     41
+    ],
+    "status": "READ",
+    "text": "999 FRA 8765 4321"
+   },
+   "chargeable_weight": {
+    "bbox": [
+     446,
+     442,
+     476,
+     451
+    ],
+    "status": "READ",
+    "text": "89.0"
+   },
+   "consignee_address": {
+    "bbox": [
+     84,
+     171,
+     455,
+     194
+    ],
+    "status": "READ",
+    "text": "B-1205, 25 SEONGNAM-DAERO 331BEON-GIL, BUNDANG-GU\nSEONGNAM-SI, GYEONGGI-DO 13558, KOREA"
+   },
+   "consignee_name": {
+    "bbox": [
+     84,
+     160,
+     342,
+     169
+    ],
+    "status": "READ",
+    "text": "SEOUL PRECISION METROLOGY CO., LTD"
+   },
+   "consignee_phone": {
+    "bbox": [
+     121,
+     199,
+     236,
+     208
+    ],
+    "status": "READ",
+    "text": "+82-31-710-0000"
+   },
+   "flight_date": {
+    "bbox": [
+     279,
+     371,
+     362,
+     381
+    ],
+    "status": "READ",
+    "text": "XS571/12DEC"
+   },
+   "goods_description": {
+    "bbox": [
+     648,
+     439,
+     875,
+     544
+    ],
+    "status": "READ",
+    "text": "PRECISION MEASURING INSTRUMENT\nPARTS\n(CMM PROBE HEAD, CALIBRATION\nSPHERE)\nINV NO. RMT-2026-3391\n\nDIMS (CM):\n80X60X55/1\n60X50X45/2\nVOL: 0.534 M3"
+   },
+   "gross_weight": {
+    "bbox": [
+     195,
+     444,
+     225,
+     453
+    ],
+    "status": "READ",
+    "text": "86.5"
+   },
+   "gross_weight_unit": {
+    "bbox": [
+     245,
+     444,
+     253,
+     453
+    ],
+    "status": "READ",
+    "text": "K"
+   },
+   "hawb_no": {
+    "bbox": [
+     795,
+     25,
+     911,
+     36
+    ],
+    "status": "READ",
+    "text": "MACF26120071"
+   },
+   "issue_date": {
+    "bbox": [
+     244,
+     797,
+     335,
+     806
+    ],
+    "status": "READ",
+    "text": "DEC 11. 2026"
+   },
+   "issue_place": {
+    "bbox": [
+     568,
+     795,
+     635,
+     803
+    ],
+    "status": "READ",
+    "text": "FRANKFURT"
+   },
+   "issuer_name": {
+    "bbox": [
+     500,
+     87,
+     713,
+     96
+    ],
+    "status": "READ",
+    "text": "MAIN AIR CARGO SERVICES GMBH"
+   },
+   "mawb_no": {
+    "bbox": [
+     549,
+     238,
+     647,
+     247
+    ],
+    "status": "READ",
+    "text": "999-8765 4321"
+   },
+   "notify_party": {
+    "bbox": [
+     578,
+     251,
+     692,
+     260
+    ],
+    "status": "READ",
+    "text": "SAME AS CONSIGNEE"
+   },
+   "packages_count": {
+    "bbox": [
+     111,
+     445,
+     120,
+     453
+    ],
+    "status": "READ",
+    "text": "3"
+   },
+   "routing": {
+    "bbox": [
+     87,
+     334,
+     110,
+     343
+    ],
+    "status": "READ",
+    "text": "ICN"
+   },
+   "shipper_address": {
+    "bbox": [
+     82,
+     77,
+     258,
+     100
+    ],
+    "status": "READ",
+    "text": "INDUSTRIESTRASSE 27\n65760 ESCHBORN, GERMANY"
+   },
+   "shipper_name": {
+    "bbox": [
+     82,
+     65,
+     249,
+     74
+    ],
+    "status": "READ",
+    "text": "RHEIN MESSTECHNIK GMBH"
+   },
+   "shipper_phone": {
+    "bbox": [
+     120,
+     103,
+     235,
+     112
+    ],
+    "status": "READ",
+    "text": "+49-6196-0000-0"
+   }
+  },
+  "items": [],
+  "reader_notes": "All fields legible; routing taken from 'To' box (ICN), by first carrier SAMPLE AIRWAYS; goods description includes blank line before DIMS.",
+  "title_text": {
+   "bbox": [
+    500,
+    60,
+    656,
+    74
+   ],
+   "status": "READ",
+   "text": "House Air Waybill"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "c762afe7b0f9139b662af4146e85dc7320d422f72192f8398175bbb808554c07"
+}

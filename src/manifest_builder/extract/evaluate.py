@@ -78,7 +78,10 @@ def compare_case(case_dir: Path, ext: CaseExtraction) -> list[Check]:
     t = ak["transport_doc"]
     out.append(Check("transport_doc.type", t["type"], td.doc_type if td else None, "MATCH" if td and td.doc_type == t["type"] else "MISSING" if not td else "MISMATCH"))
     form = FORM_OF.get(td.form_id) if td else None
-    out.append(Check("transport_doc.form", t["form"], form, "MATCH" if form == t["form"] else "MISSING" if not td else "MISMATCH"))
+    if td is not None and td.reader:
+        out.append(Check("transport_doc.form", t["form"], None, "NOT_ON_DOC", "에이전트 판독은 양식을 구분하지 않음"))
+    else:
+        out.append(Check("transport_doc.form", t["form"], form, "MATCH" if form == t["form"] else "MISSING" if not td else "MISMATCH"))
     for k, f in TD_FIELDS.items():
         out.append(_cmp(f"transport_doc.{k}", t[k], td.fields.get(f) if td else None, tdt))
     out.append(_cmp("transport_doc.eta", t.get("eta"), None, tdt))

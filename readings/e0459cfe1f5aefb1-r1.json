@@ -1,0 +1,360 @@
+{
+ "doc_type": "HBL",
+ "file": "C02_HBL_ECSHAM2611-0952_SCAN.pdf",
+ "key": "e0459cfe1f5aefb1-r1",
+ "read_at": "2026-12-11T10:10:06+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [
+   {
+    "container_no": {
+     "bbox": [
+      94,
+      436,
+      179,
+      445
+     ],
+     "status": "READ",
+     "text": "ECSU2077145"
+    },
+    "seal_no": {
+     "bbox": [
+      128,
+      447,
+      202,
+      456
+     ],
+     "status": "READ",
+     "text": "DE0418832"
+    },
+    "size_type": {
+     "bbox": [
+      94,
+      457,
+      200,
+      466
+     ],
+     "status": "READ",
+     "text": "40'HC (CONSOL)"
+    }
+   }
+  ],
+  "doc_type": "BILL_OF_LADING",
+  "fields": {
+   "bl_no": {
+    "bbox": [
+     502,
+     54,
+     641,
+     64
+    ],
+    "status": "READ",
+    "text": "ECSHAM2611-0952"
+   },
+   "consignee_address": {
+    "bbox": [
+     90,
+     132,
+     416,
+     157
+    ],
+    "status": "READ",
+    "text": "88, NAMDONG-DAERO 215BEON-GIL, NAMDONG-GU\nINCHEON 21633, KOREA"
+   },
+   "consignee_name": {
+    "bbox": [
+     90,
+     120,
+     319,
+     130
+    ],
+    "status": "READ",
+    "text": "KUMSUNG ENGINEERING CO., LTD."
+   },
+   "consignee_phone": {
+    "bbox": [
+     130,
+     160,
+     249,
+     170
+    ],
+    "status": "READ",
+    "text": "+82-32-812-0000"
+   },
+   "goods_description": {
+    "bbox": [
+     384,
+     432,
+     636,
+     506
+    ],
+    "status": "READ",
+    "text": "1 X LCL PART OF CONTAINER\nCENTRIFUGAL PUMPS AND SPARE PARTS\nHS CODE: 8413.70 / 8413.91\nINVOICE NO. NT-INV-26-1187\nSHIPPER'S LOAD, STOW AND COUNT\nFREIGHT COLLECT"
+   },
+   "gross_weight": {
+    "bbox": [
+     744,
+     430,
+     813,
+     440
+    ],
+    "status": "READ",
+    "text": "1,432.000"
+   },
+   "gross_weight_unit": {
+    "bbox": [
+     790,
+     441,
+     813,
+     450
+    ],
+    "status": "READ",
+    "text": "KGS"
+   },
+   "issue_date": {
+    "bbox": [
+     709,
+     715,
+     806,
+     725
+    ],
+    "status": "READ",
+    "text": "NOV 28. 2026"
+   },
+   "issue_place": {
+    "bbox": [
+     709,
+     702,
+     766,
+     712
+    ],
+    "status": "READ",
+    "text": "HAMBURG"
+   },
+   "issuer_name": {
+    "bbox": [
+     509,
+     128,
+     696,
+     136
+    ],
+    "status": "READ",
+    "text": "ELBE CONSOLIDATION SERVICES GMBH"
+   },
+   "marks": {
+    "bbox": [
+     94,
+     478,
+     210,
+     520
+    ],
+    "status": "READ",
+    "text": "KUMSUNG\nINCHEON\nCASE NO. 1-14\nMADE IN GERMANY"
+   },
+   "master_bl_no": {
+    "bbox": [
+     709,
+     52,
+     820,
+     62
+    ],
+    "status": "READ",
+    "text": "NBLHAM26113380"
+   },
+   "measurement": {
+    "bbox": [
+     836,
+     429,
+     874,
+     439
+    ],
+    "status": "READ",
+    "text": "6.060"
+   },
+   "measurement_unit": {
+    "bbox": [
+     880,
+     429,
+     904,
+     439
+    ],
+    "status": "READ",
+    "text": "CBM"
+   },
+   "notify_address": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "notify_party": {
+    "bbox": [
+     91,
+     209,
+     227,
+     218
+    ],
+    "status": "READ",
+    "text": "SAME AS CONSIGNEE"
+   },
+   "notify_phone": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "on_board_date": {
+    "bbox": [
+     443,
+     522,
+     522,
+     539
+    ],
+    "status": "READ",
+    "text": "NOV 28. 2026"
+   },
+   "packages_count": {
+    "bbox": [
+     350,
+     434,
+     368,
+     444
+    ],
+    "status": "READ",
+    "text": "12"
+   },
+   "packages_unit": {
+    "bbox": [
+     320,
+     445,
+     368,
+     465
+    ],
+    "status": "READ",
+    "text": "WOODEN CASES"
+   },
+   "place_of_delivery": {
+    "bbox": [
+     212,
+     357,
+     284,
+     367
+    ],
+    "status": "READ",
+    "text": "BUSAN CFS"
+   },
+   "place_of_receipt": {
+    "bbox": [
+     258,
+     262,
+     346,
+     272
+    ],
+    "status": "READ",
+    "text": "HAMBURG CFS"
+   },
+   "port_of_discharge": {
+    "bbox": [
+     93,
+     357,
+     189,
+     368
+    ],
+    "status": "READ",
+    "text": "BUSAN, KOREA"
+   },
+   "port_of_loading": {
+    "bbox": [
+     267,
+     309,
+     394,
+     319
+    ],
+    "status": "READ",
+    "text": "HAMBURG, GERMANY"
+   },
+   "shipper_address": {
+    "bbox": [
+     89,
+     71,
+     264,
+     94
+    ],
+    "status": "READ",
+    "text": "BILLSTRASSE 118\n20539 HAMBURG, GERMANY"
+   },
+   "shipper_name": {
+    "bbox": [
+     89,
+     58,
+     248,
+     68
+    ],
+    "status": "READ",
+    "text": "NORDTECH PUMPEN GMBH"
+   },
+   "shipper_phone": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "transshipment": {
+    "bbox": [
+     714,
+     353,
+     784,
+     363
+    ],
+    "status": "READ",
+    "text": "SINGAPORE"
+   },
+   "type_of_move": {
+    "bbox": [
+     507,
+     355,
+     562,
+     365
+    ],
+    "status": "READ",
+    "text": "CFS/CFS"
+   },
+   "vessel_voyage": {
+    "bbox": [
+     93,
+     310,
+     236,
+     321
+    ],
+    "status": "READ",
+    "text": "NORDIC BRIDGE 047E"
+   }
+  },
+  "items": [],
+  "reader_notes": "Dates printed as 'NOV 28. 2026' (period, kept as-is); on_board_date from slightly rotated stamp; packages unit 'WOODEN CASES' split over two lines; marks say CASE NO. 1-14 vs 12 pkgs (kept as seen).",
+  "title_text": {
+   "bbox": [
+    620,
+    166,
+    783,
+    180
+   ],
+   "status": "READ",
+   "text": "BILL OF LADING"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "e0459cfe1f5aefb1fc3237fe81ddf59dd296c2527725fe164c62d13859927548"
+}

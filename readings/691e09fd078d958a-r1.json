@@ -1,0 +1,360 @@
+{
+ "doc_type": "HBL",
+ "file": "C01_HBL_MHSHA26120418_SCAN.pdf",
+ "key": "691e09fd078d958a-r1",
+ "read_at": "2026-12-11T10:10:05+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [
+   {
+    "container_no": {
+     "bbox": [
+      94,
+      386,
+      178,
+      396
+     ],
+     "status": "READ",
+     "text": "HGLU4812069"
+    },
+    "seal_no": {
+     "bbox": [
+      184,
+      386,
+      257,
+      396
+     ],
+     "status": "READ",
+     "text": "CN7731205"
+    },
+    "size_type": {
+     "bbox": [
+      126,
+      398,
+      164,
+      408
+     ],
+     "status": "READ",
+     "text": "40'HC"
+    }
+   }
+  ],
+  "doc_type": "BILL_OF_LADING",
+  "fields": {
+   "bl_no": {
+    "bbox": [
+     764,
+     45,
+     896,
+     56
+    ],
+    "status": "READ",
+    "text": "MHSHA26120418"
+   },
+   "consignee_address": {
+    "bbox": [
+     92,
+     146,
+     362,
+     169
+    ],
+    "status": "READ",
+    "text": "3F, 112 SEONGSUIL-RO, SEONGDONG-GU\nSEOUL 04780, KOREA"
+   },
+   "consignee_name": {
+    "bbox": [
+     92,
+     133,
+     274,
+     142
+    ],
+    "status": "READ",
+    "text": "DAON INTERIOR CO., LTD."
+   },
+   "consignee_phone": {
+    "bbox": [
+     133,
+     174,
+     243,
+     183
+    ],
+    "status": "READ",
+    "text": "+82-2-468-0000"
+   },
+   "goods_description": {
+    "bbox": [
+     398,
+     386,
+     700,
+     470
+    ],
+    "status": "READ",
+    "text": "WOODEN FURNITURE\n(DINING TABLE, CHAIR, SIDEBOARD, COFFEE\nTABLE)\nHS CODE: 9403.60 / 9401.61\nINVOICE NO. MD-2612-0417\n\"FREIGHT COLLECT\"\nCY/CY"
+   },
+   "gross_weight": {
+    "bbox": [
+     744,
+     384,
+     813,
+     394
+    ],
+    "status": "READ",
+    "text": "7,260.000"
+   },
+   "gross_weight_unit": {
+    "bbox": [
+     791,
+     396,
+     813,
+     404
+    ],
+    "status": "READ",
+    "text": "KGS"
+   },
+   "issue_date": {
+    "bbox": [
+     428,
+     750,
+     523,
+     760
+    ],
+    "status": "READ",
+    "text": "DEC 08. 2026"
+   },
+   "issue_place": {
+    "bbox": [
+     428,
+     737,
+     490,
+     746
+    ],
+    "status": "READ",
+    "text": "SHANGHAI"
+   },
+   "issuer_name": {
+    "bbox": [
+     552,
+     167,
+     828,
+     174
+    ],
+    "status": "READ",
+    "text": "MINGHAI INTERNATIONAL LOGISTICS (SHANGHAI) CO., LTD."
+   },
+   "marks": {
+    "bbox": [
+     94,
+     422,
+     197,
+     461
+    ],
+    "status": "READ",
+    "text": "DAON\nSEOUL\nC/NO. 1-186\nMADE IN CHINA"
+   },
+   "master_bl_no": {
+    "bbox": [
+     597,
+     206,
+     685,
+     214
+    ],
+    "status": "READ",
+    "text": "PORS2612SHA0731"
+   },
+   "measurement": {
+    "bbox": [
+     857,
+     384,
+     905,
+     394
+    ],
+    "status": "READ",
+    "text": "59.900"
+   },
+   "measurement_unit": {
+    "bbox": [
+     880,
+     396,
+     905,
+     404
+    ],
+    "status": "READ",
+    "text": "CBM"
+   },
+   "notify_address": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "notify_party": {
+    "bbox": [
+     93,
+     210,
+     228,
+     220
+    ],
+    "status": "READ",
+    "text": "SAME AS CONSIGNEE"
+   },
+   "notify_phone": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "on_board_date": {
+    "bbox": [
+     144,
+     752,
+     241,
+     761
+    ],
+    "status": "READ",
+    "text": "DEC 08. 2026"
+   },
+   "packages_count": {
+    "bbox": [
+     358,
+     386,
+     381,
+     395
+    ],
+    "status": "READ",
+    "text": "186"
+   },
+   "packages_unit": {
+    "bbox": [
+     350,
+     398,
+     381,
+     407
+    ],
+    "status": "READ",
+    "text": "CTNS"
+   },
+   "place_of_delivery": {
+    "bbox": [
+     321,
+     337,
+     385,
+     347
+    ],
+    "status": "READ",
+    "text": "BUSAN CY"
+   },
+   "place_of_receipt": {
+    "bbox": [
+     321,
+     263,
+     408,
+     273
+    ],
+    "status": "READ",
+    "text": "SHANGHAI CY"
+   },
+   "port_of_discharge": {
+    "bbox": [
+     94,
+     338,
+     189,
+     348
+    ],
+    "status": "READ",
+    "text": "BUSAN, KOREA"
+   },
+   "port_of_loading": {
+    "bbox": [
+     321,
+     299,
+     440,
+     309
+    ],
+    "status": "READ",
+    "text": "SHANGHAI, CHINA"
+   },
+   "shipper_address": {
+    "bbox": [
+     92,
+     69,
+     417,
+     93
+    ],
+    "status": "READ",
+    "text": "NO. 1288 JIANGCHANG ROAD, JINGAN DISTRICT\nSHANGHAI 200072, CHINA"
+   },
+   "shipper_name": {
+    "bbox": [
+     92,
+     56,
+     369,
+     65
+    ],
+    "status": "READ",
+    "text": "SHANGHAI MINGDA FURNITURE CO., LTD."
+   },
+   "shipper_phone": {
+    "bbox": [
+     131,
+     96,
+     259,
+     105
+    ],
+    "status": "READ",
+    "text": "+86-21-5566-0000"
+   },
+   "transshipment": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "type_of_move": {
+    "bbox": [
+     398,
+     462,
+     437,
+     470
+    ],
+    "status": "READ",
+    "text": "CY/CY"
+   },
+   "vessel_voyage": {
+    "bbox": [
+     94,
+     300,
+     221,
+     309
+    ],
+    "status": "READ",
+    "text": "PAN ORIENT 2612E"
+   }
+  },
+  "items": [],
+  "reader_notes": "Clean scan; size_type taken from '1 X 40'HC'; type_of_move from CY/CY in description; no transshipment/notify address fields.",
+  "title_text": {
+   "bbox": [
+    552,
+    115,
+    864,
+    127
+   ],
+   "status": "READ",
+   "text": "MULTIMODAL TRANSPORT BILL OF LADING"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "691e09fd078d958a579a9d5a8b8135afa3df95501e9f836a25c509c16dc22402"
+}

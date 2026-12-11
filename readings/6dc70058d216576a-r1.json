@@ -1,0 +1,302 @@
+{
+ "doc_type": "CI",
+ "file": "C04_CI_EV-2612-088_SCAN.pdf",
+ "key": "6dc70058d216576a-r1",
+ "read_at": "2026-12-11T10:11:02+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [],
+  "doc_type": "COMMERCIAL_INVOICE",
+  "fields": {
+   "consignee_name": {
+    "bbox": [
+     100,
+     168,
+     287,
+     178
+    ],
+    "status": "READ",
+    "text": "GREENWHEEL MOBILITY INC."
+   },
+   "country_of_origin": {
+    "bbox": [
+     678,
+     334,
+     718,
+     344
+    ],
+    "status": "READ",
+    "text": "CHINA"
+   },
+   "invoice_date": {
+    "bbox": [
+     531,
+     107,
+     626,
+     117
+    ],
+    "status": "READ",
+    "text": "DEC 02. 2026"
+   },
+   "invoice_no": {
+    "bbox": [
+     531,
+     93,
+     618,
+     103
+    ],
+    "status": "READ",
+    "text": "EV-2612-088"
+   },
+   "marks": {
+    "bbox": [
+     94,
+     537,
+     193,
+     589
+    ],
+    "status": "READ",
+    "text": "GREENWHEEL\nSEOUL\nC/NO. 1-175\nUN3480\nMADE IN CHINA"
+   },
+   "notify_party": {
+    "bbox": [
+     98,
+     289,
+     233,
+     299
+    ],
+    "status": "READ",
+    "text": "SAME AS CONSIGNEE"
+   },
+   "shipper_name": {
+    "bbox": [
+     100,
+     90,
+     441,
+     100
+    ],
+    "status": "READ",
+    "text": "NINGBO VOLTRIDE ENERGY TECHNOLOGY CO., LTD."
+   },
+   "terms_of_delivery": {
+    "bbox": [
+     678,
+     293,
+     766,
+     303
+    ],
+    "status": "READ",
+    "text": "CIF INCHEON"
+   },
+   "total_amount": {
+    "bbox": [
+     823,
+     772,
+     901,
+     782
+    ],
+    "status": "READ",
+    "text": "76,680.00"
+   },
+   "total_currency": {
+    "bbox": [
+     803,
+     772,
+     821,
+     782
+    ],
+    "status": "READ",
+    "text": "USD"
+   },
+   "total_quantity": {
+    "bbox": [
+     568,
+     770,
+     607,
+     780
+    ],
+    "status": "READ",
+    "text": "1,200"
+   },
+   "total_quantity_unit": {
+    "bbox": [
+     612,
+     770,
+     637,
+     780
+    ],
+    "status": "READ",
+    "text": "PCS"
+   },
+   "vessel": {
+    "bbox": [
+     159,
+     424,
+     342,
+     434
+    ],
+    "status": "READ",
+    "text": "YELLOW SEA LINK V.0251W"
+   }
+  },
+  "items": [
+   {
+    "amount": {
+     "bbox": [
+      834,
+      543,
+      904,
+      553
+     ],
+     "status": "READ",
+     "text": "70,800.00"
+    },
+    "currency": {
+     "bbox": [
+      688,
+      542,
+      711,
+      552
+     ],
+     "status": "READ",
+     "text": "USD"
+    },
+    "description": {
+     "bbox": [
+      243,
+      539,
+      508,
+      560
+     ],
+     "status": "READ",
+     "text": "LITHIUM-ION BATTERY PACK 48V 17.5AH\nFOR E-BIKE (UN3480, CLASS 9, PG II)"
+    },
+    "hs_code": {
+     "bbox": [
+      311,
+      560,
+      364,
+      570
+     ],
+     "status": "READ",
+     "text": "8507.60"
+    },
+    "quantity": {
+     "bbox": [
+      587,
+      541,
+      610,
+      551
+     ],
+     "status": "READ",
+     "text": "600"
+    },
+    "quantity_unit": {
+     "bbox": [
+      615,
+      541,
+      639,
+      551
+     ],
+     "status": "READ",
+     "text": "PCS"
+    },
+    "unit_price": {
+     "bbox": [
+      715,
+      542,
+      764,
+      552
+     ],
+     "status": "READ",
+     "text": "118.00"
+    }
+   },
+   {
+    "amount": {
+     "bbox": [
+      840,
+      606,
+      904,
+      616
+     ],
+     "status": "READ",
+     "text": "5,880.00"
+    },
+    "currency": {
+     "bbox": [
+      702,
+      605,
+      725,
+      615
+     ],
+     "status": "READ",
+     "text": "USD"
+    },
+    "description": {
+     "bbox": [
+      243,
+      602,
+      507,
+      612
+     ],
+     "status": "READ",
+     "text": "BATTERY CHARGER 54.6V 2A FOR E-BIKE"
+    },
+    "hs_code": {
+     "bbox": [
+      311,
+      613,
+      363,
+      622
+     ],
+     "status": "READ",
+     "text": "8504.40"
+    },
+    "quantity": {
+     "bbox": [
+      587,
+      604,
+      610,
+      614
+     ],
+     "status": "READ",
+     "text": "600"
+    },
+    "quantity_unit": {
+     "bbox": [
+      615,
+      604,
+      639,
+      614
+     ],
+     "status": "READ",
+     "text": "PCS"
+    },
+    "unit_price": {
+     "bbox": [
+      738,
+      605,
+      763,
+      615
+     ],
+     "status": "READ",
+     "text": "9.80"
+    }
+   }
+  ],
+  "reader_notes": "All text clear; 'CIF INCHEON' header line in description column excluded from items; invoice date printed as 'DEC 02. 2026' (period, no comma); vessel taken from carrier box without 'VESSEL:' label.",
+  "title_text": {
+   "bbox": [
+    329,
+    36,
+    682,
+    56
+   ],
+   "status": "READ",
+   "text": "COMMERCIAL INVOICE"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "6dc70058d216576a93c576872fa64e2acb069ca9c91eb240b2ad21b17d4b3cd9"
+}

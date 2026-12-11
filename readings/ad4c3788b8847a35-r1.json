@@ -1,0 +1,405 @@
+{
+ "doc_type": "PL",
+ "file": "C05_PL_SGT-26-1205_SCAN.pdf",
+ "key": "ad4c3788b8847a35-r1",
+ "read_at": "2026-12-11T10:11:03+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [
+   {
+    "container_no": {
+     "bbox": [
+      570,
+      233,
+      649,
+      243
+     ],
+     "status": "READ",
+     "text": "PORU5618429"
+    },
+    "seal_no": {
+     "bbox": [
+      569,
+      245,
+      634,
+      255
+     ],
+     "status": "READ",
+     "text": "VN5518374"
+    },
+    "size_type": {
+     "bbox": [
+      670,
+      233,
+      706,
+      243
+     ],
+     "status": "READ",
+     "text": "40'GP"
+    }
+   }
+  ],
+  "doc_type": "PACKING_LIST",
+  "fields": {
+   "consignee_name": {
+    "bbox": [
+     141,
+     149,
+     298,
+     159
+    ],
+    "status": "READ",
+    "text": "MODU APPAREL CO., LTD."
+   },
+   "container_no": {
+    "bbox": [
+     570,
+     233,
+     649,
+     243
+    ],
+    "status": "READ",
+    "text": "PORU5618429"
+   },
+   "departure_date": {
+    "bbox": [
+     140,
+     207,
+     228,
+     217
+    ],
+    "status": "READ",
+    "text": "DEC 06. 2026"
+   },
+   "invoice_date": {
+    "bbox": [
+     528,
+     105,
+     615,
+     115
+    ],
+    "status": "READ",
+    "text": "DEC 04. 2026"
+   },
+   "invoice_no": {
+    "bbox": [
+     528,
+     93,
+     608,
+     103
+    ],
+    "status": "READ",
+    "text": "SGT-26-1205"
+   },
+   "marks": {
+    "bbox": [
+     139,
+     381,
+     214,
+     429
+    ],
+    "status": "READ",
+    "text": "MODU\nSEOUL\nC/NO. 1-450\nMADE IN\nVIETNAM"
+   },
+   "seal_no": {
+    "bbox": [
+     569,
+     245,
+     634,
+     255
+    ],
+    "status": "READ",
+    "text": "VN5518374"
+   },
+   "shipper_name": {
+    "bbox": [
+     141,
+     92,
+     443,
+     102
+    ],
+    "status": "READ",
+    "text": "SAIGON GARMENT TEXTILE JOINT STOCK COMPANY"
+   },
+   "total_gross_weight": {
+    "bbox": [
+     730,
+     618,
+     792,
+     627
+    ],
+    "status": "READ",
+    "text": "4,580.000"
+   },
+   "total_measurement": {
+    "bbox": [
+     825,
+     618,
+     867,
+     628
+    ],
+    "status": "READ",
+    "text": "40.500"
+   },
+   "total_net_weight": {
+    "bbox": [
+     655,
+     618,
+     717,
+     626
+    ],
+    "status": "READ",
+    "text": "4,128.000"
+   },
+   "total_packages": {
+    "bbox": [
+     619,
+     617,
+     641,
+     626
+    ],
+    "status": "READ",
+    "text": "450"
+   },
+   "total_packages_unit": {
+    "bbox": [
+     612,
+     627,
+     641,
+     636
+    ],
+    "status": "READ",
+    "text": "CTNS"
+   },
+   "total_quantity": {
+    "bbox": [
+     510,
+     616,
+     552,
+     626
+    ],
+    "status": "READ",
+    "text": "21,600"
+   },
+   "total_quantity_unit": {
+    "bbox": [
+     531,
+     626,
+     552,
+     635
+    ],
+    "status": "READ",
+    "text": "PCS"
+   },
+   "vessel": {
+    "bbox": [
+     140,
+     258,
+     271,
+     268
+    ],
+    "status": "READ",
+    "text": "PAN MEKONG V.2614N"
+   }
+  },
+  "items": [
+   {
+    "description": {
+     "bbox": [
+      250,
+      382,
+      405,
+      410
+     ],
+     "status": "READ",
+     "text": "MEN'S T-SHIRT, KNITTED,\n100% COTTON (STYLE MD-\nM2601)"
+    },
+    "gross_weight": {
+     "bbox": [
+      731,
+      384,
+      793,
+      393
+     ],
+     "status": "READ",
+     "text": "2,650.000"
+    },
+    "measurement": {
+     "bbox": [
+      827,
+      384,
+      868,
+      394
+     ],
+     "status": "READ",
+     "text": "22.500"
+    },
+    "net_weight": {
+     "bbox": [
+      657,
+      384,
+      718,
+      393
+     ],
+     "status": "READ",
+     "text": "2,400.000"
+    },
+    "packages": {
+     "bbox": [
+      621,
+      384,
+      643,
+      392
+     ],
+     "status": "READ",
+     "text": "250"
+    },
+    "packages_unit": {
+     "bbox": [
+      614,
+      394,
+      643,
+      402
+     ],
+     "status": "READ",
+     "text": "CTNS"
+    },
+    "pkg_no": {
+     "bbox": [
+      439,
+      382,
+      474,
+      392
+     ],
+     "status": "READ",
+     "text": "1-250"
+    },
+    "quantity": {
+     "bbox": [
+      513,
+      383,
+      554,
+      392
+     ],
+     "status": "READ",
+     "text": "12,000"
+    },
+    "quantity_unit": {
+     "bbox": [
+      532,
+      393,
+      554,
+      402
+     ],
+     "status": "READ",
+     "text": "PCS"
+    }
+   },
+   {
+    "description": {
+     "bbox": [
+      250,
+      439,
+      417,
+      467
+     ],
+     "status": "READ",
+     "text": "WOMEN'S T-SHIRT, KNITTED,\n100% COTTON (STYLE MD-\nW2604)"
+    },
+    "gross_weight": {
+     "bbox": [
+      731,
+      441,
+      793,
+      450
+     ],
+     "status": "READ",
+     "text": "1,930.000"
+    },
+    "measurement": {
+     "bbox": [
+      827,
+      442,
+      868,
+      450
+     ],
+     "status": "READ",
+     "text": "18.000"
+    },
+    "net_weight": {
+     "bbox": [
+      657,
+      441,
+      718,
+      450
+     ],
+     "status": "READ",
+     "text": "1,728.000"
+    },
+    "packages": {
+     "bbox": [
+      621,
+      440,
+      643,
+      450
+     ],
+     "status": "READ",
+     "text": "200"
+    },
+    "packages_unit": {
+     "bbox": [
+      614,
+      450,
+      643,
+      459
+     ],
+     "status": "READ",
+     "text": "CTNS"
+    },
+    "pkg_no": {
+     "bbox": [
+      442,
+      440,
+      471,
+      458
+     ],
+     "status": "READ",
+     "text": "251-\n450"
+    },
+    "quantity": {
+     "bbox": [
+      519,
+      440,
+      554,
+      449
+     ],
+     "status": "READ",
+     "text": "9,600"
+    },
+    "quantity_unit": {
+     "bbox": [
+      532,
+      450,
+      554,
+      458
+     ],
+     "status": "READ",
+     "text": "PCS"
+    }
+   }
+  ],
+  "reader_notes": "All text clear; container/seal/size taken from Other references box (CNTR/SEAL lines); no unreadable values.",
+  "title_text": {
+   "bbox": [
+    406,
+    41,
+    606,
+    60
+   ],
+   "status": "READ",
+   "text": "PACKING LIST"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "ad4c3788b8847a35abc0102abff45a8ab338436df19ab18b68a2dcaf7b4bb7ab"
+}

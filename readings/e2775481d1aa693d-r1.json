@@ -1,0 +1,302 @@
+{
+ "doc_type": "CI",
+ "file": "C02_CI_NT-INV-26-1187_SCAN.pdf",
+ "key": "e2775481d1aa693d-r1",
+ "read_at": "2026-12-11T10:10:05+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [],
+  "doc_type": "COMMERCIAL_INVOICE",
+  "fields": {
+   "consignee_name": {
+    "bbox": [
+     93,
+     172,
+     322,
+     181
+    ],
+    "status": "READ",
+    "text": "KUMSUNG ENGINEERING CO., LTD."
+   },
+   "country_of_origin": {
+    "bbox": [
+     674,
+     318,
+     730,
+     328
+    ],
+    "status": "READ",
+    "text": "GERMANY"
+   },
+   "invoice_date": {
+    "bbox": [
+     522,
+     106,
+     617,
+     116
+    ],
+    "status": "READ",
+    "text": "NOV 20. 2026"
+   },
+   "invoice_no": {
+    "bbox": [
+     522,
+     92,
+     633,
+     102
+    ],
+    "status": "READ",
+    "text": "NT-INV-26-1187"
+   },
+   "marks": {
+    "bbox": [
+     95,
+     542,
+     210,
+     583
+    ],
+    "status": "READ",
+    "text": "KUMSUNG\nINCHEON\nCASE NO. 1-14\nMADE IN GERMANY"
+   },
+   "notify_party": {
+    "bbox": [
+     94,
+     294,
+     228,
+     303
+    ],
+    "status": "READ",
+    "text": "SAME AS CONSIGNEE"
+   },
+   "shipper_name": {
+    "bbox": [
+     92,
+     94,
+     251,
+     104
+    ],
+    "status": "READ",
+    "text": "NORDTECH PUMPEN GMBH"
+   },
+   "terms_of_delivery": {
+    "bbox": [
+     656,
+     291,
+     762,
+     300
+    ],
+    "status": "READ",
+    "text": "FCA HAMBURG"
+   },
+   "total_amount": {
+    "bbox": [
+     832,
+     768,
+     907,
+     777
+    ],
+    "status": "READ",
+    "text": "22,780.00"
+   },
+   "total_currency": {
+    "bbox": [
+     808,
+     768,
+     828,
+     777
+    ],
+    "status": "READ",
+    "text": "EUR"
+   },
+   "total_quantity": {
+    "bbox": [
+     589,
+     769,
+     606,
+     789
+    ],
+    "status": "READ",
+    "text": "8\n120"
+   },
+   "total_quantity_unit": {
+    "bbox": [
+     615,
+     769,
+     643,
+     789
+    ],
+    "status": "READ",
+    "text": "SETS\nPCS"
+   },
+   "vessel": {
+    "bbox": [
+     158,
+     428,
+     317,
+     437
+    ],
+    "status": "READ",
+    "text": "NORDIC BRIDGE V.047E"
+   }
+  },
+  "items": [
+   {
+    "amount": {
+     "bbox": [
+      832,
+      542,
+      906,
+      551
+     ],
+     "status": "READ",
+     "text": "19,600.00"
+    },
+    "currency": {
+     "bbox": [
+      674,
+      543,
+      693,
+      552
+     ],
+     "status": "READ",
+     "text": "EUR"
+    },
+    "description": {
+     "bbox": [
+      245,
+      540,
+      502,
+      561
+     ],
+     "status": "READ",
+     "text": "CENTRIFUGAL PUMP NTP-80, STAINLESS\nSTEEL, 7.5KW"
+    },
+    "hs_code": {
+     "bbox": [
+      325,
+      563,
+      366,
+      572
+     ],
+     "status": "READ",
+     "text": "8413.70"
+    },
+    "quantity": {
+     "bbox": [
+      596,
+      540,
+      604,
+      549
+     ],
+     "status": "READ",
+     "text": "8"
+    },
+    "quantity_unit": {
+     "bbox": [
+      610,
+      540,
+      641,
+      549
+     ],
+     "status": "READ",
+     "text": "SETS"
+    },
+    "unit_price": {
+     "bbox": [
+      697,
+      543,
+      765,
+      552
+     ],
+     "status": "READ",
+     "text": "2,450.00"
+    }
+   },
+   {
+    "amount": {
+     "bbox": [
+      849,
+      595,
+      906,
+      604
+     ],
+     "status": "READ",
+     "text": "3,180.00"
+    },
+    "currency": {
+     "bbox": [
+      697,
+      596,
+      717,
+      604
+     ],
+     "status": "READ",
+     "text": "EUR"
+    },
+    "description": {
+     "bbox": [
+      245,
+      593,
+      488,
+      614
+     ],
+     "status": "READ",
+     "text": "SPARE PARTS FOR CENTRIFUGAL PUMP\n(IMPELLER, MECHANICAL SEAL)"
+    },
+    "hs_code": {
+     "bbox": [
+      325,
+      615,
+      366,
+      624
+     ],
+     "status": "READ",
+     "text": "8413.91"
+    },
+    "quantity": {
+     "bbox": [
+      589,
+      593,
+      606,
+      601
+     ],
+     "status": "READ",
+     "text": "120"
+    },
+    "quantity_unit": {
+     "bbox": [
+      615,
+      593,
+      641,
+      601
+     ],
+     "status": "READ",
+     "text": "PCS"
+    },
+    "unit_price": {
+     "bbox": [
+      724,
+      596,
+      765,
+      604
+     ],
+     "status": "READ",
+     "text": "26.50"
+    }
+   }
+  ],
+  "reader_notes": "Clean scan, all legible. Dates printed as 'NOV 20. 2026' (period, kept as-is). 'FCA HAMBURG' header line above items excluded from item descriptions. Vessel taken without 'VESSEL:' label.",
+  "title_text": {
+   "bbox": [
+    318,
+    35,
+    672,
+    56
+   ],
+   "status": "READ",
+   "text": "COMMERCIAL INVOICE"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "e2775481d1aa693d502005a683899810777fa4d17861cd7d4439962e55578aae"
+}

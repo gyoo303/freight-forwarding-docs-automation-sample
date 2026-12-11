@@ -1,0 +1,372 @@
+{
+ "doc_type": "PL",
+ "file": "C03_PL_RMT-2026-3391_SCAN.pdf",
+ "key": "441296fc1ffce1f2-r1",
+ "read_at": "2026-12-11T10:11:02+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [],
+  "doc_type": "PACKING_LIST",
+  "fields": {
+   "consignee_name": {
+    "bbox": [
+     97,
+     156,
+     374,
+     166
+    ],
+    "status": "READ",
+    "text": "SEOUL PRECISION METROLOGY CO., LTD."
+   },
+   "container_no": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "departure_date": {
+    "bbox": [
+     97,
+     221,
+     192,
+     231
+    ],
+    "status": "READ",
+    "text": "DEC 12. 2026"
+   },
+   "invoice_date": {
+    "bbox": [
+     527,
+     106,
+     623,
+     116
+    ],
+    "status": "READ",
+    "text": "DEC 07. 2026"
+   },
+   "invoice_no": {
+    "bbox": [
+     527,
+     93,
+     631,
+     103
+    ],
+    "status": "READ",
+    "text": "RMT-2026-3391"
+   },
+   "marks": {
+    "bbox": [
+     96,
+     415,
+     155,
+     445
+    ],
+    "status": "READ",
+    "text": "SPM\nSEONGNAM\nPKG 1-3"
+   },
+   "seal_no": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "shipper_name": {
+    "bbox": [
+     97,
+     91,
+     273,
+     101
+    ],
+    "status": "READ",
+    "text": "RHEIN MESSTECHNIK GMBH"
+   },
+   "total_gross_weight": {
+    "bbox": [
+     777,
+     645,
+     821,
+     654
+    ],
+    "status": "READ",
+    "text": "86.500"
+   },
+   "total_measurement": {
+    "bbox": [
+     867,
+     645,
+     906,
+     654
+    ],
+    "status": "READ",
+    "text": "0.405"
+   },
+   "total_net_weight": {
+    "bbox": [
+     694,
+     645,
+     738,
+     654
+    ],
+    "status": "READ",
+    "text": "73.000"
+   },
+   "total_packages": {
+    "bbox": [
+     647,
+     645,
+     655,
+     654
+    ],
+    "status": "READ",
+    "text": "3"
+   },
+   "total_packages_unit": {
+    "bbox": [
+     595,
+     655,
+     655,
+     664
+    ],
+    "status": "READ",
+    "text": "PACKAGES"
+   },
+   "total_quantity": {
+    "bbox": [
+     516,
+     645,
+     541,
+     664
+    ],
+    "status": "READ",
+    "text": "2\n4"
+   },
+   "total_quantity_unit": {
+    "bbox": [
+     531,
+     645,
+     555,
+     664
+    ],
+    "status": "READ",
+    "text": "PCS\nSETS"
+   },
+   "vessel": {
+    "bbox": [
+     97,
+     278,
+     200,
+     288
+    ],
+    "status": "READ",
+    "text": "XS571 / 12DEC"
+   }
+  },
+  "items": [
+   {
+    "description": {
+     "bbox": [
+      219,
+      415,
+      383,
+      445
+     ],
+     "status": "READ",
+     "text": "CMM PROBE HEAD RMP-200\n(COORDINATE MEASURING\nMACHINE PART)"
+    },
+    "gross_weight": {
+     "bbox": [
+      777,
+      417,
+      821,
+      425
+     ],
+     "status": "READ",
+     "text": "61.500"
+    },
+    "measurement": {
+     "bbox": [
+      869,
+      417,
+      906,
+      425
+     ],
+     "status": "READ",
+     "text": "0.270"
+    },
+    "net_weight": {
+     "bbox": [
+      695,
+      417,
+      739,
+      425
+     ],
+     "status": "READ",
+     "text": "52.000"
+    },
+    "packages": {
+     "bbox": [
+      649,
+      416,
+      656,
+      424
+     ],
+     "status": "READ",
+     "text": "2"
+    },
+    "packages_unit": {
+     "bbox": [
+      611,
+      427,
+      656,
+      435
+     ],
+     "status": "READ",
+     "text": "CRATES"
+    },
+    "pkg_no": {
+     "bbox": [
+      439,
+      416,
+      461,
+      424
+     ],
+     "status": "READ",
+     "text": "1-2"
+    },
+    "quantity": {
+     "bbox": [
+      549,
+      416,
+      557,
+      424
+     ],
+     "status": "READ",
+     "text": "2"
+    },
+    "quantity_unit": {
+     "bbox": [
+      535,
+      427,
+      557,
+      435
+     ],
+     "status": "READ",
+     "text": "PCS"
+    }
+   },
+   {
+    "description": {
+     "bbox": [
+      219,
+      457,
+      374,
+      477
+     ],
+     "status": "READ",
+     "text": "CALIBRATION REFERENCE\nSPHERE SET"
+    },
+    "gross_weight": {
+     "bbox": [
+      777,
+      459,
+      821,
+      467
+     ],
+     "status": "READ",
+     "text": "25.000"
+    },
+    "measurement": {
+     "bbox": [
+      869,
+      459,
+      906,
+      467
+     ],
+     "status": "READ",
+     "text": "0.135"
+    },
+    "net_weight": {
+     "bbox": [
+      695,
+      459,
+      739,
+      467
+     ],
+     "status": "READ",
+     "text": "21.000"
+    },
+    "packages": {
+     "bbox": [
+      649,
+      458,
+      656,
+      466
+     ],
+     "status": "READ",
+     "text": "1"
+    },
+    "packages_unit": {
+     "bbox": [
+      611,
+      469,
+      656,
+      477
+     ],
+     "status": "READ",
+     "text": "CARTON"
+    },
+    "pkg_no": {
+     "bbox": [
+      439,
+      458,
+      461,
+      466
+     ],
+     "status": "READ",
+     "text": "3-3"
+    },
+    "quantity": {
+     "bbox": [
+      549,
+      458,
+      557,
+      466
+     ],
+     "status": "READ",
+     "text": "4"
+    },
+    "quantity_unit": {
+     "bbox": [
+      528,
+      469,
+      557,
+      477
+     ],
+     "status": "READ",
+     "text": "SETS"
+    }
+   }
+  ],
+  "reader_notes": "Clean scan. Description column also has a separate 'DIMENSIONS (CM): 80X60X55 X 1 / 60X50X45 X 2' note (not included in item 2 description). Vessel/flight is 'XS571 / 12DEC' (air, FRA->ICN). Packages total 3 vs item units CRATES/CARTON; footer 'SAY: THREE (3) PACKAGES ONLY.'",
+  "title_text": {
+   "bbox": [
+    392,
+    36,
+    612,
+    55
+   ],
+   "status": "READ",
+   "text": "PACKING LIST"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "441296fc1ffce1f2e88dd185f9eed8cf415fd3aff6edf2412de2b7ad14446afa"
+}

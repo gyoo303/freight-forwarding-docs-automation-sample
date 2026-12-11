@@ -21,7 +21,7 @@ from .conftest import CASE_DIRS, build_case_graph
 
 EXP = yaml.safe_load((Path(__file__).parent / "expected" / "findings.yaml").read_text(encoding="utf-8"))
 AS_OF = date.fromisoformat(EXP["as_of"])
-PDF_CASES = ["C01", "C02", "C03", "C04", "C05"]   # 모두 서류 PDF 추출 그래프(C05는 스캔본 OCR, 8단계)
+PDF_CASES = ["C01", "C02", "C03", "C04", "C05"]   # 모두 서류 PDF 추출 그래프(C05는 스캔본, 에이전트 판독)
 DIRS = {d.name[:3]: d for d in CASE_DIRS}
 
 
@@ -37,7 +37,7 @@ def reg(ont):
 
 @pytest.fixture(scope="module")
 def results(ont, kb, reg, extractions):
-    """케이스별 판단 결과: 서류 PDF 추출 그래프(C05는 OCR)."""
+    """케이스별 판단 결과: 서류 PDF 추출 그래프(C05는 에이전트 판독)."""
     out = {}
     for c, d in DIRS.items():
         g = build_graph(d, extractions[c]) if c in PDF_CASES else build_case_graph(ont, d)
@@ -78,7 +78,7 @@ def test_no_false_alarm_on_clean_case(results):
 def test_answer_key_graph_gives_same_result(ont, kb, reg, results, case):
     """PDF 그래프와 정답지 그래프의 판단 결과가 같다(정답지에 칸이 없는 정보는 제외)."""
     ak = run_validation(build_case_graph(ont, DIRS[case]), kb, AS_OF, reg)
-    omit = set(EXP["answer_key_omits"].get(case, [])) | set(EXP["ocr_unknown"].get(case, []))
+    omit = set(EXP["answer_key_omits"].get(case, []))
     pdf = {k: v for k, v in _issues(results[case]).items() if k not in omit}
     assert _issues(ak) == pdf
 
@@ -150,9 +150,8 @@ def test_cards_cannot_lower_law_findings(results):
 
 def test_dg_policy_requires_review(results):
     assert results["C04"].needs_review and any(a["dk_id"] == "DK-DG-002" and a["enforce"] for a in results["C04"].approvals)
-    # C05: CI 품명이 OCR 확인 불가 → 리튬 카드(DK-DG-001) 판단 불가, 승인 조건(DK-DG-002)은 값이 불확실하면 보수적으로 건다
-    assert results["C05"].needs_review
-    assert sorted(r.split()[0] for r in results["C05"].review_reasons) == ["DK-DG-001", "DK-DG-002"]
+    # C05: 판독으로 CI 품명을 읽어 리튬 여부 판단 가능 → 사람 확인 불필요(D-2026-12-10-57 대체)
+    assert not results["C05"].needs_review
 
 
 def test_record_findings_into_graph(ont, kb, reg, extractions):
@@ -218,3 +217,18 @@ def test_spec_quotes_exist_in_snapshot():
 
 def test_spec_length_counts_digits_only_for_numbers():
     assert C.spec_length(Decimal("7260.000"), "N..") == 7 and C.spec_length("AB C", "AN..") == 4
+
+
+SCANNED = sorted((Path(__file__).parent / "fixtures" / "scanned").iterdir())
+
+
+@pytest.mark.parametrize("case_dir", SCANNED, ids=lambda d: d.name[:3] + ("D" if "DEGRADED" in d.name else "S"))
+def test_scanned_cases_give_same_findings(kb, reg, case_dir):
+    """스캔본(판독 경로)도 텍스트 PDF와 같은 판단: 심은 오류 5/5, 오탐 0(C02 12 대 14는 판단 불가로 숨지 않고 위반)."""
+    from manifest_builder.extract.pipeline import extract_case
+
+    case = case_dir.name[:3]
+    res = run_validation(build_graph(case_dir, extract_case(case_dir)), kb, AS_OF, reg)
+    assert _issues(res) == {k: v for k, v in EXP["cases"][case].items()}
+    viol = {f.source for f in res.findings if f.outcome == "VIOLATION"}
+    assert set(EXP["planted"][case]) <= viol

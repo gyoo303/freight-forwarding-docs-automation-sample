@@ -1,0 +1,96 @@
+{
+  "case_id": "C01",
+  "title": "SEA FCL / 상하이 -> 부산 / 근거리 / 중량 불일치",
+  "mode": "SEA",
+  "load_type": "FCL",
+  "transport_doc": {
+    "type": "HBL",
+    "form": "A",
+    "house_no": "MHSHA26120418",
+    "master_no": "PORS2612SHA0731",
+    "shipper": "SHANGHAI MINGDA FURNITURE CO., LTD.",
+    "consignee": "DAON INTERIOR CO., LTD.",
+    "notify": "SAME AS CONSIGNEE",
+    "vessel_or_flight": "PAN ORIENT 2612E",
+    "port_of_loading": "CNSHA",
+    "port_of_discharge": "KRPUS",
+    "on_board_date": "2026-12-08",
+    "eta": "2026-12-11",
+    "packages": 186,
+    "package_unit": "CTNS",
+    "gross_weight_kg": 7260,
+    "measurement_cbm": 59.9,
+    "containers": [
+      {
+        "no": "HGLU4812069",
+        "seal": "CN7731205",
+        "type": "40'HC"
+      }
+    ],
+    "description": "WOODEN FURNITURE (DINING TABLE, CHAIR, SIDEBOARD, COFFEE TABLE) HS CODE: 9403.60 / 9401.61 INVOICE NO. MD-2612-0417",
+    "dangerous_goods_declared": false
+  },
+  "commercial_invoice": {
+    "no": "MD-2612-0417",
+    "date": "2026-12-03",
+    "incoterms": "FOB SHANGHAI",
+    "currency": "USD",
+    "total_amount": 22948,
+    "consignee": "DAON INTERIOR CO., LTD.",
+    "origin": "CHINA",
+    "items": [
+      {
+        "desc": "SOLID OAK DINING TABLE 1800X900MM",
+        "hs": "9403.60",
+        "qty": 40,
+        "unit": "PCS",
+        "unit_price": 185,
+        "amount": 7400
+      },
+      {
+        "desc": "OAK DINING CHAIR WITH FABRIC SEAT",
+        "hs": "9401.61",
+        "qty": 160,
+        "unit": "PCS",
+        "unit_price": 42.5,
+        "amount": 6800
+      },
+      {
+        "desc": "OAK SIDEBOARD 1600MM (3 DRAWERS)",
+        "hs": "9403.60",
+        "qty": 30,
+        "unit": "PCS",
+        "unit_price": 210,
+        "amount": 6300
+      },
+      {
+        "desc": "OAK COFFEE TABLE 1100X600MM",
+        "hs": "9403.60",
+        "qty": 36,
+        "unit": "PCS",
+        "unit_price": 68,
+        "amount": 2448
+      }
+    ]
+  },
+  "packing_list": {
+    "packages": 186,
+    "package_unit": "CTNS",
+    "net_weight_kg": 5430,
+    "gross_weight_kg": 6260,
+    "measurement_cbm": 59.9
+  },
+  "dangerous_goods": null,
+  "injected_errors": [
+    {
+      "field": "gross_weight",
+      "docs": [
+        "HBL",
+        "PL"
+      ],
+      "hbl": "7,260.000 KGS",
+      "pl": "6,260.000 KGS",
+      "note": "HBL 총중량이 P/L보다 1,000kg(약 16%) 많음. 포장화물 중량 과부족 10% 초과 -> 적하목록 정정 필요 여부 검토 대상"
+    }
+  ]
+}

@@ -1,0 +1,446 @@
+{
+ "doc_type": "CI",
+ "file": "C01_CI_MD-2612-0417_SCAN.pdf",
+ "key": "18a97c32cf870a93-r1",
+ "read_at": "2026-12-11T10:10:05+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [],
+  "doc_type": "COMMERCIAL_INVOICE",
+  "fields": {
+   "consignee_name": {
+    "bbox": [
+     93,
+     172,
+     274,
+     182
+    ],
+    "status": "READ",
+    "text": "DAON INTERIOR CO., LTD."
+   },
+   "country_of_origin": {
+    "bbox": [
+     673,
+     318,
+     714,
+     328
+    ],
+    "status": "READ",
+    "text": "CHINA"
+   },
+   "invoice_date": {
+    "bbox": [
+     521,
+     106,
+     617,
+     116
+    ],
+    "status": "READ",
+    "text": "DEC 03. 2026"
+   },
+   "invoice_no": {
+    "bbox": [
+     521,
+     92,
+     616,
+     102
+    ],
+    "status": "READ",
+    "text": "MD-2612-0417"
+   },
+   "marks": {
+    "bbox": [
+     95,
+     542,
+     195,
+     584
+    ],
+    "status": "READ",
+    "text": "DAON\nSEOUL\nC/NO. 1-186\nMADE IN CHINA"
+   },
+   "notify_party": {
+    "bbox": [
+     93,
+     294,
+     228,
+     303
+    ],
+    "status": "READ",
+    "text": "SAME AS CONSIGNEE"
+   },
+   "shipper_name": {
+    "bbox": [
+     91,
+     94,
+     368,
+     104
+    ],
+    "status": "READ",
+    "text": "SHANGHAI MINGDA FURNITURE CO., LTD."
+   },
+   "terms_of_delivery": {
+    "bbox": [
+     673,
+     291,
+     769,
+     300
+    ],
+    "status": "READ",
+    "text": "FOB SHANGHAI"
+   },
+   "total_amount": {
+    "bbox": [
+     835,
+     818,
+     908,
+     827
+    ],
+    "status": "READ",
+    "text": "22,948.00"
+   },
+   "total_currency": {
+    "bbox": [
+     809,
+     818,
+     831,
+     827
+    ],
+    "status": "READ",
+    "text": "USD"
+   },
+   "total_quantity": {
+    "bbox": [
+     590,
+     820,
+     614,
+     828
+    ],
+    "status": "READ",
+    "text": "266"
+   },
+   "total_quantity_unit": {
+    "bbox": [
+     618,
+     820,
+     644,
+     828
+    ],
+    "status": "READ",
+    "text": "PCS"
+   },
+   "vessel": {
+    "bbox": [
+     159,
+     428,
+     301,
+     438
+    ],
+    "status": "READ",
+    "text": "PAN ORIENT V.2612E"
+   }
+  },
+  "items": [
+   {
+    "amount": {
+     "bbox": [
+      839,
+      538,
+      906,
+      548
+     ],
+     "status": "READ",
+     "text": "7,400.00"
+    },
+    "currency": {
+     "bbox": [
+      689,
+      540,
+      712,
+      548
+     ],
+     "status": "READ",
+     "text": "USD"
+    },
+    "description": {
+     "bbox": [
+      245,
+      540,
+      494,
+      550
+     ],
+     "status": "READ",
+     "text": "SOLID OAK DINING TABLE 1800X900MM"
+    },
+    "hs_code": {
+     "bbox": [
+      314,
+      552,
+      366,
+      561
+     ],
+     "status": "READ",
+     "text": "9403.60"
+    },
+    "quantity": {
+     "bbox": [
+      595,
+      540,
+      611,
+      548
+     ],
+     "status": "READ",
+     "text": "40"
+    },
+    "quantity_unit": {
+     "bbox": [
+      615,
+      540,
+      641,
+      548
+     ],
+     "status": "READ",
+     "text": "PCS"
+    },
+    "unit_price": {
+     "bbox": [
+      715,
+      540,
+      765,
+      548
+     ],
+     "status": "READ",
+     "text": "185.00"
+    }
+   },
+   {
+    "amount": {
+     "bbox": [
+      839,
+      592,
+      906,
+      600
+     ],
+     "status": "READ",
+     "text": "6,800.00"
+    },
+    "currency": {
+     "bbox": [
+      698,
+      592,
+      720,
+      602
+     ],
+     "status": "READ",
+     "text": "USD"
+    },
+    "description": {
+     "bbox": [
+      245,
+      594,
+      494,
+      602
+     ],
+     "status": "READ",
+     "text": "OAK DINING CHAIR WITH FABRIC SEAT"
+    },
+    "hs_code": {
+     "bbox": [
+      314,
+      605,
+      366,
+      614
+     ],
+     "status": "READ",
+     "text": "9401.61"
+    },
+    "quantity": {
+     "bbox": [
+      589,
+      592,
+      611,
+      602
+     ],
+     "status": "READ",
+     "text": "160"
+    },
+    "quantity_unit": {
+     "bbox": [
+      615,
+      592,
+      641,
+      602
+     ],
+     "status": "READ",
+     "text": "PCS"
+    },
+    "unit_price": {
+     "bbox": [
+      724,
+      592,
+      765,
+      602
+     ],
+     "status": "READ",
+     "text": "42.50"
+    }
+   },
+   {
+    "amount": {
+     "bbox": [
+      839,
+      622,
+      906,
+      631
+     ],
+     "status": "READ",
+     "text": "6,300.00"
+    },
+    "currency": {
+     "bbox": [
+      689,
+      623,
+      712,
+      632
+     ],
+     "status": "READ",
+     "text": "USD"
+    },
+    "description": {
+     "bbox": [
+      245,
+      624,
+      485,
+      633
+     ],
+     "status": "READ",
+     "text": "OAK SIDEBOARD 1600MM (3 DRAWERS)"
+    },
+    "hs_code": {
+     "bbox": [
+      314,
+      636,
+      366,
+      644
+     ],
+     "status": "READ",
+     "text": "9403.60"
+    },
+    "quantity": {
+     "bbox": [
+      595,
+      623,
+      611,
+      632
+     ],
+     "status": "READ",
+     "text": "30"
+    },
+    "quantity_unit": {
+     "bbox": [
+      615,
+      623,
+      641,
+      632
+     ],
+     "status": "READ",
+     "text": "PCS"
+    },
+    "unit_price": {
+     "bbox": [
+      715,
+      623,
+      765,
+      632
+     ],
+     "status": "READ",
+     "text": "210.00"
+    }
+   },
+   {
+    "amount": {
+     "bbox": [
+      839,
+      652,
+      906,
+      662
+     ],
+     "status": "READ",
+     "text": "2,448.00"
+    },
+    "currency": {
+     "bbox": [
+      698,
+      654,
+      720,
+      663
+     ],
+     "status": "READ",
+     "text": "USD"
+    },
+    "description": {
+     "bbox": [
+      245,
+      655,
+      450,
+      664
+     ],
+     "status": "READ",
+     "text": "OAK COFFEE TABLE 1100X600MM"
+    },
+    "hs_code": {
+     "bbox": [
+      314,
+      666,
+      366,
+      676
+     ],
+     "status": "READ",
+     "text": "9403.60"
+    },
+    "quantity": {
+     "bbox": [
+      595,
+      654,
+      611,
+      663
+     ],
+     "status": "READ",
+     "text": "36"
+    },
+    "quantity_unit": {
+     "bbox": [
+      615,
+      654,
+      641,
+      663
+     ],
+     "status": "READ",
+     "text": "PCS"
+    },
+    "unit_price": {
+     "bbox": [
+      724,
+      654,
+      765,
+      663
+     ],
+     "status": "READ",
+     "text": "68.00"
+    }
+   }
+  ],
+  "reader_notes": "All text clear; 'FOB SHANGHAI' line above items and HS lines excluded from descriptions; vessel taken without 'VESSEL:' label.",
+  "title_text": {
+   "bbox": [
+    317,
+    35,
+    671,
+    56
+   ],
+   "status": "READ",
+   "text": "COMMERCIAL INVOICE"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "18a97c32cf870a9347ae53375d50262e434425b8093ef37b857f7d78c14f651a"
+}

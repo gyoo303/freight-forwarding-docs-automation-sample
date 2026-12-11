@@ -1,0 +1,405 @@
+{
+ "doc_type": "PL",
+ "file": "C04_PL_EV-2612-088_SCAN.pdf",
+ "key": "b922c69fb66d8ecf-r1",
+ "read_at": "2026-12-11T10:11:02+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [
+   {
+    "container_no": {
+     "bbox": [
+      575,
+      250,
+      663,
+      259
+     ],
+     "status": "READ",
+     "text": "YSLU3309180"
+    },
+    "seal_no": {
+     "bbox": [
+      575,
+      263,
+      647,
+      273
+     ],
+     "status": "READ",
+     "text": "NB2612931"
+    },
+    "size_type": {
+     "bbox": [
+      689,
+      250,
+      727,
+      259
+     ],
+     "status": "READ",
+     "text": "20'GP"
+    }
+   }
+  ],
+  "doc_type": "PACKING_LIST",
+  "fields": {
+   "consignee_name": {
+    "bbox": [
+     99,
+     155,
+     288,
+     165
+    ],
+    "status": "READ",
+    "text": "GREENWHEEL MOBILITY INC."
+   },
+   "container_no": {
+    "bbox": [
+     575,
+     250,
+     663,
+     259
+    ],
+    "status": "READ",
+    "text": "YSLU3309180"
+   },
+   "departure_date": {
+    "bbox": [
+     98,
+     220,
+     194,
+     229
+    ],
+    "status": "READ",
+    "text": "DEC 09. 2026"
+   },
+   "invoice_date": {
+    "bbox": [
+     529,
+     107,
+     626,
+     116
+    ],
+    "status": "READ",
+    "text": "DEC 02. 2026"
+   },
+   "invoice_no": {
+    "bbox": [
+     529,
+     93,
+     618,
+     103
+    ],
+    "status": "READ",
+    "text": "EV-2612-088"
+   },
+   "marks": {
+    "bbox": [
+     95,
+     413,
+     193,
+     465
+    ],
+    "status": "READ",
+    "text": "GREENWHEEL\nSEOUL\nC/NO. 1-175\nUN3480\nMADE IN CHINA"
+   },
+   "seal_no": {
+    "bbox": [
+     575,
+     263,
+     647,
+     273
+    ],
+    "status": "READ",
+    "text": "NB2612931"
+   },
+   "shipper_name": {
+    "bbox": [
+     100,
+     91,
+     440,
+     100
+    ],
+    "status": "READ",
+    "text": "NINGBO VOLTRIDE ENERGY TECHNOLOGY CO., LTD."
+   },
+   "total_gross_weight": {
+    "bbox": [
+     752,
+     667,
+     819,
+     676
+    ],
+    "status": "READ",
+    "text": "3,570.000"
+   },
+   "total_measurement": {
+    "bbox": [
+     858,
+     668,
+     902,
+     677
+    ],
+    "status": "READ",
+    "text": "21.000"
+   },
+   "total_net_weight": {
+    "bbox": [
+     669,
+     667,
+     736,
+     676
+    ],
+    "status": "READ",
+    "text": "3,060.000"
+   },
+   "total_packages": {
+    "bbox": [
+     629,
+     666,
+     652,
+     676
+    ],
+    "status": "READ",
+    "text": "175"
+   },
+   "total_packages_unit": {
+    "bbox": [
+     620,
+     677,
+     652,
+     687
+    ],
+    "status": "READ",
+    "text": "CTNS"
+   },
+   "total_quantity": {
+    "bbox": [
+     516,
+     665,
+     555,
+     675
+    ],
+    "status": "READ",
+    "text": "1,200"
+   },
+   "total_quantity_unit": {
+    "bbox": [
+     529,
+     676,
+     555,
+     685
+    ],
+    "status": "READ",
+    "text": "PCS"
+   },
+   "vessel": {
+    "bbox": [
+     98,
+     276,
+     281,
+     286
+    ],
+    "status": "READ",
+    "text": "YELLOW SEA LINK V.0251W"
+   }
+  },
+  "items": [
+   {
+    "description": {
+     "bbox": [
+      220,
+      414,
+      398,
+      445
+     ],
+     "status": "READ",
+     "text": "LITHIUM-ION BATTERY PACK\n48V 17.5AH FOR E-BIKE\n(UN3480, CLASS 9, PG II)"
+    },
+    "gross_weight": {
+     "bbox": [
+      755,
+      418,
+      822,
+      427
+     ],
+     "status": "READ",
+     "text": "3,150.000"
+    },
+    "measurement": {
+     "bbox": [
+      861,
+      418,
+      905,
+      428
+     ],
+     "status": "READ",
+     "text": "18.000"
+    },
+    "net_weight": {
+     "bbox": [
+      672,
+      417,
+      739,
+      427
+     ],
+     "status": "READ",
+     "text": "2,700.000"
+    },
+    "packages": {
+     "bbox": [
+      633,
+      417,
+      656,
+      426
+     ],
+     "status": "READ",
+     "text": "150"
+    },
+    "packages_unit": {
+     "bbox": [
+      625,
+      427,
+      656,
+      437
+     ],
+     "status": "READ",
+     "text": "CTNS"
+    },
+    "pkg_no": {
+     "bbox": [
+      430,
+      415,
+      467,
+      424
+     ],
+     "status": "READ",
+     "text": "1-150"
+    },
+    "quantity": {
+     "bbox": [
+      534,
+      416,
+      555,
+      425
+     ],
+     "status": "READ",
+     "text": "600"
+    },
+    "quantity_unit": {
+     "bbox": [
+      534,
+      426,
+      557,
+      436
+     ],
+     "status": "READ",
+     "text": "PCS"
+    }
+   },
+   {
+    "description": {
+     "bbox": [
+      219,
+      477,
+      397,
+      498
+     ],
+     "status": "READ",
+     "text": "BATTERY CHARGER 54.6V 2A\nFOR E-BIKE"
+    },
+    "gross_weight": {
+     "bbox": [
+      770,
+      481,
+      822,
+      491
+     ],
+     "status": "READ",
+     "text": "420.000"
+    },
+    "measurement": {
+     "bbox": [
+      869,
+      482,
+      905,
+      491
+     ],
+     "status": "READ",
+     "text": "3.000"
+    },
+    "net_weight": {
+     "bbox": [
+      704,
+      481,
+      739,
+      490
+     ],
+     "status": "READ",
+     "text": "360.000"
+    },
+    "packages": {
+     "bbox": [
+      639,
+      480,
+      655,
+      489
+     ],
+     "status": "READ",
+     "text": "25"
+    },
+    "packages_unit": {
+     "bbox": [
+      625,
+      491,
+      655,
+      500
+     ],
+     "status": "READ",
+     "text": "CTNS"
+    },
+    "pkg_no": {
+     "bbox": [
+      432,
+      479,
+      464,
+      499
+     ],
+     "status": "READ",
+     "text": "151-\n175"
+    },
+    "quantity": {
+     "bbox": [
+      534,
+      479,
+      555,
+      488
+     ],
+     "status": "READ",
+     "text": "600"
+    },
+    "quantity_unit": {
+     "bbox": [
+      534,
+      490,
+      557,
+      499
+     ],
+     "status": "READ",
+     "text": "PCS"
+    }
+   }
+  ],
+  "reader_notes": "All text clear; container/seal taken from Other references box; weight units KGS and CBM are in column headers only.",
+  "title_text": {
+   "bbox": [
+    395,
+    36,
+    615,
+    56
+   ],
+   "status": "READ",
+   "text": "PACKING LIST"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "b922c69fb66d8ecf078bb42014e5fa4216481a034e7d836b3ffa06e088c6b90c"
+}

@@ -52,7 +52,7 @@ def load_mapping(name: str = "default") -> dict[str, Any]:
 
 
 def write_xlsx(e: ManifestEntry, res: ValidationResult, path: Path, *, final: bool, mapping: str = "default",
-               stamp: str = "") -> Path:
+               stamp: str = "", evidence: list[dict[str, Any]] | None = None, image_root: Path | None = None) -> Path:
     m = load_mapping(mapping)[e.form]
     cells = {c.key: c for c in e.cells}
     wb = Workbook()
@@ -119,6 +119,32 @@ def write_xlsx(e: ManifestEntry, res: ValidationResult, path: Path, *, final: bo
             x.alignment = wrap
     for x in ck[1]:
         x.font = bold
+    if evidence:
+        _evidence_sheet(wb, evidence, image_root or path.parent, bold, wrap)
     path.parent.mkdir(parents=True, exist_ok=True)
     wb.save(path)
     return path
+
+
+def _evidence_sheet(wb: Workbook, rows: list[dict[str, Any]], root: Path, bold: Font, wrap: Alignment) -> None:
+    """AI 판독 근거: 값 옆에 원본 이미지(판독 위치 주변)를 붙인다(3-1-6)."""
+    from openpyxl.drawing.image import Image as XLImage
+
+    ws = wb.create_sheet("판독 근거")
+    ws.append(["서류", "파일", "항목", "판독 값", "상태", "판독자", "원본 이미지"])
+    for x in ws[1]:
+        x.font = bold
+    for i, r in enumerate(rows, start=2):
+        val = r["quote"] if r["value"] is None else r["value"]
+        ws.append([r["doc"], r["file"], r["field"], str(val), {"UNKNOWN": "확인 불가"}.get(r["status"], "읽음"), r["reader"], r["image"]])
+        for x in ws[i]:
+            x.alignment = wrap
+        p = root / r["image"]
+        if p.exists():
+            img = XLImage(str(p))
+            k = min(1.0, 420 / img.width, 90 / img.height)
+            img.width, img.height = int(img.width * k), int(img.height * k)
+            ws.add_image(img, f"G{i}")
+            ws.row_dimensions[i].height = max(30, img.height * 0.75 + 4)
+    for j, w in enumerate([12, 30, 22, 40, 10, 34, 60], start=1):
+        ws.column_dimensions[get_column_letter(j)].width = w

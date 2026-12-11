@@ -19,14 +19,15 @@ _TD_PROPS = ["house_no", "master_no", "packages", "package_unit", "gross_kg", "d
 _FIELD_ALIAS = {"gross_kg": "gross_weight_kg"}
 
 
-def _fv(g: OntologyGraph, owner: OntologyObject, name: str, x: Extracted, doc_id: str) -> None:
+def _fv(g: OntologyGraph, owner: OntologyObject, name: str, x: Extracted, doc_id: str, reader: str = "") -> None:
     status = {"EXTRACTED": "EXTRACTED", "DERIVED": "DERIVED"}.get(x.status, "UNKNOWN")
     value = x.value if not hasattr(x.value, "isoformat") else x.value.isoformat()
     fv = g.new("FieldValue", field_value_id=f"{owner.node_id}.{name}", field=name, value=value, status=status)
     g.link("HAS_FIELD", owner, fv)
     if x.quote and x.page is not None:
         ev = g.new("Evidence", evidence_id=f"{fv.key}#1", doc_id=doc_id, page=x.page, text_span=x.quote,
-                   bbox=[str(v) for v in x.bbox] if x.bbox else None, extractor_id=EXTRACTOR_ID, extractor_version=EXTRACTOR_VERSION)
+                   bbox=[str(v) for v in x.bbox] if x.bbox else None,
+                   extractor_id="agent_reading" if reader else EXTRACTOR_ID, extractor_version=reader or EXTRACTOR_VERSION)
         g.link("SUPPORTED_BY", fv, ev)
 
 
@@ -61,7 +62,8 @@ def _location(g: OntologyGraph, code: str, mode: str) -> OntologyObject | None:
 
 def _doc(g: OntologyGraph, cid: str, d: ExtractedDoc, type_name: str, **props: Any) -> OntologyObject:
     return g.new(type_name, doc_id=f"{cid}-{d.doc_type}", doc_type=d.doc_type, file_name=d.file_name,
-                 file_sha256=d.file_sha256, page_count=1, has_text_layer=d.has_text_layer, **props)
+                 file_sha256=d.file_sha256, page_count=1, has_text_layer=d.has_text_layer,
+                 reader=d.reader or None, **props)
 
 
 def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None = None) -> OntologyGraph:
@@ -92,7 +94,7 @@ def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None =
     g.link("HAS_DOCUMENT", s, tdoc)
     g.link("CARRIED_BY", s, conv)
     for name, x in sorted(td.fields.items()):
-        _fv(g, tdoc, name, x, tdoc.key)
+        _fv(g, tdoc, name, x, tdoc.key, td.reader)
 
     pid = resolve_partner(td.value("issuer"))
     if pid:
@@ -130,7 +132,7 @@ def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None =
                    origin_country=ci.value("origin"))
         g.link("HAS_DOCUMENT", s, cio)
         for name, x in sorted(ci.fields.items()):
-            _fv(g, cio, name, x, cio.key)
+            _fv(g, cio, name, x, cio.key, ci.reader)
         if ci.value("consignee"):
             g.link("PARTY_ROLE", cio, g.new("Party", party_id=f"{cio.key}/consignee", name=ci.value("consignee")), role="consignee")
         for i, it in enumerate(ci.items, start=1):
@@ -139,7 +141,7 @@ def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None =
                        unit=it["unit"].value, **dec)
             g.link("HAS_LINE", cio, li)
             for name, x in sorted(it.items()):
-                _fv(g, li, name, x, cio.key)
+                _fv(g, li, name, x, cio.key, ci.reader)
 
     pl = ext.docs.get("PL")
     if pl:
@@ -149,5 +151,5 @@ def build_graph(case_dir: Path, ext: CaseExtraction, ontology: Ontology | None =
                    marks=pl.value("marks"), **dec)
         g.link("HAS_DOCUMENT", s, plo)
         for name, x in sorted(pl.fields.items()):
-            _fv(g, plo, name, x, plo.key)
+            _fv(g, plo, name, x, plo.key, pl.reader)
     return g

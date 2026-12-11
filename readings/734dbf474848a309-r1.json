@@ -1,0 +1,360 @@
+{
+ "doc_type": "HBL",
+ "file": "C04_HBL_MHNGB26120207_SCAN.pdf",
+ "key": "734dbf474848a309-r1",
+ "read_at": "2026-12-11T10:11:02+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [
+   {
+    "container_no": {
+     "bbox": [
+      94,
+      388,
+      183,
+      398
+     ],
+     "status": "READ",
+     "text": "YSLU3309180"
+    },
+    "seal_no": {
+     "bbox": [
+      188,
+      388,
+      257,
+      398
+     ],
+     "status": "READ",
+     "text": "NB2612931"
+    },
+    "size_type": {
+     "bbox": [
+      127,
+      399,
+      164,
+      408
+     ],
+     "status": "READ",
+     "text": "20'GP"
+    }
+   }
+  ],
+  "doc_type": "BILL_OF_LADING",
+  "fields": {
+   "bl_no": {
+    "bbox": [
+     762,
+     44,
+     896,
+     56
+    ],
+    "status": "READ",
+    "text": "MHNGB26120207"
+   },
+   "consignee_address": {
+    "bbox": [
+     92,
+     145,
+     403,
+     170
+    ],
+    "status": "READ",
+    "text": "2F, 17 GASAN DIGITAL 1-RO, GEUMCHEON-GU\nSEOUL 08594, KOREA"
+   },
+   "consignee_name": {
+    "bbox": [
+     92,
+     133,
+     282,
+     143
+    ],
+    "status": "READ",
+    "text": "GREENWHEEL MOBILITY INC."
+   },
+   "consignee_phone": {
+    "bbox": [
+     131,
+     173,
+     251,
+     184
+    ],
+    "status": "READ",
+    "text": "+82-2-2025-0000"
+   },
+   "goods_description": {
+    "bbox": [
+     397,
+     386,
+     599,
+     460
+    ],
+    "status": "READ",
+    "text": "E-BIKE PARTS\n(BATTERY PACK AND CHARGER)\nINVOICE NO. EV-2612-088\nL/C NO. M0612612NS00088\n\n\"FREIGHT PREPAID\"\nCY/CY"
+   },
+   "gross_weight": {
+    "bbox": [
+     743,
+     384,
+     814,
+     394
+    ],
+    "status": "READ",
+    "text": "3,570.000"
+   },
+   "gross_weight_unit": {
+    "bbox": [
+     790,
+     395,
+     814,
+     404
+    ],
+    "status": "READ",
+    "text": "KGS"
+   },
+   "issue_date": {
+    "bbox": [
+     428,
+     750,
+     524,
+     760
+    ],
+    "status": "READ",
+    "text": "DEC 09. 2026"
+   },
+   "issue_place": {
+    "bbox": [
+     428,
+     737,
+     477,
+     747
+    ],
+    "status": "READ",
+    "text": "NINGBO"
+   },
+   "issuer_name": {
+    "bbox": [
+     551,
+     166,
+     816,
+     175
+    ],
+    "status": "READ",
+    "text": "MINGHAI INTERNATIONAL LOGISTICS (NINGBO) CO., LTD."
+   },
+   "marks": {
+    "bbox": [
+     94,
+     421,
+     197,
+     472
+    ],
+    "status": "READ",
+    "text": "GREENWHEEL\nSEOUL\nC/NO. 1-175\nUN3480\nMADE IN CHINA"
+   },
+   "master_bl_no": {
+    "bbox": [
+     595,
+     205,
+     680,
+     214
+    ],
+    "status": "READ",
+    "text": "YSLN26NGB04418"
+   },
+   "measurement": {
+    "bbox": [
+     857,
+     384,
+     905,
+     393
+    ],
+    "status": "READ",
+    "text": "21.000"
+   },
+   "measurement_unit": {
+    "bbox": [
+     879,
+     395,
+     905,
+     404
+    ],
+    "status": "READ",
+    "text": "CBM"
+   },
+   "notify_address": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "notify_party": {
+    "bbox": [
+     93,
+     210,
+     228,
+     220
+    ],
+    "status": "READ",
+    "text": "SAME AS CONSIGNEE"
+   },
+   "notify_phone": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "on_board_date": {
+    "bbox": [
+     145,
+     752,
+     242,
+     762
+    ],
+    "status": "READ",
+    "text": "DEC 09. 2026"
+   },
+   "packages_count": {
+    "bbox": [
+     357,
+     385,
+     382,
+     394
+    ],
+    "status": "READ",
+    "text": "175"
+   },
+   "packages_unit": {
+    "bbox": [
+     350,
+     397,
+     382,
+     406
+    ],
+    "status": "READ",
+    "text": "CTNS"
+   },
+   "place_of_delivery": {
+    "bbox": [
+     321,
+     337,
+     401,
+     347
+    ],
+    "status": "READ",
+    "text": "INCHEON CY"
+   },
+   "place_of_receipt": {
+    "bbox": [
+     320,
+     263,
+     392,
+     273
+    ],
+    "status": "READ",
+    "text": "NINGBO CY"
+   },
+   "port_of_discharge": {
+    "bbox": [
+     94,
+     338,
+     206,
+     348
+    ],
+    "status": "READ",
+    "text": "INCHEON, KOREA"
+   },
+   "port_of_loading": {
+    "bbox": [
+     320,
+     299,
+     425,
+     309
+    ],
+    "status": "READ",
+    "text": "NINGBO, CHINA"
+   },
+   "shipper_address": {
+    "bbox": [
+     91,
+     69,
+     355,
+     93
+    ],
+    "status": "READ",
+    "text": "NO. 66 KEJI ROAD, BEILUN DISTRICT\nNINGBO, ZHEJIANG 315800, CHINA"
+   },
+   "shipper_name": {
+    "bbox": [
+     91,
+     55,
+     430,
+     66
+    ],
+    "status": "READ",
+    "text": "NINGBO VOLTRIDE ENERGY TECHNOLOGY CO., LTD."
+   },
+   "shipper_phone": {
+    "bbox": [
+     129,
+     96,
+     267,
+     106
+    ],
+    "status": "READ",
+    "text": "+86-574-8688-0000"
+   },
+   "transshipment": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "type_of_move": {
+    "bbox": [
+     397,
+     451,
+     438,
+     460
+    ],
+    "status": "READ",
+    "text": "CY/CY"
+   },
+   "vessel_voyage": {
+    "bbox": [
+     93,
+     300,
+     261,
+     310
+    ],
+    "status": "READ",
+    "text": "YELLOW SEA LINK 0251W"
+   }
+  },
+  "items": [],
+  "reader_notes": "Clear scan; notify_address/phone and transshipment not on doc; type_of_move taken from CY/CY line in description; container size shown as 1 X 20'GP.",
+  "title_text": {
+   "bbox": [
+    551,
+    115,
+    864,
+    127
+   ],
+   "status": "READ",
+   "text": "MULTIMODAL TRANSPORT BILL OF LADING"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "734dbf474848a309520ec5340574e96b671b6bac0e1ff506c3553de98a3f4d1a"
+}

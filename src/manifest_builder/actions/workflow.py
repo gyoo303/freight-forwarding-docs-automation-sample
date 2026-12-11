@@ -24,11 +24,13 @@ from typing import Any
 
 import yaml
 
+from ..export.evidence import evidence_rows, write_evidence_images
 from ..export.entry import COMPANY_YAML, ManifestEntry, build_entry, load_company
 from ..export.report import render_html, render_markdown
 from ..export.xlsx import MAPPING_DIR, write_xlsx
 from ..extract.hydrate import build_graph
-from ..extract.pipeline import extract_case
+from ..extract.pipeline import ReadingTask, extract_case
+from ..extract.reading import reading_path
 from ..knowledge.compiler import KnowledgeBase, compile_knowledge
 from ..model.graph import OntologyGraph
 from ..rules.engine import ValidationResult, run_validation
@@ -49,6 +51,17 @@ class ActionError(Exception):
     """Action 사전 조건 위반. 메시지는 사람이 읽는 사유."""
 
 
+class ReadingNeeded(ActionError):
+    """스캔본·처음 보는 양식인데 저장된 판독이 없음 → 에이전트 판독 후 다시 run(3-1-6)."""
+
+    def __init__(self, case_dir: Path, tasks: list[ReadingTask]):
+        self.case_dir, self.tasks = case_dir, tasks
+        lines = [f"{case_dir.name}: 판독이 필요한 서류 {len(tasks)}개(스캔본·처음 보는 양식). 판단을 시작하지 않았습니다"]
+        lines += [f"  - {t.file} ({t.doc_type}, {t.reason})" for t in tasks]
+        lines.append(f"  → manifest reading-tasks {case_dir} 로 페이지 이미지를 만들고, 판독 후 manifest submit-reading 으로 제출")
+        super().__init__("\n".join(lines))
+
+
 @dataclass
 class CaseRun:
     run_dir: Path
@@ -67,6 +80,9 @@ def _sha(p: Path) -> str:
 def input_hashes(case_dir: Path, mapping: str = "default") -> dict[str, str]:
     files = sorted(case_dir.glob("*.pdf")) + [case_dir / "shipment.yaml"]
     out = {p.name: _sha(p) for p in files if p.exists()}
+    for p in files:            # 판독을 쓰는 서류는 판독 파일도 입력(판독이 바뀌면 다른 실행)
+        if p.suffix == ".pdf" and (rp := reading_path(out[p.name])).exists():
+            out[f"readings/{rp.name}"] = _sha(rp)
     if COMPANY_YAML.exists():
         out["config/company.yaml"] = _sha(COMPANY_YAML)
     out[f"mappings/{mapping}.yaml"] = _sha(MAPPING_DIR / f"{mapping}.yaml")
@@ -84,8 +100,10 @@ def _now() -> str:
 def _compute(case_dir: Path, as_of: date, state: dict[str, Any]) -> tuple[OntologyGraph, ValidationResult, KnowledgeBase, ManifestEntry]:
     kb = compile_knowledge()     # 컴파일 실패 시 KnowledgeError로 모든 Action 차단(3-3 지식 필수 로드)
     ext = extract_case(case_dir)
+    if ext.needs_reading:
+        raise ReadingNeeded(case_dir, ext.needs_reading)
     if ext.transport is None:
-        raise ActionError(f"{case_dir.name}: 운송서류를 읽지 못함" + (f"(스캔본 {len(ext.needs_ocr)}개, OCR은 8단계)" if ext.needs_ocr else ""))
+        raise ActionError(f"{case_dir.name}: 운송서류를 읽지 못함")
     g = build_graph(case_dir, ext)
     res = run_validation(g, kb, as_of)
     ship = yaml.safe_load((case_dir / "shipment.yaml").read_text(encoding="utf-8")) if (case_dir / "shipment.yaml").exists() else {}
@@ -97,11 +115,13 @@ def _write_outputs(cr: CaseRun) -> None:
     d = cr.run_dir
     (d / "findings.json").write_text(json.dumps(cr.result.to_dict() | {"result_hash": cr.result.result_hash}, ensure_ascii=False, indent=2), encoding="utf-8")
     (d / "trace.json").write_text(json.dumps(cr.trace, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
+    ev = evidence_rows(cr.graph, Path(cr.state["case_dir"]))
+    write_evidence_images(ev, d)
     md = render_markdown(cr.graph, cr.result, cr.kb, cr.entry, state=cr.state["status"], trace=cr.trace, overrides=cr.state["overrides"],
-                         approval=cr.state.get("approval"))
+                         approval=cr.state.get("approval"), evidence=ev)
     (d / "report.md").write_text(md, encoding="utf-8")
     (d / "report.html").write_text(render_html(md, f"적하목록 검증 리포트 {cr.entry.case_id}"), encoding="utf-8")
-    write_xlsx(cr.entry, cr.result, d / "manifest_draft.xlsx", final=False)
+    write_xlsx(cr.entry, cr.result, d / "manifest_draft.xlsx", final=False, evidence=ev, image_root=d)
 
 
 def _trace(case_dir: Path, as_of: date, res: ValidationResult, kb: KnowledgeBase, e: ManifestEntry) -> dict[str, Any]:
@@ -144,7 +164,8 @@ def run_case(case_dir: Path, as_of: date, runs_dir: Path = RUNS_DIR) -> CaseRun:
     _log(run_dir, "IngestDocuments", "AGENT", None, {"files": sorted(hashes)}, "", h0)
     state["status"] = "EXTRACTED"
     h1 = _state_hash(state)
-    _log(run_dir, "ProposeExtraction", "AGENT", None, {"extractor": "text-pdf-form-parser"}, h0, h1)
+    _log(run_dir, "ProposeExtraction", "AGENT", None,
+         {"extractor": "text-pdf-form-parser", "agent_reading": sorted(k for k in hashes if k.startswith("readings/"))}, h0, h1)
     state["status"] = _status_after_validation(res, e, {})
     h2 = _state_hash(state)
     _log(run_dir, "RunValidation", "AGENT", None, {"as_of": as_of.isoformat(), "result_hash": res.result_hash, "entry_hash": e.content_hash}, h1, h2)
@@ -282,7 +303,8 @@ def export(run_dir: Path) -> Path:
         raise ActionError("승인 이후 적하목록 값이 바뀜. 다시 승인 필요")
     path = cr.run_dir / f"manifest_{cr.entry.case_id}_{h[:8]}.xlsx"
     ap = cr.state["approval"]
-    write_xlsx(cr.entry, cr.result, path, final=True, stamp=f"(승인 {ap['by']}, {ap['role']}, 값 해시 {h[:8]})")
+    write_xlsx(cr.entry, cr.result, path, final=True, evidence=evidence_rows(cr.graph, Path(cr.state["case_dir"])), image_root=cr.run_dir,
+               stamp=f"(승인 {ap['by']}, {ap['role']}, 값 해시 {h[:8]})")
     before = _state_hash(cr.state)
     cr.state["exports"].append(h)
     cr.state["status"] = "EXPORTED"

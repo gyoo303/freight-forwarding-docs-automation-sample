@@ -51,7 +51,7 @@ class ExtractedDoc:
     file_name: str
     file_sha256: str
     has_text_layer: bool
-    ocr: str = ""                       # 스캔본이면 인식 엔진(예: 'rapidocr 3.10.1 PP-OCRv6_small'). 텍스트 PDF는 빈 문자열
+    reader: str = ""                    # 에이전트 판독이면 'agent_reading r<지침버전> <모델>'. 양식 파서는 빈 문자열
     fields: dict[str, Extracted] = field(default_factory=dict)
     items: list[dict[str, Extracted]] = field(default_factory=list)      # CI 품목
     containers: list[dict[str, Extracted]] = field(default_factory=list)

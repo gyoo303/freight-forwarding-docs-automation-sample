@@ -153,6 +153,58 @@ def _action(args) -> int:  # type: ignore[no-untyped-def]
     return 0
 
 
+def _reading_tasks(case_dir: str, out: str | None) -> int:
+    import json
+    from pathlib import Path
+
+    from .actions.workflow import RUNS_DIR
+    from .extract.pages import save_page_png
+    from .extract.pipeline import extract_case
+    from .extract.reading import INSTRUCTIONS, READING_VERSION
+
+    cd = Path(case_dir)
+    ext = extract_case(cd)
+    if not ext.needs_reading:
+        print(f"{cd.name}: 판독이 필요한 서류 없음(판독 {len(ext.read_docs)}개 저장됨)")
+        return 0
+    od = Path(out) if out else RUNS_DIR / "reading_tasks" / cd.name
+    tasks = []
+    for t in ext.needs_reading:
+        img = save_page_png(cd / t.file, od / f"{Path(t.file).stem}.png")
+        tasks.append({"file": str(cd / t.file), "doc_type": t.doc_type, "reason": t.reason, "sha256": t.sha256,
+                      "page_image": str(img), "answer": str(od / f"{Path(t.file).stem}.reading.json")})
+    (od / "tasks.json").write_text(json.dumps({"reading_version": READING_VERSION, "instructions": str(INSTRUCTIONS), "tasks": tasks},
+                                              ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"{cd.name}: 판독할 서류 {len(tasks)}개 → {od}/tasks.json (지침 v{READING_VERSION}: {INSTRUCTIONS})")
+    for t in tasks:
+        print(f"  - {Path(t['file']).name} ({t['doc_type']}, {t['reason']}) 이미지 {t['page_image']}")
+    print("서류 1장당 판독 1회(다른 서류를 보지 않음). 판독 JSON을 answer 경로에 쓰고 다음으로 제출:")
+    print("  manifest submit-reading <pdf> <answer.json> --reader <모델 이름>")
+    return 0
+
+
+def _submit_reading(pdf: str, reading_json: str, reader: str) -> int:
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from .extract.reading import ReadingError, save_reading
+
+    p = Path(pdf)
+    dtype = p.name.split("_")[1] if p.name.count("_") >= 2 else ""
+    try:
+        data = json.loads(Path(reading_json).read_text(encoding="utf-8"))
+        out = save_reading(p, hashlib.sha256(p.read_bytes()).hexdigest(), dtype, data, reader)
+    except json.JSONDecodeError as exc:
+        print(f"{reading_json}: JSON이 아님({exc})", file=sys.stderr)
+        return 1
+    except ReadingError as exc:
+        print(exc, file=sys.stderr)
+        return 1
+    print(f"저장: {out}")
+    return 0
+
+
 def _eval_extract(root: str) -> int:
     from pathlib import Path
 
@@ -162,8 +214,8 @@ def _eval_extract(root: str) -> int:
     bad = 0
     for d in sorted(p for p in Path(root).iterdir() if (p / "_answer_key.json").exists()):
         ext = extract_case(d)
-        if ext.needs_ocr and not ext.docs:
-            print(f"{d.name}: 스캔본 {len(ext.needs_ocr)}개를 읽지 못함(OCR 엔진 없음·캐시 없음)")
+        if ext.needs_reading:
+            print(f"{d.name}: 판독이 필요한 서류 {len(ext.needs_reading)}개(manifest reading-tasks로 준비)")
             for e in ext.errors:
                 print(f"  - {e}")
             bad += 1
@@ -171,7 +223,7 @@ def _eval_extract(root: str) -> int:
         checks = compare_case(d, ext)
         s = summarize(checks)
         total = s["MATCH"] + s["MISMATCH"] + s["MISSING"]
-        ocr = f", OCR 서류 {len(ext.ocr_docs)}개" if ext.ocr_docs else ""
+        ocr = f", AI 판독 서류 {len(ext.read_docs)}개" if ext.read_docs else ""
         print(f"{d.name}: 일치 {s['MATCH']}/{total}, 틀림 {s['MISMATCH']}, 확인 불가 {s['MISSING']}, 서류에 없음 {s['NOT_ON_DOC']}{ocr}")
         for c in checks:
             if c.status in ("MISMATCH", "MISSING"):
@@ -210,11 +262,22 @@ def main(argv: list[str] | None = None) -> int:
     pa.add_argument("run_dir")
     pa.add_argument("--by", required=True)
     pa.add_argument("--role", required=True, help="IMPORT_STAFF | IMPORT_TEAM_LEAD")
+    pt = sub.add_parser("reading-tasks", help="판독이 필요한 서류(스캔본·처음 보는 양식)의 페이지 이미지·작업 목록 만들기")
+    pt.add_argument("case_dir")
+    pt.add_argument("--out", help="작업 폴더(기본 runs/reading_tasks/<케이스>)")
+    ps = sub.add_parser("submit-reading", help="에이전트 판독 JSON을 검사해 readings/에 저장")
+    ps.add_argument("pdf")
+    ps.add_argument("reading_json")
+    ps.add_argument("--reader", required=True, help="판독한 모델 이름(예: claude-opus-5-5)")
     px = sub.add_parser("export", help="ExportManifest: 승인된 건을 제출용 엑셀로")
     px.add_argument("run_dir")
     args = parser.parse_args(argv)
     if args.cmd == "check":
         return _check()
+    if args.cmd == "reading-tasks":
+        return _reading_tasks(args.case_dir, args.out)
+    if args.cmd == "submit-reading":
+        return _submit_reading(args.pdf, args.reading_json, args.reader)
     if args.cmd == "run":
         return _run(args.case_dir, args.as_of, args.json, args.runs_dir)
     if args.cmd in ("confirm", "override", "approve", "export"):

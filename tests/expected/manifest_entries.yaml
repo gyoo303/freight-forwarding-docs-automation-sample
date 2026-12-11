@@ -1,6 +1,6 @@
-# 7단계 적하목록 칸 상태 기대값(기준일 2026-12-11, 사람 확인 전). 모두 서류 PDF 그래프(C05 스캔본 OCR).
+# 7단계 적하목록 칸 상태 기대값(기준일 2026-12-11, 사람 확인 전). 모두 서류 PDF 그래프(C05 스캔본은 에이전트 판독).
 # INPUT: 서류에 없는 선사·회사 값(D-2026-12-10-43). CHECK: 판단 결과와 연결되거나 값을 정할 수 없는 칸
-# C05: 8단계 OCR로 송하인 주소를 읽어 CHECK가 없어짐. 특수화물코드는 DK-DG-001 판단 불가와 연결돼 CHECK
+# C05: 판독으로 송하인 주소·CI 품명을 읽어 CHECK 없음
 as_of: "2026-12-11"
 cases:
   C01:
@@ -17,7 +17,7 @@ cases:
     CHECK: [description, hs6, special_goods_code]   # 품명(R-DESC-01), 위험물(R-SGC-01)
   C05:
     INPUT: [mrn, carrier_code, msn]
-    CHECK: [special_goods_code]
+    CHECK: []
 shortened:   # 줄여 쓰기(DK-PTY-002)
   C04: {shipper_name: "NINGBO VOLTRIDE ENERGY TECH CO LTD"}
   C05: {shipper_name: "SAIGON GARMENT TEXTILE JSC"}

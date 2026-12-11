@@ -272,13 +272,37 @@ def test_shipment_yaml_values_fill_input_cells(tmp_path):
     assert cr.entry.cell("mrn").value == "26PORS0001i"
 
 
-def test_scanned_case_runs_with_ocr_marks(built, kb, tmp_path):
-    """8단계: 스캔본 C05도 끝까지 돈다. OCR로 읽은 값은 출처에 '(OCR)' 표시(계획 E), 승인 조건에는 넣지 않음."""
+def test_scanned_case_runs_with_reading_marks(built, kb, tmp_path):
+    """새 5단계: 스캔본 C05도 끝까지 돈다. 판독 값은 출처에 '(AI 판독)', 리포트·엑셀에 근거 이미지(승인 조건에는 넣지 않음)."""
+    from openpyxl import load_workbook
+
     g, res, e = built["C05"]
-    assert e.info["ocr_docs"] == "HBL, CI, PL"
-    assert e.cell("house_no").origin.startswith("HBL(OCR)") and e.cell("house_no").value == "MLLSGN2612-0314"
+    assert e.info["read_docs"] == "HBL, CI, PL" and e.info["readers"] == "claude-opus-5-5"
+    assert e.cell("house_no").origin.startswith("HBL(AI 판독)") and e.cell("house_no").value == "MLLSGN2612-0314"
     assert [f for f in res.findings if f.severity in ("WARN", "ERROR")] == []
     md = render_markdown(g, res, kb, e, state="NEEDS_REVIEW", trace={})
-    assert "스캔본 글자 인식(OCR): HBL, CI, PL" in md
+    assert "AI 판독(claude-opus-5-5): HBL, CI, PL" in md
     run = W.run_case(DIRS["C05"], AS_OF, tmp_path / "runs")
     assert run.entry.cell("gross_kg").value == "4580.000"
+    imgs = sorted((run.run_dir / "evidence").glob("*.png"))
+    assert len(imgs) > 40 and (run.run_dir / "evidence" / "HBL_house_no.png").exists()
+    report = (run.run_dir / "report.md").read_text(encoding="utf-8")
+    assert "## 판독 근거" in report and "](evidence/HBL_house_no.png)" in report
+    ws = load_workbook(run.run_dir / "manifest_draft.xlsx")["판독 근거"]
+    assert ws.max_row == len(imgs) + 1 and len(ws._images) == len(imgs)
+    assert sum(k.startswith("readings/") for k in run.trace["inputs"]) == 3
+
+
+def test_text_case_has_no_reading_section(built, kb):
+    g, res, e = built["C01"]
+    assert "read_docs" not in e.info
+    assert "## 판독 근거" not in render_markdown(g, res, kb, e, state="NEEDS_REVIEW", trace={})
+
+
+def test_run_stops_when_reading_missing(tmp_path, monkeypatch):
+    from manifest_builder.extract import reading as R
+
+    monkeypatch.setattr(R, "READINGS_DIR", tmp_path / "empty")
+    with pytest.raises(W.ReadingNeeded, match="판독이 필요한 서류 3개") as ei:
+        W.run_case(DIRS["C05"], AS_OF, tmp_path / "runs")
+    assert len(ei.value.tasks) == 3 and not (tmp_path / "runs").exists()

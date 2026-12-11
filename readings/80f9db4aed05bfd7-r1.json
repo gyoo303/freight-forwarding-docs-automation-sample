@@ -1,0 +1,360 @@
+{
+ "doc_type": "HBL",
+ "file": "C05_HBL_MLLSGN2612-0314_SCAN.pdf",
+ "key": "80f9db4aed05bfd7-r1",
+ "read_at": "2026-12-11T10:11:03+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [
+   {
+    "container_no": {
+     "bbox": [
+      140,
+      395,
+      216,
+      403
+     ],
+     "status": "READ",
+     "text": "PORU5618429"
+    },
+    "seal_no": {
+     "bbox": [
+      173,
+      405,
+      236,
+      413
+     ],
+     "status": "READ",
+     "text": "VN5518374"
+    },
+    "size_type": {
+     "bbox": [
+      140,
+      414,
+      175,
+      423
+     ],
+     "status": "READ",
+     "text": "40'GP"
+    }
+   }
+  ],
+  "doc_type": "BILL_OF_LADING",
+  "fields": {
+   "bl_no": {
+    "bbox": [
+     516,
+     60,
+     641,
+     70
+    ],
+    "status": "READ",
+    "text": "MLLSGN2612-0314"
+   },
+   "consignee_address": {
+    "bbox": [
+     144,
+     126,
+     408,
+     146
+    ],
+    "status": "READ",
+    "text": "6F, 21 DOSAN-DAERO 15-GIL, GANGNAM-GU\nSEOUL 06038, KOREA"
+   },
+   "consignee_name": {
+    "bbox": [
+     144,
+     114,
+     301,
+     123
+    ],
+    "status": "READ",
+    "text": "MODU APPAREL CO., LTD."
+   },
+   "consignee_phone": {
+    "bbox": [
+     179,
+     149,
+     279,
+     158
+    ],
+    "status": "READ",
+    "text": "+82-2-542-0000"
+   },
+   "goods_description": {
+    "bbox": [
+     399,
+     398,
+     682,
+     464
+    ],
+    "status": "READ",
+    "text": "1 X CONTAINER S.T.C.\nMEN'S AND WOMEN'S KNITTED COTTON T-SHIRTS\nHS CODE: 6109.10\nINVOICE NO. SGT-26-1205\nPO NO. MODU-26FW-PO-033\nFREIGHT COLLECT"
+   },
+   "gross_weight": {
+    "bbox": [
+     724,
+     401,
+     786,
+     409
+    ],
+    "status": "READ",
+    "text": "4,580.000"
+   },
+   "gross_weight_unit": {
+    "bbox": [
+     764,
+     411,
+     786,
+     419
+    ],
+    "status": "READ",
+    "text": "KGS"
+   },
+   "issue_date": {
+    "bbox": [
+     685,
+     656,
+     772,
+     665
+    ],
+    "status": "READ",
+    "text": "DEC 06. 2026"
+   },
+   "issue_place": {
+    "bbox": [
+     685,
+     644,
+     800,
+     653
+    ],
+    "status": "READ",
+    "text": "HO CHI MINH CITY"
+   },
+   "issuer_name": {
+    "bbox": [
+     520,
+     127,
+     668,
+     134
+    ],
+    "status": "READ",
+    "text": "MEKONG LINK LOGISTICS CO., LTD."
+   },
+   "marks": {
+    "bbox": [
+     138,
+     433,
+     243,
+     471
+    ],
+    "status": "READ",
+    "text": "MODU\nSEOUL\nC/NO. 1-450\nMADE IN VIETNAM"
+   },
+   "master_bl_no": {
+    "bbox": [
+     703,
+     62,
+     809,
+     70
+    ],
+    "status": "READ",
+    "text": "PORS2612SGN0177"
+   },
+   "measurement": {
+    "bbox": [
+     826,
+     402,
+     868,
+     410
+    ],
+    "status": "READ",
+    "text": "40.500"
+   },
+   "measurement_unit": {
+    "bbox": [
+     847,
+     412,
+     869,
+     420
+    ],
+    "status": "READ",
+    "text": "CBM"
+   },
+   "notify_address": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "notify_party": {
+    "bbox": [
+     143,
+     192,
+     264,
+     201
+    ],
+    "status": "READ",
+    "text": "SAME AS CONSIGNEE"
+   },
+   "notify_phone": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "on_board_date": {
+    "bbox": [
+     450,
+     481,
+     521,
+     493
+    ],
+    "status": "READ",
+    "text": "DEC 06. 2026"
+   },
+   "packages_count": {
+    "bbox": [
+     364,
+     397,
+     385,
+     405
+    ],
+    "status": "READ",
+    "text": "450"
+   },
+   "packages_unit": {
+    "bbox": [
+     357,
+     407,
+     385,
+     415
+    ],
+    "status": "READ",
+    "text": "CTNS"
+   },
+   "place_of_delivery": {
+    "bbox": [
+     248,
+     326,
+     305,
+     335
+    ],
+    "status": "READ",
+    "text": "BUSAN CY"
+   },
+   "place_of_receipt": {
+    "bbox": [
+     292,
+     243,
+     363,
+     251
+    ],
+    "status": "READ",
+    "text": "CAT LAI CY"
+   },
+   "port_of_discharge": {
+    "bbox": [
+     141,
+     326,
+     227,
+     334
+    ],
+    "status": "READ",
+    "text": "BUSAN, KOREA"
+   },
+   "port_of_loading": {
+    "bbox": [
+     284,
+     286,
+     498,
+     295
+    ],
+    "status": "READ",
+    "text": "HO CHI MINH (CAT LAI), VIETNAM"
+   },
+   "shipper_address": {
+    "bbox": [
+     145,
+     69,
+     487,
+     91
+    ],
+    "status": "READ",
+    "text": "LOT C3, TAN BINH INDUSTRIAL PARK, TAY THANH WARD\nTAN PHU DISTRICT, HO CHI MINH CITY, VIETNAM"
+   },
+   "shipper_name": {
+    "bbox": [
+     145,
+     57,
+     445,
+     67
+    ],
+    "status": "READ",
+    "text": "SAIGON GARMENT TEXTILE JOINT STOCK COMPANY"
+   },
+   "shipper_phone": {
+    "bbox": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "status": "NOT_ON_DOC",
+    "text": ""
+   },
+   "transshipment": {
+    "bbox": [
+     698,
+     331,
+     720,
+     339
+    ],
+    "status": "READ",
+    "text": "N/A"
+   },
+   "type_of_move": {
+    "bbox": [
+     512,
+     329,
+     548,
+     338
+    ],
+    "status": "READ",
+    "text": "CY/CY"
+   },
+   "vessel_voyage": {
+    "bbox": [
+     142,
+     284,
+     256,
+     292
+    ],
+    "status": "READ",
+    "text": "PAN MEKONG 2614N"
+   }
+  },
+  "items": [],
+  "reader_notes": "on_board_date from tilted SHIPPED ON BOARD stamp; issuer from MEKONG LINK LOGISTICS CO., LTD. header; no phones for shipper/notify.",
+  "title_text": {
+   "bbox": [
+    620,
+    162,
+    766,
+    176
+   ],
+   "status": "READ",
+   "text": "BILL OF LADING"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "80f9db4aed05bfd7593953683071c6bb6af498aba6f1ed5b6b9436d36a663a3d"
+}

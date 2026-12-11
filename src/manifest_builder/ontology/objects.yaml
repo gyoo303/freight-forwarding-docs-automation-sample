@@ -37,7 +37,8 @@ Document:
     file_name: str!
     file_sha256: str!
     page_count: int
-    has_text_layer: bool              # 스캔본이면 false → OCR 경로
+    has_text_layer: bool              # 스캔본이면 false
+    reader: str                       # 에이전트 판독으로 읽었으면 'agent_reading r<지침버전> <모델>'(3-1-6)
 
 HouseBL:
   group: 서류

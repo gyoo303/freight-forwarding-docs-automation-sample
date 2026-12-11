@@ -1,31 +1,39 @@
-"""케이스 폴더 → 서류별 추출 결과(설계 3-1-2의 '양식 파서' 단계).
+"""케이스 폴더 → 서류별 추출 결과(설계 3-1-2 '양식 파서' + 3-1-6 '에이전트 판독').
 
-- 텍스트 레이어가 없는 스캔본은 글자 인식(OCR) 후 같은 양식 파서로 읽는다(8단계, extract/ocr.py)
-  OCR 값에는 안전장치(숫자 형식·신뢰도·서류 간 대조, extract/ocr_checks.py)를 더 건다
-  OCR 엔진을 쓸 수 없고 캐시도 없으면 needs_ocr로 남긴다
-- 양식 파서 값도 근거 검사를 통과해야 EXTRACTED로 남는다. 실패하면 UNKNOWN + 사유
+- 텍스트 PDF + 등록된 양식: 양식 파서(결정론)
+- 스캔본 또는 처음 보는 양식: 저장된 에이전트 판독(readings/)을 서류 값으로 바꾼다. 판독이 없으면 needs_reading
+- 모든 값은 근거 검사를 통과해야 EXTRACTED로 남는다. 텍스트 PDF는 텍스트 레이어와, 스캔본은 판독 원문과 대조
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
+from decimal import Decimal
 from pathlib import Path
 
-from . import ocr as ocr_engine
+from . import reading as R
 from .forms import UnknownForm, parse_document
-from .layout import EXTRACTOR_ID, EXTRACTOR_VERSION, PdfDoc, load_pdf, load_scanned
-from .ocr_checks import apply_doc_checks, cross_check
+from .layout import EXTRACTOR_ID, EXTRACTOR_VERSION, PdfDoc, load_pdf
 from .values import Extracted, ExtractedDoc, verify_grounding
 
 DOC_TYPES = ("HBL", "HAWB", "CI", "PL")
+
+
+@dataclass(frozen=True)
+class ReadingTask:
+    """에이전트가 판독해야 할 서류."""
+    file: str
+    sha256: str
+    doc_type: str
+    reason: str          # 스캔본 | 처음 보는 양식
 
 
 @dataclass
 class CaseExtraction:
     case_id: str
     docs: dict[str, ExtractedDoc] = field(default_factory=dict)
-    needs_ocr: list[str] = field(default_factory=list)       # 파일명(OCR을 못 한 스캔본)
-    ocr_docs: list[str] = field(default_factory=list)        # 파일명(OCR로 읽은 스캔본)
+    needs_reading: list[ReadingTask] = field(default_factory=list)
+    read_docs: list[str] = field(default_factory=list)        # 파일명(에이전트 판독으로 읽은 서류)
     errors: list[str] = field(default_factory=list)
     extractor: str = f"{EXTRACTOR_ID}/{EXTRACTOR_VERSION}"
 
@@ -53,7 +61,7 @@ def ground_all(doc: ExtractedDoc, src: str) -> ExtractedDoc:
     return doc
 
 
-def extract_case(case_dir: Path) -> CaseExtraction:
+def extract_case(case_dir: Path, readings_dir: Path | None = None) -> CaseExtraction:
     cid = case_dir.name[:3]
     out = CaseExtraction(cid)
     for pdf_path in sorted(case_dir.glob("*.pdf")):
@@ -62,26 +70,27 @@ def extract_case(case_dir: Path) -> CaseExtraction:
             out.errors.append(f"{pdf_path.name}: 파일명에서 서류 종류를 알 수 없음")
             continue
         pdf = load_pdf(pdf_path)
-        if not pdf.has_text_layer:
+        reason = None
+        if pdf.has_text_layer:
             try:
-                pdf = load_scanned(pdf_path, pdf.sha256, ocr_engine.recognize(pdf_path, pdf.sha256))
-            except ocr_engine.OcrUnavailable as exc:
-                out.needs_ocr.append(pdf_path.name)
-                out.errors.append(f"{pdf_path.name}: {exc}")
+                doc = parse_document(pdf)
+            except UnknownForm:
+                reason = "처음 보는 양식"
+            else:
+                if doc.doc_type != dtype:
+                    out.errors.append(f"{pdf_path.name}: 파일명({dtype})과 양식({doc.form_id})이 다름")
+                    continue
+                out.docs[dtype] = ground_all(doc, _source_text(pdf))
                 continue
-            out.ocr_docs.append(pdf_path.name)
-        try:
-            doc = parse_document(pdf)
-        except UnknownForm as exc:
-            out.errors.append(str(exc))
+        else:
+            reason = "스캔본"
+        rec = R.load_reading(pdf.sha256, readings_dir)
+        if rec is None or rec.get("doc_type") != dtype:
+            out.needs_reading.append(ReadingTask(pdf_path.name, pdf.sha256, dtype, reason))
             continue
-        if doc.doc_type != dtype:
-            out.errors.append(f"{pdf_path.name}: 파일명({dtype})과 양식({doc.form_id})이 다름")
-            continue
-        doc = ground_all(doc, _source_text(pdf))
-        if pdf.ocr is not None:
-            doc.ocr = f"{pdf.ocr['engine']} {pdf.ocr['engine_version']} {pdf.ocr['model']}"
-            doc = apply_doc_checks(doc, pdf.ocr)
-        out.docs[dtype] = doc
-    cross_check(out.docs)
+        pg = pdf.pages[0]
+        doc = R.to_doc(rec, pdf_path, Decimal(pg.width), Decimal(pg.height), pdf.has_text_layer)
+        src = _source_text(pdf) if pdf.has_text_layer else R.reading_text(rec)   # 텍스트 PDF는 텍스트 레이어와 대조(지어낸 값 차단)
+        out.docs[dtype] = ground_all(doc, src)
+        out.read_docs.append(pdf_path.name)
     return out

@@ -49,7 +49,7 @@ def _law(cite: str) -> str:
 
 def render_markdown(g: OntologyGraph, res: ValidationResult, kb: KnowledgeBase, e: ManifestEntry, *, state: str,
                     trace: dict[str, Any], overrides: dict[str, dict[str, str]] | None = None,
-                    approval: dict[str, Any] | None = None) -> str:
+                    approval: dict[str, Any] | None = None, evidence: list[dict[str, Any]] | None = None) -> str:
     overrides = overrides or {}
     issues = [f for f in res.findings if f.is_issue]
     open_issues = [f for f in issues if f.source not in overrides]
@@ -62,9 +62,10 @@ def render_markdown(g: OntologyGraph, res: ValidationResult, kb: KnowledgeBase, 
     L.append(f"- 기준일: {res.as_of.isoformat()}  ·  상태: {STATE_KO.get(state, state)}  ·  종합 심각도: **{res.overall_severity}**")
     L.append(f"- 운송서류: {e.info.get('transport_doc', '')} House {e.cell('house_no').value or '?'} / Master {e.info.get('master_no', '?')}"
              f"  ·  {e.info.get('port_of_loading', '?')} → {e.info.get('port_of_discharge', '?')}")
-    if e.info.get("ocr_docs"):
-        L.append(f"- 스캔본 글자 인식(OCR): {e.info['ocr_docs']}. 이 서류에서 읽은 값은 출처에 '(OCR)'로 표시. "
-                 "숫자 형식·신뢰도·서류 간 대조를 통과한 값만 쓰고, 통과 못 한 값은 확인 불가로 두었습니다")
+    if e.info.get("read_docs"):
+        L.append(f"- AI 판독({e.info.get('readers', '')}): {e.info['read_docs']}. 스캔본·처음 보는 양식이라 에이전트가 페이지를 읽었고, "
+                 "이 서류에서 읽은 값은 출처에 '(AI 판독)'으로 표시. 숫자 형식이 맞지 않거나 판독 불가로 답한 값은 확인 불가로 두었습니다. "
+                 "아래 '판독 근거' 표의 이미지로 원본과 대조하세요")
     L.append("")
     L.append("## 결론")
     L.append("")
@@ -209,6 +210,18 @@ def render_markdown(g: OntologyGraph, res: ValidationResult, kb: KnowledgeBase, 
     L.append("없음" if not unknown else "\n".join(f"- `{fv.field_value_id}`" for fv in sorted(unknown, key=lambda x: x.key)))  # type: ignore[attr-defined]
     L.append("")
 
+    if evidence:
+        L.append("## 판독 근거")
+        L.append("")
+        L.append("AI 판독 값과 원본 이미지(판독 위치 주변). 값이 이미지와 다르면 confirm으로 고쳐 입력하세요.")
+        L.append("")
+        L.append("| 서류 | 항목 | 판독 값 | 상태 | 원본 |")
+        L.append("|---|---|---|---|---|")
+        for r in evidence:
+            val = str(r["quote"] if r["value"] is None else r["value"]).replace("|", "/").replace("\n", " ")
+            L.append(f"| {r['doc']} | {r['field']} | {val} | {_STATUS_EV.get(r['status'], r['status'])} | ![{r['field']}]({r['image']}) |")
+        L.append("")
+
     L.append("## 실행 정보")
     L.append("")
     L.append(f"- 규칙셋: {res.ruleset['notice']} (시행 {res.ruleset['effective_from']}), 스냅샷 해시 `{res.ruleset['snapshot_hash'][:12]}`")
@@ -219,12 +232,14 @@ def render_markdown(g: OntologyGraph, res: ValidationResult, kb: KnowledgeBase, 
     return "\n".join(L)
 
 
+_STATUS_EV = {"EXTRACTED": "읽음", "DERIVED": "변환", "UNKNOWN": "확인 불가"}
+
 CSS = """
 body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;max-width:1000px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#222}
 h1{border-bottom:2px solid #333;padding-bottom:.3rem}h2{margin-top:2rem;border-bottom:1px solid #ccc}
 table{border-collapse:collapse;width:100%;margin:.5rem 0;font-size:.92rem}th,td{border:1px solid #ccc;padding:.35rem .5rem;vertical-align:top;word-break:keep-all}
 th{background:#f3f3f3}blockquote{margin:.3rem 0 .6rem;padding:.3rem .8rem;border-left:4px solid #999;background:#fafafa;color:#444;font-size:.9rem}
-code{background:#f3f3f3;padding:0 .2rem}
+code{background:#f3f3f3;padding:0 .2rem}td img{max-width:420px;border:1px solid #ddd}
 """
 
 

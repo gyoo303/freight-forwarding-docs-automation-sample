@@ -24,9 +24,9 @@ from .values import (
 CONTAINER_RX = re.compile(r"\b([A-Z]{4}\d{7})\b")
 LEGAL_FORM_RX = re.compile(r"\b(CO\.?,?\s*LTD\.?|GMBH|INC\.?|LIMITED|LTD\.?|JSC|JOINT STOCK COMPANY|CORP\.?)\s*$", re.I)
 # 운송서류 품명란에서 품명이 아닌 줄(운임 조건, 운송 형태, 적재 표시, 컨테이너 요약)
-_DESC_STOP = re.compile(r'^"?FREIGHT (COLLECT|PREPAID)"?$|^(CY|CFS)/(CY|CFS)$|^(SHIPPED|LADEN) ON BOARD|^DIMS\b', re.I)
+_DESC_STOP = re.compile(r'^"?FREIGHT (COLLECT|PREPAID)"?$|^(CY|CFS)/(CY|CFS)$|^(SHIPPED|LADEN) ON BOARD|^DIMS\b|^VOL\b', re.I)
 _DESC_SKIP_HEAD = re.compile(r"^\d+\s+X\s+", re.I)
-# CI·PL(KITA형) 칸 라벨 앞 동그라미 번호(①→NFKC '1'). 스캔본 OCR은 번호를 빠뜨리거나 잘못 읽기도 해서 번호는 없어도 되게 한다.
+# CI·PL(KITA형) 칸 라벨 앞 동그라미 번호(①→NFKC '1'). 스캔 판독·다른 양식에서는 번호가 빠지기도 해서 번호는 없어도 되게 한다.
 # 값이 아니라 칸을 찾는 표지라 틀린 값이 생기지 않는다(라벨 글자는 그대로 맞아야 함, D-2026-12-10-54)
 TOTAL_RX = r"TOTAL\s*:?\s*$"     # 합계 행 첫 칸. 스캔본은 ':'를 놓치기도 함(D-2026-12-10-54)
 NO_TS_RX = re.compile(r"N/?A|NIL|NONE|-+", re.I)

@@ -1,0 +1,302 @@
+{
+ "doc_type": "CI",
+ "file": "C05_CI_SGT-26-1205_SCAN.pdf",
+ "key": "c4b444cb5761a76b-r1",
+ "read_at": "2026-12-11T10:11:03+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [],
+  "doc_type": "COMMERCIAL_INVOICE",
+  "fields": {
+   "consignee_name": {
+    "bbox": [
+     125,
+     170,
+     280,
+     180
+    ],
+    "status": "READ",
+    "text": "MODU APPAREL CO., LTD."
+   },
+   "country_of_origin": {
+    "bbox": [
+     652,
+     303,
+     703,
+     314
+    ],
+    "status": "READ",
+    "text": "VIETNAM"
+   },
+   "invoice_date": {
+    "bbox": [
+     508,
+     103,
+     594,
+     113
+    ],
+    "status": "READ",
+    "text": "DEC 04, 2026"
+   },
+   "invoice_no": {
+    "bbox": [
+     508,
+     91,
+     570,
+     101
+    ],
+    "status": "READ",
+    "text": "SGT-26-1205"
+   },
+   "marks": {
+    "bbox": [
+     140,
+     503,
+     244,
+     541
+    ],
+    "status": "READ",
+    "text": "MODU\nSEOUL\nC/NO. 1-450\nMADE IN VIETNAM"
+   },
+   "notify_party": {
+    "bbox": [
+     131,
+     279,
+     251,
+     289
+    ],
+    "status": "READ",
+    "text": "SAME AS CONSIGNEE"
+   },
+   "shipper_name": {
+    "bbox": [
+     122,
+     96,
+     421,
+     110
+    ],
+    "status": "READ",
+    "text": "SAIGON GARMENT TEXTILE JOINT STOCK COMPANY"
+   },
+   "terms_of_delivery": {
+    "bbox": [
+     645,
+     266,
+     759,
+     277
+    ],
+    "status": "READ",
+    "text": "FOB HO CHI MINH"
+   },
+   "total_amount": {
+    "bbox": [
+     806,
+     690,
+     877,
+     700
+    ],
+    "status": "READ",
+    "text": "60,120.00"
+   },
+   "total_currency": {
+    "bbox": [
+     787,
+     690,
+     805,
+     701
+    ],
+    "status": "READ",
+    "text": "USD"
+   },
+   "total_quantity": {
+    "bbox": [
+     571,
+     697,
+     612,
+     708
+    ],
+    "status": "READ",
+    "text": "21,600"
+   },
+   "total_quantity_unit": {
+    "bbox": [
+     617,
+     697,
+     640,
+     708
+    ],
+    "status": "READ",
+    "text": "PCS"
+   },
+   "vessel": {
+    "bbox": [
+     193,
+     398,
+     322,
+     410
+    ],
+    "status": "READ",
+    "text": "PAN MEKONG V.2614N"
+   }
+  },
+  "items": [
+   {
+    "amount": {
+     "bbox": [
+      801,
+      485,
+      867,
+      495
+     ],
+     "status": "READ",
+     "text": "34,200.00"
+    },
+    "currency": {
+     "bbox": [
+      704,
+      489,
+      721,
+      498
+     ],
+     "status": "READ",
+     "text": "USD"
+    },
+    "description": {
+     "bbox": [
+      272,
+      494,
+      513,
+      519
+     ],
+     "status": "READ",
+     "text": "MEN'S T-SHIRT, KNITTED, 100% COTTON\n(STYLE MD-M2601)"
+    },
+    "hs_code": {
+     "bbox": [
+      335,
+      518,
+      383,
+      528
+     ],
+     "status": "READ",
+     "text": "6109.10"
+    },
+    "quantity": {
+     "bbox": [
+      562,
+      492,
+      602,
+      502
+     ],
+     "status": "READ",
+     "text": "12,000"
+    },
+    "quantity_unit": {
+     "bbox": [
+      607,
+      492,
+      629,
+      502
+     ],
+     "status": "READ",
+     "text": "PCS"
+    },
+    "unit_price": {
+     "bbox": [
+      723,
+      489,
+      741,
+      498
+     ],
+     "status": "READ",
+     "text": "2.85"
+    }
+   },
+   {
+    "amount": {
+     "bbox": [
+      803,
+      532,
+      869,
+      543
+     ],
+     "status": "READ",
+     "text": "25,920.00"
+    },
+    "currency": {
+     "bbox": [
+      707,
+      536,
+      722,
+      545
+     ],
+     "status": "READ",
+     "text": "USD"
+    },
+    "description": {
+     "bbox": [
+      275,
+      541,
+      528,
+      564
+     ],
+     "status": "READ",
+     "text": "WOMEN'S T-SHIRT, KNITTED, 100% COTTON\n(STYLE MD-W2604)"
+    },
+    "hs_code": {
+     "bbox": [
+      338,
+      565,
+      385,
+      574
+     ],
+     "status": "READ",
+     "text": "6109.10"
+    },
+    "quantity": {
+     "bbox": [
+      571,
+      540,
+      603,
+      549
+     ],
+     "status": "READ",
+     "text": "9,600"
+    },
+    "quantity_unit": {
+     "bbox": [
+      608,
+      540,
+      631,
+      549
+     ],
+     "status": "READ",
+     "text": "PCS"
+    },
+    "unit_price": {
+     "bbox": [
+      725,
+      536,
+      743,
+      545
+     ],
+     "status": "READ",
+     "text": "2.70"
+    }
+   }
+  ],
+  "reader_notes": "Scan slightly rotated and blurred; commas vs periods (e.g. invoice date 'DEC 04, 2026') judged from zoom as commas; 'FOB HO CHI MINH' header line in description column excluded from item descriptions.",
+  "title_text": {
+   "bbox": [
+    324,
+    40,
+    641,
+    63
+   ],
+   "status": "READ",
+   "text": "COMMERCIAL INVOICE"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "c4b444cb5761a76bb3906fb582b4aff63336cea3f4423c01175b9b770a375a8f"
+}

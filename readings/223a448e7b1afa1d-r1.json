@@ -1,0 +1,302 @@
+{
+ "doc_type": "CI",
+ "file": "C03_CI_RMT-2026-3391_SCAN.pdf",
+ "key": "223a448e7b1afa1d-r1",
+ "read_at": "2026-12-11T10:10:06+09:00",
+ "reader": "claude-opus-5-5",
+ "reading": {
+  "containers": [],
+  "doc_type": "COMMERCIAL_INVOICE",
+  "fields": {
+   "consignee_name": {
+    "bbox": [
+     89,
+     173,
+     366,
+     183
+    ],
+    "status": "READ",
+    "text": "SEOUL PRECISION METROLOGY CO., LTD."
+   },
+   "country_of_origin": {
+    "bbox": [
+     673,
+     317,
+     728,
+     327
+    ],
+    "status": "READ",
+    "text": "GERMANY"
+   },
+   "invoice_date": {
+    "bbox": [
+     518,
+     105,
+     613,
+     116
+    ],
+    "status": "READ",
+    "text": "DEC 07. 2026"
+   },
+   "invoice_no": {
+    "bbox": [
+     518,
+     91,
+     621,
+     102
+    ],
+    "status": "READ",
+    "text": "RMT-2026-3391"
+   },
+   "marks": {
+    "bbox": [
+     96,
+     544,
+     157,
+     574
+    ],
+    "status": "READ",
+    "text": "SPM\nSEONGNAM\nPKG 1-3"
+   },
+   "notify_party": {
+    "bbox": [
+     92,
+     295,
+     226,
+     305
+    ],
+    "status": "READ",
+    "text": "SAME AS CONSIGNEE"
+   },
+   "shipper_name": {
+    "bbox": [
+     89,
+     96,
+     263,
+     105
+    ],
+    "status": "READ",
+    "text": "RHEIN MESSTECHNIK GMBH"
+   },
+   "terms_of_delivery": {
+    "bbox": [
+     673,
+     288,
+     839,
+     299
+    ],
+    "status": "READ",
+    "text": "FCA FRANKFURT AIRPORT"
+   },
+   "total_amount": {
+    "bbox": [
+     835,
+     744,
+     909,
+     754
+    ],
+    "status": "READ",
+    "text": "41,800.00"
+   },
+   "total_currency": {
+    "bbox": [
+     811,
+     744,
+     832,
+     754
+    ],
+    "status": "READ",
+    "text": "EUR"
+   },
+   "total_quantity": {
+    "bbox": [
+     600,
+     746,
+     615,
+     768
+    ],
+    "status": "READ",
+    "text": "2\n4"
+   },
+   "total_quantity_unit": {
+    "bbox": [
+     618,
+     746,
+     645,
+     768
+    ],
+    "status": "READ",
+    "text": "PCS\nSETS"
+   },
+   "vessel": {
+    "bbox": [
+     157,
+     456,
+     245,
+     466
+    ],
+    "status": "READ",
+    "text": "XS571/12DEC"
+   }
+  },
+  "items": [
+   {
+    "amount": {
+     "bbox": [
+      835,
+      536,
+      906,
+      546
+     ],
+     "status": "READ",
+     "text": "36,800.00"
+    },
+    "currency": {
+     "bbox": [
+      666,
+      538,
+      691,
+      548
+     ],
+     "status": "READ",
+     "text": "EUR"
+    },
+    "description": {
+     "bbox": [
+      245,
+      540,
+      503,
+      562
+     ],
+     "status": "READ",
+     "text": "CMM PROBE HEAD RMP-200 (COORDINATE\nMEASURING MACHINE PART)"
+    },
+    "hs_code": {
+     "bbox": [
+      314,
+      564,
+      366,
+      572
+     ],
+     "status": "READ",
+     "text": "9031.80"
+    },
+    "quantity": {
+     "bbox": [
+      604,
+      539,
+      611,
+      548
+     ],
+     "status": "READ",
+     "text": "2"
+    },
+    "quantity_unit": {
+     "bbox": [
+      618,
+      539,
+      641,
+      548
+     ],
+     "status": "READ",
+     "text": "PCS"
+    },
+    "unit_price": {
+     "bbox": [
+      697,
+      538,
+      765,
+      548
+     ],
+     "status": "READ",
+     "text": "18,400.00"
+    }
+   },
+   {
+    "amount": {
+     "bbox": [
+      851,
+      578,
+      906,
+      588
+     ],
+     "status": "READ",
+     "text": "5,000.00"
+    },
+    "currency": {
+     "bbox": [
+      675,
+      579,
+      697,
+      589
+     ],
+     "status": "READ",
+     "text": "EUR"
+    },
+    "description": {
+     "bbox": [
+      245,
+      582,
+      488,
+      592
+     ],
+     "status": "READ",
+     "text": "CALIBRATION REFERENCE SPHERE SET"
+    },
+    "hs_code": {
+     "bbox": [
+      314,
+      595,
+      366,
+      604
+     ],
+     "status": "READ",
+     "text": "9031.90"
+    },
+    "quantity": {
+     "bbox": [
+      597,
+      581,
+      604,
+      590
+     ],
+     "status": "READ",
+     "text": "4"
+    },
+    "quantity_unit": {
+     "bbox": [
+      609,
+      581,
+      642,
+      590
+     ],
+     "status": "READ",
+     "text": "SETS"
+    },
+    "unit_price": {
+     "bbox": [
+      704,
+      579,
+      765,
+      589
+     ],
+     "status": "READ",
+     "text": "1,250.00"
+    }
+   }
+  ],
+  "reader_notes": "Air shipment CI: vessel taken from carrier box FLIGHT line (XS571/12DEC); 'FCA FRANKFURT AIRPORT' header line in description column excluded from items; total quantity mixed units split into lines (2 PCS / 4 SETS).",
+  "title_text": {
+   "bbox": [
+    315,
+    35,
+    668,
+    56
+   ],
+   "status": "READ",
+   "text": "COMMERCIAL INVOICE"
+  }
+ },
+ "reading_version": 1,
+ "sha256": "223a448e7b1afa1de93c2beaaaf311d95514751c20e71c5034c2335553e0974d"
+}
