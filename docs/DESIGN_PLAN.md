@@ -1,7 +1,7 @@
 # 수입 하우스 적하목록 자동 작성·검증 스킬: 구조설계 계획서
 
-- 문서 상태: 구현 8단계 + 새 5단계(에이전트 판독) 완료, v1.2 (2026-12-11)
-- v1.3 진행 중(2026-12-11): 구현 9단계. 100회 재현성 시험(3-5, D-68~70), 입력 받기 `manifest intake`(3-1 표, 3-1-7 신설, D-71~73), SKILL.md·참고 문서 자동 생성(D-74·75)
+- 문서 상태: 구현 1~9단계 완료(5단계는 에이전트 판독, 8단계 OCR은 대체), v1.3 (2026-12-11)
+- v1.3 변경(2026-12-11): 구현 9단계. 100회 재현성 시험(3-5, D-68~70), 입력 받기 `manifest intake`(3-1 표, 3-1-7 신설, D-71~73), SKILL.md·참고 문서 자동 생성(D-74·75)·실행 시험(D-76), `docs/MAINTENANCE.md`. 1-2 KPI 표(측정 결과, LLM 재실행 비율 해당 없음), 0장 P3·P7 주석, 3-5, 4-1 파일 구조를 실제와 맞춤, 6장
 - v1.2 변경(2026-12-11): 스캔본 OCR을 빼고 에이전트 페이지 판독으로 교체(새 5단계). 3-1 스캔 PDF 행, 3-1-2 머리 설명, 3-1-6 전체, 3-4-1, 5장 근거 매칭 항목, 6장 진행. 결정 D-2026-12-10-59~67(D-51·52·53·56·57·58 대체)
 - v1.1 변경(2026-12-10): 구현 8단계(스캔본 OCR 경로). 3-1 스캔 PDF 행 변경(RapidOCR), 3-1-6 신설, 3-1-4·3-4-1 C05 문구 갱신, 5장 근거 매칭 항목 측정 결과, 6장 진행 상태. 결정 D-2026-12-10-51~58
 - v1.0 변경(2026-12-10): 구현 7단계(적하목록 칸 값·줄여 쓰기·엑셀·리포트 Markdown/HTML·Action 흐름). 3-4-1 신설, 2-4 ConfirmField 대상을 적하목록 칸으로 확장, 4-1 파일 구조 갱신, 6장 진행 상태. 결정 D-2026-12-10-41~50
@@ -27,11 +27,11 @@
 |---|---|---|
 | P1 | **LLM은 읽기만, 판단은 코드가 한다** | LLM/OCR은 서류에서 값을 뽑는 `extract` 단계에만 사용. 공제·기한·일치·형식 판단은 전부 결정론적 Python 함수 |
 | P2 | **근거 없는 값·판단 금지** | 모든 필드 값은 `Evidence`(문서·페이지·원문 텍스트)를, 모든 판단(`Finding`)은 근거 출처 3종 중 하나를 반드시 가진다: `LegalSource`(법령·고시·국제표준 조항 원문 스냅샷), `DomainKnowledge`(승인된 사내 지식 카드), `SystemPolicy`(예: 추출 근거 미확인). 없으면 값은 `UNKNOWN`, 판단은 생성 불가 |
-| P3 | **100번 실행해도 같은 결과** | (1) 추출 결과는 `문서 SHA-256 + 추출기 버전` 키로 스냅샷 저장 후 재사용, (2) 판단 계층은 순수 함수, (3) 현재 시각 대신 `as_of` 기준일을 입력으로 받음, (4) 금액·중량은 `Decimal`, 출력은 정렬·정규화 후 해시 |
+| P3 | **100번 실행해도 같은 결과** | (1) 추출 결과는 `문서 SHA-256 + 추출기 버전` 키로 스냅샷 저장 후 재사용, (2) 판단 계층은 순수 함수, (3) 현재 시각 대신 `as_of` 기준일을 입력으로 받음, (4) 금액·중량은 `Decimal`, 출력은 정렬·정규화 후 해시 *(v1.2~: 추출 스냅샷은 판독 파일 `readings/<파일해시>-r<지침버전>`과 양식 파서 결정론으로 대체. v1.3: `manifest repro`로 증명)* |
 | P4 | **규칙은 버전이 있는 데이터다** | 규칙마다 근거 조항, 고시 번호, 시행일, 상태(Experimental/Active/Deprecated)를 가진다. 법령 원문이 바뀌면 해당 규칙은 자동 확정 불가로 전환 |
 | P5 | **상태 변경은 Action으로만** | 에이전트·사람 모두 정의된 Action으로만 데이터를 바꾸고, 모든 Action은 ActionLog에 append-only로 남는다 |
 | P6 | **CQ에 필요 없는 것은 만들지 않는다** | 스키마의 범위는 1단계 역량 질문(CQ)이 결정한다 |
-| P7 | **LLM 오류는 한 번 더 기회를 주되, 두 번은 안 믿는다** | 근거 문자열이 원문에 없거나 값과 근거가 어긋나면 해당 값만 1회 재요청. 두 번째도 실패하면 `UNKNOWN`. 시도 이력은 스냅샷에 포함되어 재현성을 해치지 않는다(3-1-2) |
+| P7 | **LLM 오류는 한 번 더 기회를 주되, 두 번은 안 믿는다** | 근거 문자열이 원문에 없거나 값과 근거가 어긋나면 해당 값만 1회 재요청. 두 번째도 실패하면 `UNKNOWN`. 시도 이력은 스냅샷에 포함되어 재현성을 해치지 않는다(3-1-2) *(v1.2~: LLM 직접 호출 없음. 판독 형식 오류는 같은 판독자에게 1회만 다시 쓰게 하고, 또 실패하면 사람에게 보고(SKILL.md 3단계). 확실하지 않은 값은 판독자가 UNREADABLE로 답함)* |
 | P8 | **법령 > 사내 지식, 사내 지식은 기준 강화만** | 현업 도메인 지식은 사람이 쓰는 마크다운 카드로 관리하고, 스킬 실행 첫 단계에서 반드시 컴파일·적용한다(실패 시 실행 중단). 카드는 검사 추가·심각도 상향·사람 확인 요구만 가능하며 법정 판단을 완화·삭제할 수 없다(3-6) |
 
 ---
@@ -62,13 +62,13 @@
 | KPI | 목표 | 측정 방법 |
 |---|---|---|
 | 필드 추출 정확도(텍스트 PDF) | 100% | `samples/*/_answer_key.json`과 필드별 비교 |
-| 필드 추출 정확도(스캔 PDF) | 측정 후 기준선 설정 | 동일. 불일치 필드는 `NEEDS_REVIEW`로 떨어져야 함 |
+| 필드 추출 정확도(스캔 PDF) | 틀림 0 *(v1.3 기준선: 스캔 시험 세트 5건 + C05 원본 모두 일치, 틀림 0·확인 불가 0, 판독 지침 v1·claude-opus-5-5)* | `manifest eval-extract tests/fixtures/scanned`. 불일치 필드는 `NEEDS_REVIEW`로 떨어져야 함 |
 | 심어둔 오류 탐지율 | 5/5 | C01~C04의 `injected_errors` |
 | 오탐(False Positive) | 0건 | C03 수하인 마침표 차이, C05 정상건 |
-| 재현성 | 100회 실행 결과 해시 100% 동일 | `make repro N=100` |
+| 재현성 | 100회 실행 결과 해시 100% 동일 *(v1.3 달성: 케이스 10개 × 100회, 출력 파일 바이트까지 동일)* | `manifest repro --n 100 --procs 10`(D-2026-12-10-68) |
 | 근거 충족률 | 100% | 근거(Evidence/Rule) 없는 값·판단 0건 |
-| LLM 재실행 비율 | 모니터링 지표(목표치 없음) | LLM 추출 값 중 2차 시도까지 간 비율. 높은 파트너·필드는 양식 파서 보강 대상 |
-| 최종 근거 미확인 비율 | 텍스트 PDF 0%, 스캔 PDF는 측정 후 기준선 | 2차 시도 후에도 `UNKNOWN`이 된 값의 비율 |
+| ~~LLM 재실행 비율~~ | *(v1.2~ 해당 없음: LLM 추출 대신 에이전트 판독, D-2026-12-10-60)* 대신 판독 서류 비율을 본다 | 판독으로 읽은 서류가 많은 거래처는 양식 파서 추가 대상(MAINTENANCE 4장) |
+| 최종 근거 미확인 비율 | 텍스트 PDF 0%, 스캔 PDF 0% *(v1.3 기준선, 시험 세트)* | `UNKNOWN`(확인 불가)이 된 값의 비율 |
 | 사내 지식 적용 표시율 | 100% | 적용된 카드가 리포트·`trace.json`에 빠짐없이 표시됨 |
 | 케이스별 적용 카드 일치 *(v0.6)* | 5/5 케이스 100% | `tests/expected/knowledge_hits.yaml`과 카드 ID·효과·심각도 비교(D-2026-12-10-16) |
 
@@ -465,9 +465,10 @@ def weight_tolerance(s: Shipment) -> list[Finding]:
 ### 3-5. 결정론 보장 장치
 
 1. 입력 고정: 파일 SHA-256(`shipment.yaml` 포함), 규칙셋 버전, `as_of` 기준일, 설정 파일 해시, **knowledge_hash(적용된 카드 해시 목록)**를 `trace.json`에 기록. 지식이 바뀌면 결과가 바뀌는 것이 정상이며, 왜 바뀌었는지 추적된다
-2. 추출 고정: 첫 실행의 추출 결과(**재실행 시도 이력 포함**)를 스냅샷으로 저장, 이후 같은 키면 재사용(LLM 재호출 없음). 키 구성은 3-1-2
+2. 추출 고정: 텍스트 PDF는 양식 파서(결정론). 스캔본·처음 보는 양식은 판독 파일(`readings/<파일해시16>-r<지침버전>.json`)을 재사용하고 판독 파일 해시를 입력에 넣는다(v1.2, 3-1-6). 프로그램은 AI를 부르지 않는다
 3. 판단 고정: 순수 함수, Decimal, 정렬된 반복, 현재 시각 미사용
-4. 출력 고정: JSON 정규화(키 정렬) 후 SHA-256 → 100회 반복 테스트로 증명
+4. 출력 고정: JSON 정규화(키 정렬) 후 SHA-256. 엑셀도 문서 속성 시각·zip 항목 시각을 고정해 바이트까지 같다(v1.3, D-69)
+5. 증명(v1.3, D-68): `manifest repro --n 100 --procs 10`. 케이스마다 새 프로세스 10개(PYTHONHASHSEED 1~10) × 10회, 실행마다 빈 결과 폴더. 판단·적하목록 값·지식·입력 해시와 findings/trace/state/report(md·html)/엑셀/근거 이미지/작업 기록을 비교하고, 작업 기록의 `at`(실제 시각)만 뺀다. 기준일·지식 카드·판독 파일을 하나씩 바꾸면 해시가 바뀌는지도 확인. 결과(2026-12-11): 텍스트 5건 + 스캔 시험 세트 5건 모두 100회 같은 값, 민감도 통과, 약 2분. 평소 테스트는 축소판, 100회는 `pytest -m repro100`
 
 ### 3-6. 사내 도메인 지식(지식 카드) 적용
 
@@ -544,48 +545,54 @@ def weight_tolerance(s: Shipment) -> list[Finding]:
 
 ```
 .agents/skills/manifest-builder/
-  SKILL.md                  # 에이전트 작업 절차(입력 확인 → run → 리포트 해석 → 사람 확인 요청)
+  SKILL.md                  # 에이전트 작업 절차: 입력 받기 → run → 판독 → 보고 → 사람 확인(v1.3)
   references/
-    field_spec_form2.md     # 별지 제2호 기재요령 요약
-    field_spec_form6.md     # 별지 제6호 기재요령 요약
-    rule_catalog.md         # 규칙-조항 대응표(사람용)
+    reading_instructions.md # 판독 지침(버전 = READING_VERSION)
+    rule_catalog.md         # 규칙-조항 대응표(자동 생성, skill_refs)
+    field_spec_form2.md     # 별지 제2호 칸 요약(자동 생성)
+    field_spec_form6.md     # 별지 제6호 칸 요약(자동 생성)
   domain-knowledge/         # 현업이 작성하는 사내 지식 카드(3-6)
-    INDEX.md                # 진입점: 카드 목록, 적용 원칙
-    _SCHEMA.md              # 카드 작성 규격·템플릿
-    weight.md, packaging.md, description.md, dangerous_goods.md, parties.md, partners.md, region.md
+    INDEX.md, _SCHEMA.md
+    weight.md, packaging.md, description.md, dangerous_goods.md, parties.md, partners.md, region.md, locations.md
     _drafts/                # 에이전트가 제안한 미승인 초안
 src/manifest_builder/
-  ontology/                 # objects.yaml, links.yaml, enums.yaml
-  model/                    # yaml → Pydantic 모델 로더
-  extract/                  # pdf_text.py, ocr.py, form_parsers/, llm_extract.py, grounding.py(verify_grounding·재실행), snapshot_cache.py
-  knowledge/                # card_parser.py, compiler.py(검사·완화 금지), expr.py(허용 조건식 해석기), apply.py
-  rules/                    # catalog.yaml(규칙 메타데이터 원본), registry.py, deadline.py, weight.py, package.py, description.py, special_goods.py, identifiers.py, spec.py, meta.py
-  actions/                  # workflow.py: run·confirm·override·approve·export, 사전 조건 검사, ActionLog(v1.0)
-  export/                   # entry.py(칸 값), shorten.py(줄여 쓰기), xlsx.py, report.py(md·html), mappings/default.yaml
-  cli.py                    # manifest run <case_dir> --as-of 2026-12-10 / confirm / override / approve / export
+  ontology/                 # objects.yaml, links.yaml, enums.yaml, actions.yaml
+  model/                    # loader.py(yaml → Pydantic), graph.py
+  extract/                  # layout.py(pdfplumber), forms.py(양식 감지·파서), pipeline.py, reading.py(판독 검사·저장·변환), pages.py(페이지 이미지),
+                            # values.py(verify_grounding), party.py, locations.py, hydrate.py(그래프), evaluate.py(정답지 비교)
+  knowledge/                # cards.py, compiler.py(검사·완화 금지), expr.py(허용 조건식 해석기), apply.py
+  rules/                    # catalog.yaml(규칙 메타데이터 원본), registry.py, impl.py(판단 함수 13개), checks.py, engine.py, legal.py
+  actions/                  # workflow.py: run·confirm·override·approve·export, 사전 조건 검사, ActionLog
+  export/                   # entry.py(칸 값), shorten.py, xlsx.py, report.py(md·html), evidence.py(판독 근거 이미지), mappings/default.yaml
+  intake.py                 # manifest intake(3-1-7)
+  repro.py                  # manifest repro(3-5)
+  skill_refs.py             # 스킬 참고 문서 생성
+  cli.py                    # manifest check / intake / extract / eval-extract / run / reading-tasks / submit-reading / confirm / override / approve / export / repro
 config/
-  company.yaml              # 우리 회사(포워더) 상호·부호(v1.0, 샘플은 가상 회사)
-runs/                       # 실행 결과(git 제외)
+  company.yaml              # 우리 회사(포워더) 상호·부호(샘플은 가상 회사)
+inbox/                      # intake가 만든 케이스 폴더(실제 서류, git 제외)
+readings/                   # 에이전트 판독(파일해시-지침버전, 커밋)
+runs/                       # 실행 결과·판독 작업·재현성 결과(git 제외)
 reference_data/
-  legal/                    # 고시 조항 스냅샷 + sha256 + 메타(고시번호, 시행일, URL)
+  legal/                    # 고시 조항 스냅샷(KCS-2026-53.yaml) + 서식 칸 규격 + 표준·지역·IMDG
   codes/                    # locations_unlocode.csv, airports.csv, iata_city_codes.csv, country_names.csv, package_types.csv
-  scripts/                  # build_location_refs.py 등 참조코드 생성 스크립트
-  raw/                      # 내려받은 원본(SOURCE.md 커밋). 예: raw/unlocode/2025-1/(원본 git 제외), raw/molit_airports/20251231/(원본 커밋) → codes/ 생성
-samples/<case_dir>/
-  *.pdf                     # Pre-alert 첨부 서류(HBL/HAWB, CI, PL)
-  shipment.yaml             # ETA·출처·확인 시각(3-1-1). --eta 옵션이 있으면 옵션 값 우선
+  scripts/                  # build_legal_snapshot.py, build_location_refs.py
+  raw/                      # 내려받은 원본(SOURCE.md 커밋, UN/LOCODE 원본은 git 제외)
+  partners.yaml             # 해외 파트너
+samples/<case_dir>/         # 텍스트 PDF 4건 + C05 스캔본, shipment.yaml, _answer_key.json
 tests/
-  test_answer_keys.py       # samples/_answer_key.json 대비 정확도·탐지·오탐
-  test_repro.py             # 100회 실행 해시 동일성
-  test_grounding_retry.py   # 가짜 LLM 응답으로 1차 실패→2차 성공 / 2회 실패→UNKNOWN / NOT_PRESENT→재실행 없음
-  test_domain_knowledge.py  # 예시 카드 컴파일, 완화 카드 거부, 깨진 카드로 실행 중단, 케이스별 적용 카드
+  fixtures/scanned/         # 스캔 시험 세트(make_scans.py) + C05 거친 변형본
+  expected/                 # 케이스별 기대 판단·카드·적하목록 값
+  test_*.py                 # 온톨로지·법령·카드·추출·판독·규칙·출력·상태·intake·repro·참고 문서
+tools/make_scans.py         # 스캔 시험 세트 생성(바이트 재현)
 docs/
   DESIGN_PLAN.md            # 본 문서
+  DECISION_LOG.md           # 결정 기록
+  MAINTENANCE.md            # 유지보수 매뉴얼(v1.3)
 .env.example                # API 키 변수 목록(값 없음). 복사해서 .env로 사용(3-1-3)
-  MAINTENANCE.md            # 유지보수 매뉴얼
 ```
 
-- 실행 흐름(에이전트): `domain-knowledge/INDEX.md` 읽기 → 서류 폴더 지정 → `manifest run`(지식 컴파일 → 추출 → 검증) → `report.md` 요약을 사용자에게 보여줌 → `UNKNOWN`·ERROR 건만 사람에게 확인 요청 → 승인 후 Export
+- 실행 흐름(에이전트, 상세는 SKILL.md): `manifest check` + `domain-knowledge/INDEX.md` 읽기 → `manifest intake`(받은 서류 → 케이스 폴더) → `manifest run` → (스캔본이면) `reading-tasks` → 서류 1장당 판독 → `submit-reading` → `run` → `report.md` 요약 → `UNKNOWN`·ERROR·승인 조건만 사람에게 확인 요청 → 사람이 승인·Export
 - 현업 UI: 1차는 Markdown/HTML 리포트(서류 원문 위치 링크 포함). 필요 시 2차로 간단한 검수 화면(Streamlit 등)
 
 ### 4-2. 거버넌스
@@ -599,7 +606,7 @@ docs/
 | 사내 지식 카드(DomainKnowledge) | 카드별 Owner(주제 담당 실무자), 승인자(예: 수입팀장) | 작성·승인·상태 전환(draft → experimental → active → retired), 분기 1회 전체 검토 |
 | ActionLog | 감사 | 삭제 불가, 보존 |
 
-유지보수 매뉴얼(MAINTENANCE.md)에 넣을 절차: 규칙 추가하는 법(함수 1개 + catalog 1줄 + 테스트 1개), 고시 개정 시 대응, 새 파트너 양식 파서 추가, 출력 컬럼 변경, **지식 카드 쓰는 법(코드 수정 없이 현업이 직접), 컴파일 오류 읽는 법, 재실행 비율이 높은 파트너의 파서 보강 절차**.
+유지보수 매뉴얼(`docs/MAINTENANCE.md`, v1.3 작성)의 절차: 규칙 추가하는 법(함수 1개 + catalog 1줄 + 테스트 1개), 고시 개정 시 대응, 새 파트너 양식 파서 추가, 출력 컬럼 변경, **지식 카드 쓰는 법(코드 수정 없이 현업이 직접), 컴파일 오류 읽는 법, 재실행 비율이 높은 파트너의 파서 보강 절차**.
 
 ### 4-3. 점진적 확장 로드맵 (명사 재사용, 동사만 추가)
 
@@ -647,4 +654,4 @@ docs/
 6. 규칙 13개 + 카드 적용 → 오류 5/5 탐지, 오탐 0, 케이스별 적용 카드 일치(CQ14) **(완료 2026-12-10, 법정 규칙만으로 5/5, C05 WARN·ERROR 0건, 100회 결과 해시 동일, 테스트 251개 통과)**
 7. Exporter(별지 2/6 엑셀) + 리포트 + ActionLog **(완료 2026-12-10, 리포트 Markdown·HTML, 승인·출력 Action, 테스트 287개 통과)**
 8. 스캔본(C05) OCR 경로 **(완료 2026-12-10, RapidOCR. v1.2에서 에이전트 판독으로 대체, 태그 `ocr-rapidocr-v1`)**
-9. 100회 재현성 테스트, SKILL.md, MAINTENANCE.md
+9. 100회 재현성 테스트, SKILL.md, MAINTENANCE.md **(완료 2026-12-11, 케이스 10개 × 100회 바이트까지 동일·민감도 통과, 입력 받기 `manifest intake` 추가, SKILL.md 실행 시험(다른 모델 에이전트가 문서만으로 스캔 건 처리, 판독 51/51), 테스트 341개 통과)**

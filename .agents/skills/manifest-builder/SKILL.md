@@ -131,4 +131,4 @@ uv run manifest export  runs/<run_id>
 - `references/rule_catalog.md`: 규칙 13개와 근거 조항(자동 생성)
 - `references/field_spec_form2.md`, `references/field_spec_form6.md`: 별지 서식 칸 요약(자동 생성)
 - `domain-knowledge/INDEX.md`: 사내 지식 카드 목록과 원칙
-- 설계: `docs/DESIGN_PLAN.md`, 결정 기록: `docs/DECISION_LOG.md`, 유지보수: `docs/MAINTENANCE.md`(작성 예정)
+- 설계: `docs/DESIGN_PLAN.md`, 결정 기록: `docs/DECISION_LOG.md`, 유지보수: `docs/MAINTENANCE.md`

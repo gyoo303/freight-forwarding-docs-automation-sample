@@ -27,4 +27,5 @@ cp .env.example .env    # 참조 데이터 갱신용 API 키(판단 실행에는
 - 온톨로지 정의: `src/manifest_builder/ontology/*.yaml`
 - 법정 규칙 카탈로그: `src/manifest_builder/rules/catalog.yaml`
 - 에이전트 작업 절차: `.agents/skills/manifest-builder/SKILL.md` (참고 문서는 `uv run python -m manifest_builder.skill_refs`로 생성)
+- 유지보수(규칙·고시 개정·참조 데이터·양식·판독 지침·지식 카드·출력 칸, 릴리스 전 점검): `docs/MAINTENANCE.md`
 - 설계: `docs/DESIGN_PLAN.md`
